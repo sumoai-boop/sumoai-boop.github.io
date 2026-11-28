@@ -341,18 +341,6 @@
           "u": 1795685625537
         },
         {
-          "id": "mvyx1punzqlvo",
-          "date": "2026-11-28",
-          "time": "21:00",
-          "type": "餐飲",
-          "title": "Nomberone：甜點",
-          "note": "厚片吐司、蛋糕、布丁",
-          "end": "22:00",
-          "amount": 0,
-          "cur": "THB",
-          "u": 1795867616562
-        },
-        {
           "id": "mvyxsvjuql2fp",
           "date": "2026-11-30",
           "time": "09:00",
@@ -2309,6 +2297,7 @@
     "mvddlv4vww0yb": 1795758970127,
     "mvtlzqdwwetol": 1795837349606,
     "mvrwgl67bxp1i": 1795854507629,
-    "mvdd7siw6js4w": 1795864533195
+    "mvdd7siw6js4w": 1795864533195,
+    "mvyx1punzqlvo": 1795875231158
   }
 }
