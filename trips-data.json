@@ -891,6 +891,18 @@
           "amount": 960,
           "cur": "THB",
           "u": 1795875475825
+        },
+        {
+          "id": "mx0kedrsrp3ar",
+          "date": "2026-11-28",
+          "time": "21:00",
+          "type": "餐飲",
+          "title": "After You Dessert Cafe - Nimman",
+          "note": "",
+          "end": "21:30",
+          "amount": 0,
+          "cur": "THB",
+          "u": 1795879690556
         }
       ]
     },
