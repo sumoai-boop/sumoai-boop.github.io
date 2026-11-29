@@ -80,14 +80,14 @@
         {
           "id": "mvdd08jgvx3dv",
           "date": "2026-11-29",
-          "time": "17:30",
+          "time": "18:30",
           "type": "地點",
           "title": "週日夜市",
           "note": "清邁最大步行街夜市",
           "end": "21:30",
           "amount": 0,
           "cur": "THB",
-          "u": 1793601138154
+          "u": 1795948055088
         },
         {
           "id": "mvdd0tjwq6kf7",
@@ -160,17 +160,6 @@
           "amount": 15655,
           "cur": "TWD",
           "u": 1795595374577
-        },
-        {
-          "id": "mumhqduk9gh6x",
-          "date": "2026-11-29",
-          "time": "18:00",
-          "type": "其他",
-          "title": "播放泰國國歌",
-          "note": "",
-          "end": "18:30",
-          "amount": 0,
-          "cur": "THB"
         },
         {
           "id": "mumhrwcd0asqt",
@@ -2413,6 +2402,7 @@
     "mvypffia3lsp3": 1795922394141,
     "mvyp30cb0tm7h": 1795922493745,
     "mvypbgqe3xni7": 1795922496917,
-    "mvtlu55b1lnjv": 1795928621759
+    "mvtlu55b1lnjv": 1795928621759,
+    "mumhqduk9gh6x": 1795948058629
   }
 }
