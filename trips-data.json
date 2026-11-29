@@ -903,6 +903,18 @@
           "amount": 980,
           "cur": "THB",
           "u": 1795922467320
+        },
+        {
+          "id": "mx1a6vodzqal7",
+          "date": "2026-11-29",
+          "time": "10:15",
+          "type": "購物",
+          "title": "ALAB CNX",
+          "note": "",
+          "end": "10:30",
+          "amount": 0,
+          "cur": "THB",
+          "u": 1795923010532
         }
       ]
     },
