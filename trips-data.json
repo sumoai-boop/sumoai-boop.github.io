@@ -221,30 +221,6 @@
           "u": 1793601783944
         },
         {
-          "id": "mvyp30cb0tm7h",
-          "date": "2026-11-29",
-          "time": "13:30",
-          "type": "景點",
-          "title": "Wat Phra That Doi Kham 金山寺：黃金大佛古寺",
-          "note": "清邁一帶最古老的寺廟，門票 100 泰銖\n特色：茉莉花還願、白色大坐佛",
-          "end": "14:45",
-          "amount": 200,
-          "cur": "THB",
-          "u": 1793601675161
-        },
-        {
-          "id": "mvypbgqe3xni7",
-          "date": "2026-11-29",
-          "time": "15:15",
-          "type": "餐飲",
-          "title": "The Baristro Asian Style：日式庭園風抹茶咖啡館",
-          "note": "The Baristro Asian Style",
-          "end": "16:15",
-          "amount": 0,
-          "cur": "THB",
-          "u": 1793601676721
-        },
-        {
           "id": "mvypk24par8zh",
           "date": "2026-11-29",
           "time": "11:00",
@@ -2314,6 +2290,8 @@
     "mvyxuusaciwmc": 1795876142285,
     "mvyxtd4wqxde7": 1795876144450,
     "mvyxsvjuql2fp": 1795876146388,
-    "mvypffia3lsp3": 1795922394141
+    "mvypffia3lsp3": 1795922394141,
+    "mvyp30cb0tm7h": 1795922493745,
+    "mvypbgqe3xni7": 1795922496917
   }
 }
