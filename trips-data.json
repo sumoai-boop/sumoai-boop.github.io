@@ -209,18 +209,6 @@
           "u": 1795922488697
         },
         {
-          "id": "mvtlu55b1lnjv",
-          "date": "2026-11-29",
-          "time": "12:00",
-          "type": "餐飲",
-          "title": "Khao Ngai： Maggi 豬肉飯、蝦仁炒蛋",
-          "note": "評價很高的早午餐店",
-          "end": "13:00",
-          "amount": 0,
-          "cur": "THB",
-          "u": 1793601783944
-        },
-        {
           "id": "mvypk24par8zh",
           "date": "2026-11-29",
           "time": "11:30",
@@ -2316,6 +2304,7 @@
     "mvyxsvjuql2fp": 1795876146388,
     "mvypffia3lsp3": 1795922394141,
     "mvyp30cb0tm7h": 1795922493745,
-    "mvypbgqe3xni7": 1795922496917
+    "mvypbgqe3xni7": 1795922496917,
+    "mvtlu55b1lnjv": 1795928621759
   }
 }
