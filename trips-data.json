@@ -200,13 +200,13 @@
           "id": "mvtlmtf56go4f",
           "date": "2026-11-29",
           "time": "09:00",
-          "type": "景點",
+          "type": "地點",
           "title": "Baan Kang Wat藝術村",
           "note": "週日早市，會多出很多手作、二手小物和小吃攤，很多人是專門為了這個去的。",
           "end": "13:00",
           "amount": 0,
           "cur": "THB",
-          "u": 1793601634378
+          "u": 1795922391141
         },
         {
           "id": "mvtlu55b1lnjv",
@@ -243,18 +243,6 @@
           "amount": 0,
           "cur": "THB",
           "u": 1793601676721
-        },
-        {
-          "id": "mvypffia3lsp3",
-          "date": "2026-11-29",
-          "time": "08:30",
-          "type": "地點",
-          "title": "素帖區",
-          "note": "",
-          "end": "16:30",
-          "amount": 0,
-          "cur": "THB",
-          "u": 1793600809993
         },
         {
           "id": "mvypk24par8zh",
@@ -2313,6 +2301,7 @@
     "mvyx1punzqlvo": 1795875231158,
     "mvyxuusaciwmc": 1795876142285,
     "mvyxtd4wqxde7": 1795876144450,
-    "mvyxsvjuql2fp": 1795876146388
+    "mvyxsvjuql2fp": 1795876146388,
+    "mvypffia3lsp3": 1795922394141
   }
 }
