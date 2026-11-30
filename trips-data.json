@@ -1157,6 +1157,18 @@
           "amount": 608,
           "cur": "THB",
           "u": 1796037749422
+        },
+        {
+          "id": "mx38cp3nfnwmy",
+          "date": "2026-11-30",
+          "time": "16:30",
+          "type": "景點",
+          "title": "Lanna Garden蘭納花園",
+          "note": "",
+          "end": "17:00",
+          "amount": 0,
+          "cur": "THB",
+          "u": 1796040855063
         }
       ]
     },
