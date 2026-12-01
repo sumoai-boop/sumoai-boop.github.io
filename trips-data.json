@@ -1323,12 +1323,13 @@
           "id": "mrupzf2upxyuz",
           "date": "2026-04-08",
           "time": "10:30",
-          "type": "行程",
+          "type": "景點",
           "title": "德壽宮門票x2",
           "note": "",
           "end": "12:00",
           "amount": 2000,
-          "cur": "KRW"
+          "cur": "KRW",
+          "u": 1796115845582
         },
         {
           "id": "mruq19j3oc6s1",
