@@ -886,7 +886,7 @@ const TAG={
   '機票':{c:'#41621A',bg:'#E3EFD2',pie:'#86B048'}, /* 抹茶綠 */
   '購物':{c:'#0F6A64',bg:'#CFF1EE',pie:'#30BDB3'}, /* 蒂芙尼藍 */
   '住宿':{c:'#2B4176',bg:'#D9E0F0',pie:'#3D5A98'}, /* 午夜藍 */
-  '地點':{c:'#5A3E96',bg:'#EAE2F8',pie:'#A288DC'}, /* 薰衣草紫 */
+  '行程':{c:'#5A3E96',bg:'#EAE2F8',pie:'#A288DC'}, /* 薰衣草紫 */
   '其他':{c:'#5E3B2B',bg:'#EBDFD8',pie:'#8A5A44'}  /* 可可棕 */
 };
 
@@ -942,8 +942,8 @@ function countRecords(db){
 }
 // 舊資料（分開的 itinerary + expenses）遷移成單一 entries[]
 function migrateTrip(t){
-  if(t.entries){t.entries.forEach(e=>{if(e.type==='門票')e.type='地點';if(e.amount==null)e.amount=0;if(!e.cur)e.cur=t.currency||'TWD';delete e.pay;});return;}
-  var TYPEMAP={'餐廳':'餐飲','門票':'地點'},out=[];
+  if(t.entries){t.entries.forEach(e=>{if(e.type==='門票'||e.type==='地點')e.type='行程';if(e.amount==null)e.amount=0;if(!e.cur)e.cur=t.currency||'TWD';delete e.pay;});return;}
+  var TYPEMAP={'餐廳':'餐飲','門票':'行程','地點':'行程'},out=[];
   (t.itinerary||[]).forEach(it=>{
     var linked=(t.expenses||[]).filter(e=>e.linkId===it.id);
     out.push({id:it.id||uid(),date:it.date,time:it.time||'',type:TYPEMAP[it.type]||it.type||'其他',
@@ -1149,7 +1149,7 @@ function toMin(hhmm){var p=(hhmm||'').split(':');return (p.length===2&&p[0]!==''
 function minHHMM(m){return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');}
 /* 「地點」當底：自己一層佔滿寬度，其他行程另外分欄、蓋在上面（往右縮一點讓底下的地點露出來） */
 function layoutLayers(timed){
-  var bgs=timed.filter(function(o){return o.x.type==='地點';}),fgs=timed.filter(function(o){return o.x.type!=='地點';});
+  var bgs=timed.filter(function(o){return o.x.type==='行程';}),fgs=timed.filter(function(o){return o.x.type!=='行程';});
   layoutColumns(bgs);layoutColumns(fgs);
   bgs.forEach(function(o){o.bg=true;o.hasFg=fgs.some(function(f){return f.s<o.e&&o.s<f.e;});});
   fgs.forEach(function(o){o.onBg=bgs.some(function(b){return b.s<o.e&&o.s<b.e;});});
@@ -1348,7 +1348,7 @@ var RV_ICON={
  '機票':'<svg viewBox="0 0 24 24" '+RV_P+'><path d="M10.5 13.5 3 11l1.5-1.5 7.5 1 4.5-5c1-1 2.5-1.2 3.2-.5s.5 2.2-.5 3.2l-5 4.5 1 7.5L13 22l-2.5-7.5z"/></svg>',
  '購物':'<svg viewBox="0 0 24 24" '+RV_P+'><path d="M5 7h14l-1 13H6z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>',
  '住宿':'<svg viewBox="0 0 24 24" '+RV_P+'><path d="M3 19V6M3 15h18v4M21 15v-3a3 3 0 0 0-3-3h-7v6"/><circle cx="7" cy="11" r="2"/></svg>',
- '地點':'<svg viewBox="0 0 24 24" '+RV_P+'><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
+ '行程':'<svg viewBox="0 0 24 24" '+RV_P+'><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
  '其他':'<svg viewBox="0 0 24 24" '+RV_P+'><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>'};
 var RV_WALK='<svg viewBox="0 0 24 24" '+RV_P+'><circle cx="13" cy="4" r="1.6"/><path d="M10 21l2-6-2.5-2.5L11 8l3 3 3 1M8.5 11 7 15"/></svg>';
 var RV_CUP='<svg viewBox="0 0 24 24" '+RV_P+'><path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 10h2a2.5 2.5 0 0 1 0 5h-2M8 3v3M12 3v3"/></svg>';
@@ -1385,10 +1385,10 @@ function rvDay(t,d,compact){
   var all=(t.entries||[]).filter(function(e){return e.date===d;});
   var timed=all.filter(function(e){return toMin(e.time)!=null;}).map(function(e){var s=toMin(e.time),en=toMin(e.end);if(en==null)en=s+60;else if(en<=s)en+=1440;return {x:e,s:s,e:en,type:e.type};})
     .sort(function(a,b){return a.s-b.s||b.e-a.e;});
-  var zones=timed.filter(function(o){return o.type==='地點';});zones.forEach(function(z){z.kids=[];});
+  var zones=timed.filter(function(o){return o.type==='行程';});zones.forEach(function(z){z.kids=[];});
   var top=[];
-  timed.forEach(function(o){if(o.type==='地點')return;var z=zones.find(function(z){return o.s>=z.s&&o.s<z.e;});if(z)z.kids.push(o);else top.push(o);});
-  var list=top.concat(zones).sort(function(a,b){return a.s-b.s||(a.type==='地點'?-1:1);});
+  timed.forEach(function(o){if(o.type==='行程')return;var z=zones.find(function(z){return o.s>=z.s&&o.s<z.e;});if(z)z.kids.push(o);else top.push(o);});
+  var list=top.concat(zones).sort(function(a,b){return a.s-b.s||(a.type==='行程'?-1:1);});
   var n=0,prev=null,path='',first=null,last=null,ribbon=[];
   function gap(at){
     if(prev==null)return;var g=at-prev;
@@ -1406,12 +1406,12 @@ function rvDay(t,d,compact){
     prev=Math.max(prev||0,o.e);
   }
   list.forEach(function(o){
-    if(o.type==='地點'&&o.kids.length){
+    if(o.type==='行程'&&o.kids.length){
       // 地點＝一個區域框：框住裡面所有站點，標題寫區域名稱、時間、幾站、區域內小計
       gap(o.kids[0].s);
       var zsum=o.kids.reduce(function(s2,k){return s2+entryTWD(k.x,t);},entryTWD(o.x,t));
       path+='<div class="rv-district" style="'+rvSty(o.x)+'">'
-        +'<div class="rv-dh" onclick="openEntryDetail(\''+o.x.id+'\',this)"><span class="rv-dpin">'+RV_ICON['地點']+'</span>'
+        +'<div class="rv-dh" onclick="openEntryDetail(\''+o.x.id+'\',this)"><span class="rv-dpin">'+RV_ICON['行程']+'</span>'
         +'<div class="rv-dtt"><div class="rv-dk">區域</div><h3>'+esc(o.x.title)+'</h3><div class="rv-dm"><span>'+rvRange(o)+'</span><span>'+o.kids.length+' 站</span></div></div>'
         +(zsum>0?'<div class="rv-dsum"><small>區域小計</small>NT$'+num(zsum)+'</div>':'')+'</div>'
         +(o.x.note&&!compact?'<div class="rv-dnote">'+esc(o.x.note)+'</div>':'');
@@ -1434,7 +1434,7 @@ function rvDay(t,d,compact){
     path='<div class="rv-flag start">'+RV_SUN+'<span><b>'+minHHMM(first.s%1440)+'</b> 出發</span></div>'+path
       +'<div class="rv-flag end">'+(late?RV_MOON:RV_SUN)+'<span><b>'+endT+'</b> '+(late?'收工，好好休息':'今天的行程到這裡')+'</span><em>走了 '+n+' 站</em></div>';
   }else{
-    path='<div class="rv-blank">'+RV_ICON['地點']+'<b>這天還是空白的</b><span>想去哪裡？用上方的「記錄」加第一站，或在日檢視點時段快速新增。</span></div>';
+    path='<div class="rv-blank">'+RV_ICON['行程']+'<b>這天還是空白的</b><span>想去哪裡？用上方的「記錄」加第一站，或在日檢視點時段快速新增。</span></div>';
   }
   return '<section class="rv-day'+(compact?' compact':'')+(side?'':' solo')+'"><div>'+hero+'<div class="rv-path">'+path+'</div></div>'+side+'</section>';
 }
