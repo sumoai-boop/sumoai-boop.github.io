@@ -1408,7 +1408,7 @@ function rvDay(t,d,compact){
   list.forEach(function(o){
     if(o.type==='行程'&&o.kids.length){
       // 地點＝一個區域框：框住裡面所有站點，標題寫區域名稱、時間、幾站、區域內小計
-      gap(o.kids[0].s);
+      gap(o.s);  // 進入區域的時間＝區域開始
       var zsum=o.kids.reduce(function(s2,k){return s2+entryTWD(k.x,t);},entryTWD(o.x,t));
       path+='<div class="rv-district" style="'+rvSty(o.x)+'">'
         +'<div class="rv-dh" onclick="openEntryDetail(\''+o.x.id+'\',this)"><span class="rv-dpin">'+RV_ICON['行程']+'</span>'
@@ -1417,6 +1417,7 @@ function rvDay(t,d,compact){
         +(o.x.note&&!compact?'<div class="rv-dnote">'+esc(o.x.note)+'</div>':'');
       o.kids.forEach(function(k,ki){stop(k,ki===0);});
       path+='</div>';
+      prev=Math.max(prev||0,o.e);  // 離開區域的時間＝區域結束，下一站的空檔從這裡算
     }else stop(o);
   });
   var sum=all.reduce(function(s,e){return s+entryTWD(e,t);},0),by={};
