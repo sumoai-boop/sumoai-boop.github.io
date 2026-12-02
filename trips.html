@@ -275,6 +275,13 @@ body.is-resizing,body.is-resizing *{cursor:ns-resize!important;}
 .wk-sum{font-family:var(--f-num);font-size:13px;font-weight:600;color:var(--local);min-height:16px;font-variant-numeric:tabular-nums;}
 .wk-allday{display:flex;border-top:1px solid var(--rule-soft);}
 .wk-gut-lbl{font-size:12px;color:var(--ink-3);text-align:right;padding:6px 8px 0 0;}
+.wk-filter{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px;}
+.wk-flbl{font-size:12px;font-weight:700;color:var(--ink-2);margin-right:4px;}
+.wk-fchip{font:inherit;font-size:12.5px;font-weight:700;padding:4px 12px;border-radius:99px;cursor:pointer;
+  border:1.5px dashed color-mix(in oklab,var(--c) 45%,#fff);background:transparent;color:color-mix(in oklab,var(--k) 45%,#fff);text-decoration:line-through;transition:background .15s,color .15s;}
+.wk-fchip.on{border-style:solid;border-color:var(--c);background:color-mix(in oklab,var(--c) 42%,#fff);color:var(--k);text-decoration:none;}
+.wk-fchip:focus-visible,.wk-fall:focus-visible{outline:2px solid var(--ink);outline-offset:2px;}
+.wk-fall{font:inherit;font-size:12px;font-weight:700;padding:4px 10px;border:0;background:none;color:var(--ink-2);text-decoration:underline;cursor:pointer;}
 .wk-adcell{flex:1;min-width:0;padding:4px 3px;display:flex;flex-direction:column;gap:3px;border-left:1px solid var(--rule-soft);}
 .wk-chip{font-size:12px;font-weight:700;padding:3px 6px;border-radius:5px;border-left:3px solid var(--c);color:var(--k);background:color-mix(in oklab,var(--c) 42%,#fff);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;}
@@ -1278,6 +1285,10 @@ function renderWeekCalendar(t,days){
       +'<div class="wk-sum">'+(ds>0?'NT$'+num(ds):'&nbsp;')+'</div></div>';
   }).join('')+'</div>';
   var cols=days.map(function(d){return inTrip(d)?collectDay(t,d):{timed:[],untimed:[]};});
+  cols.forEach(function(c){
+    c.timed=c.timed.filter(function(o){return wkHidden.indexOf(o.x.type)<0;});
+    c.untimed=c.untimed.filter(function(x){return wkHidden.indexOf(x.type)<0;});
+  });
   var hasUntimed=cols.some(function(c){return c.untimed.length;});
   var allday=hasUntimed?'<div class="wk-allday"><div class="wk-gut wk-gut-lbl">未定</div>'+cols.map(function(c){
     return '<div class="wk-adcell">'+c.untimed.map(function(x){
@@ -1311,8 +1322,24 @@ function renderWeekCalendar(t,days){
     return '<div class="wk-col'+(off?' off':'')+(d===itSelectedDate?' sel':'')+'" style="left:calc(46px + '+i+' * '+W+');width:calc('+W+');"'
       +(off?'':' onclick="weekSlotClick(event,\''+d+'\')"')+'>'+now+evs+'</div>';
   }).join('');
-  return '<div class="cal-scroll wk-scroll"><div class="wk"><div class="wk-sticky">'+head+allday+'</div>'
+  return wkFilterBar()+'<div class="cal-scroll wk-scroll"><div class="wk"><div class="wk-sticky">'+head+allday+'</div>'
     +'<div class="cal wk-body" style="height:'+bodyH+'px;"><div class="cal-grid">'+grid+'</div>'+body+'</div></div></div>';
+}
+/* 週檢視：可選擇要顯示的分類（預設隱藏「購物」），記在這台裝置 */
+var wkHidden=(function(){try{var v=JSON.parse(localStorage.getItem('trips_wk_hidden'));if(Array.isArray(v))return v;}catch(e){}return ['購物'];})();
+function wkFilterBar(){
+  return '<div class="wk-filter"><span class="wk-flbl">顯示分類</span>'+Object.keys(TAG).map(function(k){
+    var on=wkHidden.indexOf(k)<0,g=TAG[k];
+    return '<button type="button" class="wk-fchip'+(on?' on':'')+'" style="--c:'+g.pie+';--k:'+g.c+';" aria-pressed="'+on+'" onclick="toggleWkType(\''+k+'\')">'+k+'</button>';
+  }).join('')+(wkHidden.length?'<button type="button" class="wk-fall" onclick="toggleWkType(null)">全部顯示</button>':'')+'</div>';
+}
+function toggleWkType(k){
+  if(k===null)wkHidden=[];
+  else{var i=wkHidden.indexOf(k);if(i<0)wkHidden.push(k);else wkHidden.splice(i,1);}
+  try{localStorage.setItem('trips_wk_hidden',JSON.stringify(wkHidden));}catch(e){}
+  var sc=document.querySelector('.wk-scroll'),st=sc?sc.scrollTop:null;
+  renderLog();
+  var sc2=document.querySelector('.wk-scroll');if(sc2&&st!=null)sc2.scrollTop=st;
 }
 /* 預設顯示 08:00–24:00 這 16 小時：依視窗高度決定每小時的像素高度 */
 var VIEW_START_H=8, VIEW_HOURS=16, HPX=66;
