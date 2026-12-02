@@ -226,6 +226,9 @@ h1.th-title{font-size:36px;font-weight:900;line-height:1.1;letter-spacing:.01em;
 .cev-vt{position:absolute;left:12px;top:6px;bottom:6px;width:1.05em;font-size:14px;font-weight:700;line-height:1.2;
   color:var(--k);word-break:break-all;overflow-wrap:anywhere;white-space:normal;overflow:hidden;text-align:center;}
 .wk-ev .cev-vt{left:8px;font-size:12px;}
+/* 週檢視：行程名稱橫式寫在區塊頂端一行，蓋在上面的行程會從標題下方開始 */
+.cev-ht{position:absolute;left:8px;right:6px;top:2px;height:17px;line-height:17px;font-size:12px;font-weight:800;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .ev-bg~.cal-ev:not(.ev-bg){box-shadow:0 0 0 2px #fff,0 6px 14px -8px rgba(26,34,56,.4);}
 .cal-ev:not(.ev-bg):hover{z-index:5;}
 .cal-ev.dg{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}
@@ -1159,7 +1162,9 @@ function layoutLayers(timed){
   var bgs=timed.filter(function(o){return o.x.type==='行程';}),fgs=timed.filter(function(o){return o.x.type!=='行程';});
   layoutColumns(bgs);layoutColumns(fgs);
   bgs.forEach(function(o){o.bg=true;o.hasFg=fgs.some(function(f){return f.s<o.e&&o.s<f.e;});});
-  fgs.forEach(function(o){o.onBg=bgs.some(function(b){return b.s<o.e&&o.s<b.e;});});
+  fgs.forEach(function(o){o.onBg=bgs.some(function(b){return b.s<o.e&&o.s<b.e;});
+    var hb=bgs.filter(function(b){return b.s<=o.s&&o.s<b.e;}).sort(function(a,b){return a.s-b.s;});o.bgRef=hb.length?hb[0]:null;});
+
   return bgs.concat(fgs);
 }
 function evPos(o,gap,ind){
@@ -1306,16 +1311,22 @@ function renderWeekCalendar(t,days){
   var body=days.map(function(d,i){
     var off=!inTrip(d),c=cols[i];
     c.timed=layoutLayers(c.timed);
+    // 有行程從區塊開始前就蓋到區塊頂端時（含方塊最小高度），標題往下移到那個方塊底下
+    c.timed.forEach(function(b){if(!b.bg)return;var lt=2;c.timed.forEach(function(f){
+      if(f.bg||f.s>=b.s)return;var fb=f.s*pm+Math.max((Math.min(f.e,1440)-f.s)*pm,22)-b.s*pm;if(fb>0)lt=Math.max(lt,fb+3);});b.lblTop=lt;});
     var evs=c.timed.map(function(o,_i){
       var x=o.x,ty=TAG[x.type]||TAG['其他'];
       var drawE=Math.min(o.e,1440),top=o.s*pm,hgt=Math.max((drawE-o.s)*pm,22);
+      // 行程名稱改橫式放在區塊最上方：剛好從區塊開頭開始的行程往下讓出標題列，避免擋住
+      var lblTop=o.bg?(o.lblTop||2):2;
+      if(!o.bg&&o.bgRef){var b=o.bgRef,mt=b.s*pm+(b.lblTop||2)+WK_LH-2;if(top<mt){hgt=Math.max(hgt-(mt-top),18);top=mt;}}
       var w=100/o.cols,left=o.col*w;
       var cost=(!o.cont&&+x.amount>0)?'<div class="cev-cost'+(x.cur==='TWD'?' cur-twd':'')+'">'+(x.cur==='TWD'?'NT$'+num(x.amount):num(x.amount)+' '+esc(x.cur||''))+'</div>':'';
       var tm=o.cont?'':'<div class="wk-time">'+minHHMM(o.s)+(o.e-o.s>=45?' – '+minHHMM(o.e%1440):'')+'</div>';
       var dg=o.cont?'':' data-id="'+x.id+'" data-s="'+o.s+'" data-e="'+o.e+'" data-day="'+d+'"';
       var vt=(o.bg&&o.hasFg)?' ev-v':'';
-      return '<div class="cal-ev wk-ev'+(o.bg?' ev-bg':'')+vt+(o.cont?'':' dg')+'"'+dg+' onclick="openEntryDetail(\''+x.id+'\',this)" style="animation-delay:'+Math.min(_i*26,320)+'ms;top:'+top.toFixed(1)+'px;height:'+hgt.toFixed(1)+'px;'+evPos(o,2,24)+'--c:'+ty.pie+';--k:'+ty.c+';'+(o.cont?'opacity:0.88;':'')+'">'
-        +(vt?'<div class="cev-vt">'+(o.cont?'↳ ':'')+esc(x.title)+'</div>':'<div class="cev-title" style="color:'+ty.c+';">'+(o.cont?'↳ ':'')+esc(x.title)+'</div>')
+      return '<div class="cal-ev wk-ev'+(o.bg?' ev-bg':'')+vt+(o.cont?'':' dg')+'"'+dg+' onclick="openEntryDetail(\''+x.id+'\',this)" style="animation-delay:'+Math.min(_i*26,320)+'ms;top:'+top.toFixed(1)+'px;height:'+hgt.toFixed(1)+'px;'+evPos(o,2,6)+'--c:'+ty.pie+';--k:'+ty.c+';'+(o.cont?'opacity:0.88;':'')+'">'
+        +(vt?'<div class="cev-ht" style="color:'+ty.c+';top:'+lblTop.toFixed(1)+'px;">'+(o.cont?'↳ ':'')+esc(x.title)+'</div>':'<div class="cev-title" style="color:'+ty.c+';">'+(o.cont?'↳ ':'')+esc(x.title)+'</div>')
         +(o.cont?'':'<i class="ev-rs" aria-hidden="true"></i>')+'</div>';
     }).join('');
     var now=(d===today)?'<div class="cal-now wk-now" style="top:'+((new Date().getHours()*60+new Date().getMinutes())*pm).toFixed(1)+'px;"></div>':'';
@@ -1342,6 +1353,7 @@ function toggleWkType(k){
   var sc2=document.querySelector('.wk-scroll');if(sc2&&st!=null)sc2.scrollTop=st;
 }
 /* 預設顯示 08:00–24:00 這 16 小時：依視窗高度決定每小時的像素高度 */
+var WK_LH=20;
 var VIEW_START_H=8, VIEW_HOURS=16, HPX=66;
 /* 週檢視上方有固定的日期標頭，會佔掉高度，算每小時高度時要先扣掉 */
 var _reserve={day:0,week:79}, _fitting=false;
