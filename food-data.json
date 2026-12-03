@@ -12,11 +12,11 @@
     "addr": "106臺北市大安區群賢里四維路180號",
     "note": "",
     "maps": "https://www.google.com.tw/maps/place/%E9%9F%93%E8%92%94HAN+SHIH/@25.0277199,121.5453804,17z/data=!3m1!4b1!4m6!3m5!1s0x3442abd0469ee9cd:0x4593af48f57d03e!8m2!3d25.0277151!4d121.5479553!16s%2Fg%2F11q8vgdk_4?entry=ttu&g_ep=EgoyMDI2MTEzMC4wIKXMDSoASAFQAw%3D%3D",
-    "date": "2026-12-02",
+    "date": "2026-12-01",
     "score": 3.5,
     "visitLog": [
       {
-        "date": "2026-12-02",
+        "date": "2026-12-01",
         "meal": "午餐",
         "price": 585,
         "menu": "海鮮辣豆腐煲、韓式大醬豆腐牛",
@@ -28,7 +28,8 @@
     ],
     "imgs": [],
     "img": "",
-    "createdAt": 1796269588319
+    "createdAt": 1796269588319,
+    "updatedAt": 1796269598042
   },
   {
     "id": "1795493484330",
