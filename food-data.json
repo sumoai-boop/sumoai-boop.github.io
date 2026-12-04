@@ -774,7 +774,7 @@
     "name": "八色烤肉mini 台北101店",
     "name1": "八色烤肉mini",
     "name2": "台北101店",
-    "type": "韓國",
+    "type": "韓式",
     "meal": "",
     "price": 458,
     "visits": 1,
@@ -798,7 +798,7 @@
     ],
     "img": "https://i.ibb.co/9mkk4FfM/e7bce572fc4e.jpg",
     "createdAt": 1790529099398,
-    "updatedAt": 1790529659818
+    "updatedAt": 1796396077523
   },
   {
     "id": "1790438201359",
