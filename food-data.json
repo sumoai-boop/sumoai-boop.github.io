@@ -6,13 +6,13 @@
     "name2": "",
     "type": "便當",
     "meal": "",
-    "price": 150,
-    "visits": 1,
+    "price": 140,
+    "visits": 2,
     "gscore": 4.5,
     "addr": "10491臺北市中山區行仁里龍江路356巷6號",
     "note": "",
     "maps": "https://www.google.com.tw/maps/place/%E8%B1%AC%E8%80%81%E5%A4%A7%E6%8E%92%E9%AA%A8%E9%A3%AF/@25.0658483,121.5405853,17z/data=!4m6!3m5!1s0x3442ab2b31cff295:0xf15c25d84147b9e6!8m2!3d25.0658483!4d121.5405853!16s%2Fg%2F11yv0pxx87?entry=ttu&g_ep=EgoyMDI2MTEzMC4wIKXMDSoASAFQAw%3D%3D",
-    "date": "2026-12-03",
+    "date": "2026-12-04",
     "score": 3,
     "visitLog": [
       {
@@ -24,11 +24,19 @@
         "imgs": [
           "https://i.ibb.co/dsJk4gz4/58ef19669d86.jpg"
         ]
+      },
+      {
+        "date": "2026-12-04",
+        "meal": "午餐",
+        "price": 130,
+        "menu": "雙雞特餐",
+        "score": 3
       }
     ],
     "imgs": [],
     "img": "",
-    "createdAt": 1796291463542
+    "createdAt": 1796291463542,
+    "updatedAt": 1796369640207
   },
   {
     "id": "1796269588319",
