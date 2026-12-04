@@ -3407,7 +3407,7 @@
     "name": "朋月栻-韓吃一隻雞火鍋鍋物 宜蘭羅東店",
     "name1": "朋月栻-韓吃一隻雞火鍋鍋物",
     "name2": "宜蘭羅東店",
-    "type": "韓國",
+    "type": "韓式",
     "meal": "",
     "price": 780,
     "visits": 1,
@@ -3416,13 +3416,14 @@
     "note": "",
     "maps": "https://www.google.com/maps/place/%E9%9F%93%E9%9B%9E%E6%9D%91%EF%BD%9C%E6%9C%8B%E6%9C%88%E6%A0%BB%EF%BD%9C%E9%9F%93%E9%9B%9E%E9%9B%9E-%E9%9F%93%E5%90%83%E4%B8%80%E9%9A%BB%E9%9B%9E/@24.6697059,121.7617591,17z/data=!3m1!4b1!4m6!3m5!1s0x3467e7474536910d:0x35ca0f5184191d22!8m2!3d24.6697059!4d121.7617591!16s%2Fg%2F11q1vpnyxc?entry=ttu&g_ep=EgoyMDI2MDUyMC4wIKXMDSoASAFQAw%3D%3D",
     "date": "2025-01-22",
-    "score": 2,
+    "score": 0,
     "visitLog": [
       {
         "date": "2025-01-22",
         "meal": "晚餐",
         "price": 780,
-        "menu": ""
+        "menu": "",
+        "score": null
       }
     ],
     "imgs": [
@@ -3430,7 +3431,7 @@
     ],
     "img": "https://i.ibb.co/LDGMJxqR/7a287f255d8d.jpg",
     "createdAt": 1779861356264,
-    "updatedAt": 1779861493324
+    "updatedAt": 1796396141076
   },
   {
     "id": "1779861220222",
