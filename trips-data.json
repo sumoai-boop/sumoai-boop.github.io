@@ -2559,13 +2559,14 @@
     {
       "id": "mrvhffie5dbfc",
       "city": "東京",
-      "cityEn": "TOKYO",
+      "cityEn": "Tokyo",
       "start": "2017-12-09",
       "end": "2017-12-12",
       "currency": "JPY",
       "rate": 0.26,
       "budget": 0,
-      "entries": []
+      "entries": [],
+      "u": 1796446649632
     },
     {
       "id": "mx9xfo0xlq4zj",
