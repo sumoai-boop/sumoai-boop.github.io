@@ -2568,18 +2568,7 @@
       "entries": []
     }
   ],
-  "places": [
-    {
-      "id": "mx9wb2qwlbmtk",
-      "name": "大阪",
-      "en": "Osaka",
-      "cc": "JP",
-      "lat": 34.6937,
-      "lng": 135.5023,
-      "date": "2024-07",
-      "u": 1796443887273
-    }
-  ],
+  "places": [],
   "del": {
     "mumi9bxuojb3o": 1793236517244,
     "mvdd868oto6ye": 1793236520670,
@@ -2621,6 +2610,7 @@
     "mvyp30cb0tm7h": 1795922493745,
     "mvypbgqe3xni7": 1795922496917,
     "mvtlu55b1lnjv": 1795928621759,
-    "mumhqduk9gh6x": 1795948058629
+    "mumhqduk9gh6x": 1795948058629,
+    "mx9wb2qwlbmtk": 1796443971130
   }
 }
