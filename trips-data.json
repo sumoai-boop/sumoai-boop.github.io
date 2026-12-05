@@ -2568,6 +2568,18 @@
       "entries": []
     }
   ],
+  "places": [
+    {
+      "id": "mx9wb2qwlbmtk",
+      "name": "大阪",
+      "en": "Osaka",
+      "cc": "JP",
+      "lat": 34.6937,
+      "lng": 135.5023,
+      "date": "2024-07",
+      "u": 1796443887273
+    }
+  ],
   "del": {
     "mumi9bxuojb3o": 1793236517244,
     "mvdd868oto6ye": 1793236520670,
