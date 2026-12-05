@@ -510,9 +510,12 @@ button.pp-in{font:inherit;color:inherit;width:100%;cursor:pointer;}
 .ph-th.up::after{content:"";position:absolute;inset:0;background:rgba(255,255,255,.55);}
 .ph-th.up span{position:absolute;inset:auto 0 6px;text-align:center;font-size:11px;font-weight:700;color:var(--ink);z-index:1;}
 .ph-empty{font-size:13px;color:var(--hint);}
-.rv-photos{display:flex;gap:6px;margin-top:10px;}
-.rv-ph{position:relative;width:64px;height:64px;flex:0 0 64px;border:0;padding:0;border-radius:10px;overflow:hidden;background:#E9EAE4;cursor:zoom-in;}
+.rv-stop.has-ph{display:flex;align-items:stretch;gap:16px;}
+.rv-stop.has-ph .rv-main{flex:1;min-width:0;}
+.rv-photos{display:flex;gap:6px;align-items:center;flex:0 0 auto;padding-left:16px;border-left:1px solid var(--rule-soft);}
+.rv-ph{position:relative;width:76px;height:76px;flex:0 0 76px;border:0;padding:0;border-radius:10px;overflow:hidden;background:#E9EAE4;cursor:zoom-in;}
 .rv-ph img{width:100%;height:100%;object-fit:cover;display:block;}
+.rv-n{display:none;position:absolute;right:4px;bottom:4px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:rgba(26,34,56,.75);color:#fff;font-style:normal;font-family:var(--f-num);font-size:12px;font-weight:700;align-items:center;justify-content:center;}
 .rv-ph b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(26,34,56,.55);color:#fff;font-family:var(--f-num);font-size:18px;font-weight:700;}
 .ph-box{display:none;position:fixed;inset:0;z-index:10001;background:#0B0E16;}
 .ph-box.open{display:block;}
@@ -527,7 +530,8 @@ button.pp-in{font:inherit;color:inherit;width:100%;cursor:pointer;}
 .ph-nav:hover{background:rgba(255,255,255,.2);}
 .ph-prev{left:12px;}.ph-next{right:12px;}
 .ph-nav[hidden]{display:none;}
-@media (max-width:768px){.rv-ph{width:56px;height:56px;flex-basis:56px;}.ph-nav{width:40px;height:56px;}}
+@media (max-width:768px){.rv-stop.has-ph{gap:10px;}.rv-photos{padding-left:10px;}.rv-ph{width:56px;height:56px;flex-basis:56px;}.rv-ph:nth-child(n+2){display:none;}
+  .rv-ph .rv-n{display:flex;}.ph-nav{width:40px;height:56px;}}
 @media (max-width:1100px){
   .ticket{grid-template-columns:minmax(0,1fr) 220px;}
   h1.th-title{font-size:30px;}
@@ -1603,9 +1607,11 @@ function rvDay(t,d,compact){
     var x=o.x;
     if(!noGap)gap(o.s);
     n++;if(!first)first=o;last=o;ribbon.push(o);
-    path+='<div class="rv-stop" id="rv-'+x.id+'" data-s="'+o.s+'" data-e="'+o.e+'" data-d="'+d+'" style="'+rvSty(x)+'" onclick="openEntryDetail(\''+x.id+'\',this)"><span class="rv-pin"><b>'+n+'</b></span><span class="rv-live"></span>'
+    var phs=photoStripHTML(x);
+    path+='<div class="rv-stop'+(phs?' has-ph':'')+'" id="rv-'+x.id+'" data-s="'+o.s+'" data-e="'+o.e+'" data-d="'+d+'" style="'+rvSty(x)+'" onclick="openEntryDetail(\''+x.id+'\',this)"><span class="rv-pin"><b>'+n+'</b></span><span class="rv-live"></span>'
+      +(phs?'<div class="rv-main">':'')
       +(rvFlight(x,o)||('<div class="rv-hd">'+rvIc(x)+'<div class="rv-tt"><div class="rv-t">'+rvRange(o)+'</div><h4>'+esc(x.title)+'</h4></div>'+rvAmt(x)+'</div>'
-      +(x.note&&!compact?'<div class="rv-note">'+esc(x.note)+'</div>':'')))+photoStripHTML(x)+'</div>';
+      +(x.note&&!compact?'<div class="rv-note">'+esc(x.note)+'</div>':'')))+(phs?'</div>'+phs:'')+'</div>';
     prev=Math.max(prev||0,o.e);
   }
   list.forEach(function(o){
@@ -2883,10 +2889,11 @@ function photoSectionHTML(x){
 }
 function photoStripHTML(x){
   var ps=x.photos||[];if(!ps.length)return '';
-  var show=ps.slice(0,4);
+  var show=ps.slice(0,3);
   return '<div class="rv-photos">'+show.map(function(ph,i){
-    var more=(i===3&&ps.length>4)?'<b>+'+(ps.length-3)+'</b>':'';
-    return '<button type="button" class="rv-ph" onclick="event.stopPropagation();openPhoto(\''+x.id+'\','+i+')" aria-label="看照片"><img loading="lazy" src="'+photoURL(ph)+'" alt="">'+more+'</button>';
+    var more=(i===2&&ps.length>3)?'<b>+'+(ps.length-2)+'</b>':'';
+    var cnt=(i===0&&ps.length>1)?'<i class="rv-n">'+ps.length+'</i>':'';
+    return '<button type="button" class="rv-ph" onclick="event.stopPropagation();openPhoto(\''+x.id+'\','+i+')" aria-label="看照片"><img loading="lazy" src="'+photoURL(ph)+'" alt="">'+more+cnt+'</button>';
   }).join('')+'</div>';
 }
 /* 讀圖 → 依拍攝方向轉正 → 縮到長邊 1600 → JPEG */
