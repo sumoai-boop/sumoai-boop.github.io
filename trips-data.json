@@ -2581,15 +2581,15 @@
     },
     {
       "id": "mx9xilsj6psjm",
-      "city": "大阪-東京",
-      "cityEn": "",
+      "city": "大阪",
+      "cityEn": "Osaka",
       "start": "2013-05-18",
       "end": "2013-05-24",
       "currency": "JPY",
       "rate": 0.205488,
       "budget": 0,
       "entries": [],
-      "u": 1796445930308
+      "u": 1796446623192
     },
     {
       "id": "mx9xr6bmbr6qn",
