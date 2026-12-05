@@ -494,6 +494,40 @@ button.pp-in{font:inherit;color:inherit;width:100%;cursor:pointer;}
   .pp-name{font-size:22px;}
   #mpWhen{flex:1 1 100%;}
 }
+
+/* ══════════ 行程照片 ══════════ */
+.dt-photos{padding:12px 0 4px;border-top:1px solid var(--rule-soft);}
+.dt-photos-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.dt-photos-hd .dt-key{width:auto;padding:0;}
+.ph-add{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--accent-ink);background:var(--wash);border-radius:99px;padding:5px 12px;cursor:pointer;}
+.ph-add:hover{filter:brightness(.97);}
+.ph-add input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;}
+.ph-add:focus-within{outline:2px solid var(--accent);outline-offset:2px;}
+.ph-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
+.ph-grid:empty{display:none;}
+.ph-th{position:relative;aspect-ratio:1;border:0;padding:0;border-radius:10px;overflow:hidden;background:#E9EAE4;cursor:zoom-in;}
+.ph-th img{width:100%;height:100%;object-fit:cover;display:block;}
+.ph-th.up::after{content:"";position:absolute;inset:0;background:rgba(255,255,255,.55);}
+.ph-th.up span{position:absolute;inset:auto 0 6px;text-align:center;font-size:11px;font-weight:700;color:var(--ink);z-index:1;}
+.ph-empty{font-size:13px;color:var(--hint);}
+.rv-photos{display:flex;gap:6px;margin-top:10px;}
+.rv-ph{position:relative;width:64px;height:64px;flex:0 0 64px;border:0;padding:0;border-radius:10px;overflow:hidden;background:#E9EAE4;cursor:zoom-in;}
+.rv-ph img{width:100%;height:100%;object-fit:cover;display:block;}
+.rv-ph b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(26,34,56,.55);color:#fff;font-family:var(--f-num);font-size:18px;font-weight:700;}
+.ph-box{display:none;position:fixed;inset:0;z-index:10001;background:#0B0E16;}
+.ph-box.open{display:block;}
+.ph-stage{position:absolute;inset:56px 12px 24px;display:flex;align-items:center;justify-content:center;}
+.ph-stage img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.4);}
+.ph-bar{position:absolute;top:0;left:0;right:0;height:56px;display:flex;align-items:center;gap:10px;padding:0 14px;color:#fff;}
+.ph-bar #phCount{flex:1;font-family:var(--f-num);font-size:16px;font-weight:600;opacity:.85;}
+.ph-btn{font:inherit;font-size:14px;font-weight:700;color:#fff;background:rgba(255,255,255,.12);border:0;border-radius:99px;padding:7px 14px;cursor:pointer;}
+.ph-btn:hover{background:rgba(255,255,255,.22);}
+.ph-del:hover{background:#D3343C;}
+.ph-nav{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:64px;border:0;border-radius:12px;background:rgba(255,255,255,.1);color:#fff;font-size:34px;line-height:1;cursor:pointer;}
+.ph-nav:hover{background:rgba(255,255,255,.2);}
+.ph-prev{left:12px;}.ph-next{right:12px;}
+.ph-nav[hidden]{display:none;}
+@media (max-width:768px){.rv-ph{width:56px;height:56px;flex-basis:56px;}.ph-nav{width:40px;height:56px;}}
 @media (max-width:1100px){
   .ticket{grid-template-columns:minmax(0,1fr) 220px;}
   h1.th-title{font-size:30px;}
@@ -972,6 +1006,17 @@ button.pp-in{font:inherit;color:inherit;width:100%;cursor:pointer;}
       <button class="btn-add" onclick="createTrip()">建立</button>
     </div>
   </div>
+</div>
+
+<div class="ph-box" id="photoBox" onclick="if(event.target===this||event.target.id==='phStage')closePhoto()" role="dialog" aria-modal="true" aria-label="照片">
+  <div class="ph-stage" id="phStage"><img id="phImg" alt=""></div>
+  <div class="ph-bar">
+    <span id="phCount"></span>
+    <button type="button" class="ph-btn ph-del" onclick="deletePhoto()">刪除這張</button>
+    <button type="button" class="ph-btn" onclick="closePhoto()" aria-label="關閉">✕</button>
+  </div>
+  <button type="button" class="ph-nav ph-prev" onclick="stepPhoto(-1)" aria-label="上一張">‹</button>
+  <button type="button" class="ph-nav ph-next" onclick="stepPhoto(1)" aria-label="下一張">›</button>
 </div>
 
 <div class="modal-mask" id="detailModal" onclick="if(event.target===this)closeDetail()">
@@ -1560,7 +1605,7 @@ function rvDay(t,d,compact){
     n++;if(!first)first=o;last=o;ribbon.push(o);
     path+='<div class="rv-stop" id="rv-'+x.id+'" data-s="'+o.s+'" data-e="'+o.e+'" data-d="'+d+'" style="'+rvSty(x)+'" onclick="openEntryDetail(\''+x.id+'\',this)"><span class="rv-pin"><b>'+n+'</b></span><span class="rv-live"></span>'
       +(rvFlight(x,o)||('<div class="rv-hd">'+rvIc(x)+'<div class="rv-tt"><div class="rv-t">'+rvRange(o)+'</div><h4>'+esc(x.title)+'</h4></div>'+rvAmt(x)+'</div>'
-      +(x.note&&!compact?'<div class="rv-note">'+esc(x.note)+'</div>':'')))+'</div>';
+      +(x.note&&!compact?'<div class="rv-note">'+esc(x.note)+'</div>':'')))+photoStripHTML(x)+'</div>';
     prev=Math.max(prev||0,o.e);
   }
   list.forEach(function(o){
@@ -2156,6 +2201,7 @@ function renderDetail(){
       rows+='<div class="dt-row"><span class="dt-key">金額</span><span class="dt-val dt-amt'+(x.cur==='TWD'?' cur-twd':'')+'">'+amtInner+'</span></div>';
     }
     rows+='<div class="dt-row"><span class="dt-key">備註</span><span class="dt-val">'+(x.note?esc(x.note):'<span style="color:var(--hint)">（無）</span>')+'</span></div>';
+    rows+=photoSectionHTML(x);
     body.innerHTML='<div class="dt-head"><span class="dt-badge" style="background:'+ty.bg+';color:'+ty.c+';">'+esc(x.type)+'</span></div>'
       +'<div class="dt-title">'+esc(x.title)+'</div>'+rows;
     actions.innerHTML='<button class="btn-danger" style="margin:0 auto 0 0;" onclick="detailDelete()">刪除</button>'
@@ -2185,6 +2231,12 @@ function saveDetail(){
 }
 document.addEventListener('keydown',function(e){
   if(e.key==='Enter'&&e.target&&['logTitle','logAmount','logNote'].indexOf(e.target.id)>=0&&!e.isComposing){e.preventDefault();addEntry();return;}
+  var pb=document.getElementById('photoBox');
+  if(pb&&pb.classList.contains('open')){
+    if(e.key==='Escape'){closePhoto();return;}
+    if(e.key==='ArrowLeft'){stepPhoto(-1);return;}
+    if(e.key==='ArrowRight'){stepPhoto(1);return;}
+  }
   if(e.key!=='Escape')return;
   if(document.getElementById('detailModal').classList.contains('open')){closeDetail();return;}
   var tm=document.getElementById('tripModal');if(tm&&tm.classList.contains('open')){closeTripModal();return;}
@@ -2809,6 +2861,121 @@ window.addEventListener('resize',function(){
   if(currentView!=='map'||!_mp.svg)return;
   clearTimeout(_mp.rt);_mp.rt=setTimeout(function(){_mp.svg=null;renderMap();},250);
 });
+
+
+/* ══════════ 行程照片 ══════════
+   照片壓縮後（長邊 1600px、JPEG）上傳到 GitHub repo 的 trip-photos/ 資料夾，
+   行程記錄只存路徑 x.photos=[{p,w,h}]，跟著行程一起同步到其他裝置。 */
+var PHOTO_DIR='trip-photos';
+var _phLocal={};             // 剛上傳、雲端還沒準備好時先用本機預覽
+var _phUploading={};         // entryId -> 上傳中的數量
+var _ph={list:[],i:0,entryId:null};
+function photoURL(ph){return _phLocal[ph.p]||('https://raw.githubusercontent.com/'+GH_OWNER+'/'+GH_REPO+'/'+GH_BRANCH+'/'+ph.p.split('/').map(encodeURIComponent).join('/'));}
+function photoSectionHTML(x){
+  var ps=x.photos||[],up=_phUploading[x.id]||0;
+  var th=ps.map(function(ph,i){
+    return '<button type="button" class="ph-th" onclick="openPhoto(\''+x.id+'\','+i+')" aria-label="看第 '+(i+1)+' 張照片"><img loading="lazy" src="'+photoURL(ph)+'" alt=""></button>';
+  }).join('');
+  for(var k=0;k<up;k++)th+='<div class="ph-th up"><span>上傳中…</span></div>';
+  return '<div class="dt-photos"><div class="dt-photos-hd"><span class="dt-key">照片'+(ps.length?' '+ps.length:'')+'</span>'
+    +'<label class="ph-add">＋ 新增照片<input type="file" accept="image/*" multiple onchange="addPhotos(\''+x.id+'\',this.files);this.value=\'\'"></label></div>'
+    +(th?'<div class="ph-grid">'+th+'</div>':'<div class="ph-empty">還沒有照片</div>')+'</div>';
+}
+function photoStripHTML(x){
+  var ps=x.photos||[];if(!ps.length)return '';
+  var show=ps.slice(0,4);
+  return '<div class="rv-photos">'+show.map(function(ph,i){
+    var more=(i===3&&ps.length>4)?'<b>+'+(ps.length-3)+'</b>':'';
+    return '<button type="button" class="rv-ph" onclick="event.stopPropagation();openPhoto(\''+x.id+'\','+i+')" aria-label="看照片"><img loading="lazy" src="'+photoURL(ph)+'" alt="">'+more+'</button>';
+  }).join('')+'</div>';
+}
+/* 讀圖 → 依拍攝方向轉正 → 縮到長邊 1600 → JPEG */
+function shrinkImage(file){
+  return new Promise(function(ok,no){
+    var url=URL.createObjectURL(file),img=new Image();
+    img.onload=function(){
+      var max=1600,w=img.naturalWidth,h=img.naturalHeight,k=Math.min(1,max/Math.max(w,h));
+      var cw=Math.round(w*k),ch=Math.round(h*k),c=document.createElement('canvas');
+      c.width=cw;c.height=ch;c.getContext('2d').drawImage(img,0,0,cw,ch);
+      URL.revokeObjectURL(url);
+      var data=c.toDataURL('image/jpeg',0.82);
+      ok({data:data,b64:data.split(',')[1],w:cw,h:ch});
+    };
+    img.onerror=function(){URL.revokeObjectURL(url);no(new Error('無法讀取這張照片'));};
+    img.src=url;
+  });
+}
+async function addPhotos(entryId,files){
+  files=Array.prototype.slice.call(files||[]).filter(function(f){return /^image\//.test(f.type)||/\.(jpe?g|png|heic|webp)$/i.test(f.name);});
+  if(!files.length)return;
+  var token=getToken();if(!token){showToast('需要 GitHub Token 才能上傳照片',true);return;}
+  var t=curTrip();if(!t)return;
+  _phUploading[entryId]=(_phUploading[entryId]||0)+files.length;
+  if(_detailId===entryId&&!_detailEdit)renderDetail();
+  var ok=0,fail=0;
+  for(var i=0;i<files.length;i++){
+    try{
+      var im=await shrinkImage(files[i]);
+      var path=PHOTO_DIR+'/'+t.id+'/'+entryId+'_'+uid()+'.jpg';
+      var r=await fetch('https://api.github.com/repos/'+GH_OWNER+'/'+GH_REPO+'/contents/'+path,{method:'PUT',
+        headers:{'Authorization':'token '+token,'Accept':'application/vnd.github.v3+json','Content-Type':'application/json'},
+        body:JSON.stringify({message:'新增行程照片',content:im.b64,branch:GH_BRANCH})});
+      if(r.status===401){localStorage.removeItem(GH_TOKEN_KEY);throw new Error('token');}
+      if(!r.ok)throw new Error('upload '+r.status);
+      _phLocal[path]=im.data;
+      var tt=DB.trips.find(function(z){return z.id===t.id;}),x=tt&&(tt.entries||[]).find(function(e){return e.id===entryId;});
+      if(x){(x.photos=x.photos||[]).push({p:path,w:im.w,h:im.h});ok++;markDirty();}
+    }catch(err){fail++;if(String(err.message)==='token'){showToast('Token 無效，請重新設定後再上傳',true);_phUploading[entryId]=0;break;}}
+    _phUploading[entryId]=Math.max(0,(_phUploading[entryId]||1)-1);
+    if(_detailId===entryId&&!_detailEdit)renderDetail();
+    if(currentView==='log')renderLog();
+  }
+  _phUploading[entryId]=0;
+  if(_detailId===entryId&&!_detailEdit)renderDetail();
+  if(ok)showToast('已新增 '+ok+' 張照片'+(fail?'，'+fail+' 張失敗':''),false);
+  else if(fail)showToast('照片上傳失敗，請稍後再試',true);
+}
+function openPhoto(entryId,i){
+  var t=curTrip();if(!t)return;
+  var x=(t.entries||[]).find(function(e){return e.id===entryId;});if(!x||!(x.photos||[]).length)return;
+  _ph={list:x.photos,i:i,entryId:entryId};
+  document.getElementById('photoBox').classList.add('open');
+  showPhoto();
+}
+function showPhoto(){
+  var n=_ph.list.length;if(!n){closePhoto();return;}
+  _ph.i=(_ph.i+n)%n;
+  document.getElementById('phImg').src=photoURL(_ph.list[_ph.i]);
+  document.getElementById('phCount').textContent=(_ph.i+1)+' / '+n;
+  document.querySelector('.ph-prev').hidden=n<2;document.querySelector('.ph-next').hidden=n<2;
+}
+function stepPhoto(d){_ph.i+=d;showPhoto();}
+function closePhoto(){document.getElementById('photoBox').classList.remove('open');document.getElementById('phImg').src='';}
+async function deletePhoto(){
+  var t=curTrip();if(!t)return;
+  var x=(t.entries||[]).find(function(e){return e.id===_ph.entryId;});if(!x)return;
+  if(!confirm('要刪除這張照片嗎？'))return;
+  var ph=x.photos.splice(_ph.i,1)[0];
+  if(!x.photos.length)delete x.photos;
+  markDirty();
+  if(currentView==='log')renderLog();
+  if(_detailId===x.id&&!_detailEdit)renderDetail();
+  _ph.list=x.photos||[];showPhoto();
+  // 順手把雲端的檔案也刪掉（失敗也不影響記錄）
+  var token=localStorage.getItem(GH_TOKEN_KEY);if(!token||!ph)return;
+  try{
+    var api='https://api.github.com/repos/'+GH_OWNER+'/'+GH_REPO+'/contents/'+ph.p;
+    var h={'Authorization':'token '+token,'Accept':'application/vnd.github.v3+json'};
+    var g=await fetch(api+'?ref='+GH_BRANCH,{headers:h});if(!g.ok)return;
+    var j=await g.json();
+    await fetch(api,{method:'DELETE',headers:Object.assign({'Content-Type':'application/json'},h),body:JSON.stringify({message:'刪除行程照片',sha:j.sha,branch:GH_BRANCH})});
+  }catch(e){}
+}
+(function(){ // 手機左右滑動換照片
+  var sx=null;
+  document.addEventListener('touchstart',function(e){if(e.target.closest&&e.target.closest('#photoBox'))sx=e.touches[0].clientX;},{passive:true});
+  document.addEventListener('touchend',function(e){if(sx==null)return;var dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>50)stepPhoto(dx<0?1:-1);},{passive:true});
+})();
 
 window.addEventListener('DOMContentLoaded',loadData);
 </script>
