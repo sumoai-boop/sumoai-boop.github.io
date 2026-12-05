@@ -907,7 +907,7 @@ body.is-resizing,body.is-resizing *{cursor:ns-resize!important;}
         <label for="mpQ" class="mp-add-lbl">補蓋一個去過的城市</label>
         <form class="mp-add-row" onsubmit="mpSearch(event)">
           <input id="mpQ" type="text" placeholder="輸入城市名稱，例如 大阪、Paris" autocomplete="off">
-          <input id="mpWhen" type="month" aria-label="到訪年月（可不填）">
+          <input id="mpWhen" type="date" aria-label="到訪日期（可不填）" title="到訪日期（可不填）">
           <button type="submit" class="mp-btn">搜尋</button>
         </form>
         <div class="mp-results" id="mpResults"></div>
