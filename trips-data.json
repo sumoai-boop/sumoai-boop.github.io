@@ -2566,6 +2566,18 @@
       "rate": 0.26,
       "budget": 0,
       "entries": []
+    },
+    {
+      "id": "mx9xfo0xlq4zj",
+      "city": "宿霧",
+      "cityEn": "Cebu",
+      "start": "2012-06-11",
+      "end": "2012-06-15",
+      "currency": "PHP",
+      "rate": 0.514475,
+      "budget": 0,
+      "entries": [],
+      "u": 1796445781089
     }
   ],
   "places": [
