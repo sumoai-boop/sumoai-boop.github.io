@@ -460,7 +460,7 @@ body.is-resizing,body.is-resizing *{cursor:ns-resize!important;}
 .mp-msg{font-size:13px;color:var(--ink-2);padding:6px 0;}
 .mp-h2{font-size:18px;font-weight:900;margin:26px 0 12px;}
 .mp-h2 span{font-family:var(--f-num);font-weight:600;color:var(--ink-2);margin-left:4px;}
-.mp-stamps{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:18px 16px;padding-bottom:30px;}
+.mp-stamps{display:grid;align-items:start;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:18px 16px;padding-bottom:30px;}
 .pp{position:relative;color:var(--c);padding:6px;border:2.5px solid currentColor;border-radius:14px;background:#fff;transform:rotate(var(--rot));
   transition:transform .2s cubic-bezier(.2,.8,.2,1);}
 .pp:hover{transform:rotate(0deg) scale(1.02);}
@@ -471,9 +471,17 @@ body.is-resizing,body.is-resizing *{cursor:ns-resize!important;}
 .pp-en{font-family:var(--f-num);font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;opacity:.85;}
 .pp-date{margin-top:8px;padding-top:6px;border-top:1px solid color-mix(in oklab,currentColor 35%,transparent);font-family:var(--f-num);font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;}
 .pp-date small{font-family:var(--f-ui);font-size:11px;font-weight:700;opacity:.8;margin-left:4px;}
-.pp-x{position:absolute;top:-10px;right:-10px;width:26px;height:26px;border-radius:50%;border:1px solid var(--rule);background:#fff;color:var(--ink-2);font-size:15px;line-height:1;cursor:pointer;opacity:0;transition:opacity .15s;}
-.pp:hover .pp-x,.pp-x:focus-visible{opacity:1;}
-@media (hover:none){.pp-x{opacity:1;}}
+button.pp-in{font:inherit;color:inherit;width:100%;cursor:pointer;}
+.pp-in span{display:block;}
+.pp-in:focus-visible{outline:2px solid currentColor;outline-offset:2px;}
+.pp-caret{font-style:normal;font-size:11px;margin-left:6px;opacity:.7;}
+.pp.open{transform:rotate(0deg);z-index:2;}
+.pp-list{list-style:none;margin:6px 0 0;padding:4px 4px 2px;}
+.pp-list li{display:flex;align-items:center;gap:8px;padding:5px 4px;border-top:1px dashed color-mix(in oklab,currentColor 30%,transparent);}
+.pp-list li span{font-family:var(--f-num);font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;}
+.pp-list li em{font-style:normal;font-size:12px;color:var(--ink-2);flex:1;text-align:right;}
+.pp-del{width:26px;height:26px;min-width:26px;min-height:0;padding:0;box-sizing:border-box;flex:0 0 24px;border-radius:50%;border:1px solid var(--rule);background:#fff;color:var(--ink-2);font-size:14px;line-height:1;cursor:pointer;}
+.pp-del:hover{border-color:#D3343C;color:#D3343C;}
 .pp.new{animation:ppThunk .55s cubic-bezier(.2,1.4,.4,1) both;}
 @keyframes ppThunk{0%{transform:rotate(calc(var(--rot) - 8deg)) scale(1.6);opacity:0;}60%{opacity:1;}100%{transform:rotate(var(--rot)) scale(1);opacity:1;}}
 @media (prefers-reduced-motion:reduce){.pp.new{animation:none;}.pp,.pp:hover{transition:none;}}
@@ -2577,17 +2585,17 @@ function mpPlaces(){
     var g=mpLookup(t.city)||mpLookup(t.cityEn)||cache[mpKey(t.cityEn||t.city)];
     if(!g){pending.push(t);return;}
     var k=g.key||mpKey(g.en);
-    var p=map[k]||(map[k]={key:k,name:g.name||t.city,en:g.en||t.cityEn||'',cc:g.cc,lat:g.lat,lng:g.lng,dates:[],trips:0,manual:null});
-    if(t.start)p.dates.push(t.start);p.trips++;
+    var p=map[k]||(map[k]={key:k,name:g.name||t.city,en:g.en||t.cityEn||'',cc:g.cc,lat:g.lat,lng:g.lng,dates:[],visits:[],trips:0,manual:null});
+    if(t.start){p.dates.push(t.start);p.visits.push({date:t.start,trip:t.city+' 旅程'});}p.trips++;
   });
   (DB.places||[]).forEach(function(m){
     var k=mpKey(m.en||m.name);
     var p=map[k];
-    if(p){if(m.date)p.dates.push(m.date);if(!p.manual)p.manual=m;return;}
-    map[k]={key:k,name:m.name,en:m.en||'',cc:m.cc,lat:m.lat,lng:m.lng,dates:m.date?[m.date]:[],trips:0,manual:m};
+    if(p){if(m.date)p.dates.push(m.date);p.visits.push({date:m.date||'',id:m.id});if(!p.manual)p.manual=m;return;}
+    map[k]={key:k,name:m.name,en:m.en||'',cc:m.cc,lat:m.lat,lng:m.lng,dates:m.date?[m.date]:[],visits:[{date:m.date||'',id:m.id}],trips:0,manual:m};
   });
   if(pending.length)mpGeocodeTrips(pending);
-  var arr=Object.keys(map).map(function(k){var p=map[k];p.dates.sort();p.first=p.dates[0]||'';return p;});
+  var arr=Object.keys(map).map(function(k){var p=map[k];p.dates.sort();p.first=p.dates[0]||'';p.visits.sort(function(a,b){return (b.date||'').localeCompare(a.date||'');});return p;});
   // 國家配色：依第一次去的時間排序，同一國同一色
   var ccOrder=[];arr.slice().sort(function(a,b){return (a.first||'9').localeCompare(b.first||'9');})
     .forEach(function(p){if(ccOrder.indexOf(p.cc)<0)ccOrder.push(p.cc);});
@@ -2645,12 +2653,18 @@ function renderMap(){
     var rot=((h%9)-4)*0.8;
     var d=p.first?p.first.slice(0,10).split('-'):null;
     var when=d?(d[0]+'.'+(d[1]||'')+(d[2]?'.'+d[2]:'')):'';
-    var times=p.dates.length>1?'<small>到訪 '+p.dates.length+' 次</small>':'';
-    var del=(p.manual&&!p.trips)?'<button type="button" class="pp-x" aria-label="移除 '+esc(p.name)+'" onclick="mpRemove(\''+p.manual.id+'\')">×</button>':'';
-    return '<div class="pp'+(p.manual&&p.manual.id===_mp.newId?' new':'')+'" style="--c:'+p.color+';--rot:'+rot.toFixed(1)+'deg">'+del+
-      '<div class="pp-in"><div class="pp-cc">'+esc(mpCountryName(p.cc))+'</div>'+
-      '<div class="pp-name">'+esc(p.name)+'</div><div class="pp-en">'+esc(p.en)+'</div>'+
-      (when||times?'<div class="pp-date">'+when+times+'</div>':'')+'</div></div>';
+    var n=p.visits.length,open=_mp.open===p.key;
+    var times=n>1?'<small>到訪 '+n+' 次</small>':'';
+    var isNew=p.visits.some(function(v){return v.id&&v.id===_mp.newId;});
+    var list=open?'<ul class="pp-list">'+p.visits.map(function(v){
+      var dd=v.date?v.date.replace(/-/g,'.'):'未填日期';
+      return '<li><span>'+dd+'</span><em>'+(v.id?'補蓋':esc(v.trip))+'</em>'+
+        (v.id?'<button type="button" class="pp-del" aria-label="刪除 '+dd+' 這次到訪" onclick="event.stopPropagation();mpRemove(\''+v.id+'\')">×</button>':'')+'</li>';
+    }).join('')+'</ul>':'';
+    return '<div class="pp'+(isNew?' new':'')+(open?' open':'')+'" style="--c:'+p.color+';--rot:'+rot.toFixed(1)+'deg">'+
+      '<button type="button" class="pp-in" aria-expanded="'+open+'" onclick="mpToggle(\''+p.key+'\')"><span class="pp-cc">'+esc(mpCountryName(p.cc))+'</span>'+
+      '<span class="pp-name">'+esc(p.name)+'</span><span class="pp-en">'+esc(p.en)+'</span>'+
+      '<span class="pp-date">'+(when||'未填日期')+times+'<i class="pp-caret">'+(open?'▴':'▾')+'</i></span></button>'+list+'</div>';
   }).join(''):'<div class="mp-msg">還沒有蓋任何章。</div>';
   _mp.newId=null;
   mpLoadLibs().then(function(){mpDraw(ps);}).catch(function(){
@@ -2774,7 +2788,9 @@ function mpAdd(i){
   var when=document.getElementById('mpWhen').value||'';
   var key=mpKey(r.en);
   if(!DB.places)DB.places=[];
-  var exist=mpPlaces().some(function(p){return p.key===key;});
+  var cur=mpPlaces().find(function(p){return p.key===key;}),exist=!!cur;
+  if(cur&&when&&cur.dates.some(function(d){return d.slice(0,10)===when;})){
+    showToast(name+' 在 '+when.replace(/-/g,'.')+' 已經蓋過章了',true);return;}
   var p={id:uid(),name:name,en:r.en,cc:r.cc,lat:+r.lat.toFixed(4),lng:+r.lng.toFixed(4),date:when};
   DB.places.push(p);_mp.newId=p.id;
   document.getElementById('mpQ').value='';document.getElementById('mpWhen').value='';
@@ -2782,9 +2798,10 @@ function mpAdd(i){
   markDirty();renderMap();
   showToast(exist?'已加上一次到訪紀錄：'+name:'蓋章完成：'+name,false);
 }
+function mpToggle(k){_mp.open=(_mp.open===k)?null:k;renderMap();}
 function mpRemove(id){
   var p=(DB.places||[]).find(function(x){return x.id===id;});if(!p)return;
-  if(!confirm('要移除「'+p.name+'」這個章嗎？'))return;
+  if(!confirm('要刪除「'+p.name+'」'+(p.date?p.date.replace(/-/g,'.')+' ':'')+'這次到訪嗎？'))return;
   DB.places=DB.places.filter(function(x){return x.id!==id;});
   markDirty();renderMap();
 }
