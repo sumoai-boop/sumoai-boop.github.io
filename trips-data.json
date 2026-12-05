@@ -2590,6 +2590,18 @@
       "budget": 0,
       "entries": [],
       "u": 1796445930308
+    },
+    {
+      "id": "mx9xr6bmbr6qn",
+      "city": "東京",
+      "cityEn": "TOKYO",
+      "start": "2015-06-03",
+      "end": "2015-06-08",
+      "currency": "JPY",
+      "rate": 0.205488,
+      "budget": 0,
+      "entries": [],
+      "u": 1796446318019
     }
   ],
   "places": [
