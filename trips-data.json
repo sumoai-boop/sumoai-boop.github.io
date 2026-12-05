@@ -2676,16 +2676,6 @@
       "u": 1796446013631
     },
     {
-      "id": "mx9xo1soppc6v",
-      "name": "東京",
-      "en": "Tokyo",
-      "cc": "JP",
-      "lat": 35.6762,
-      "lng": 139.6503,
-      "date": "2015-06-03",
-      "u": 1796446172185
-    },
-    {
       "id": "mx9xph9tvobst",
       "name": "東京",
       "en": "Tokyo",
@@ -2738,6 +2728,7 @@
     "mvypbgqe3xni7": 1795922496917,
     "mvtlu55b1lnjv": 1795928621759,
     "mumhqduk9gh6x": 1795948058629,
-    "mx9wb2qwlbmtk": 1796443971130
+    "mx9wb2qwlbmtk": 1796443971130,
+    "mx9xo1soppc6v": 1796446514718
   }
 }
