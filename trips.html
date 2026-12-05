@@ -410,6 +410,82 @@ body.is-resizing,body.is-resizing *{cursor:ns-resize!important;}
 .log-fab,.sheet-close,.sheet-mask{display:none;}
 
 /* ════════ 平板／手機 ════════ */
+
+/* ══════════ 旅行地圖 ══════════ */
+.main.v-map .trip-header{display:none;}
+#view-map{padding-top:4px;}
+.mp-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px 28px;flex-wrap:wrap;margin:6px 0 16px;}
+.mp-title{font-size:30px;font-weight:900;letter-spacing:.02em;margin:0;line-height:1.15;}
+.mp-sub{margin:4px 0 0;color:var(--ink-2);font-size:14px;}
+.mp-stats{display:flex;gap:28px;margin:0;}
+.mp-stats div{text-align:right;}
+.mp-stats dt{font-size:12px;font-weight:700;color:var(--ink-2);}
+.mp-stats dd{margin:0;font-family:var(--f-num);font-size:34px;font-weight:700;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums;}
+.mp-stats dd small{font-family:var(--f-ui);font-size:13px;font-weight:600;color:var(--ink-2);margin-left:3px;}
+.mp-mapbox{position:relative;background:#E3E8EA;border:1px solid var(--rule);border-radius:var(--r-sheet);overflow:hidden;}
+.mp-map{height:min(62vh,560px);min-height:320px;cursor:grab;touch-action:none;}
+.mp-map:active{cursor:grabbing;}
+.mp-map svg{display:block;width:100%;height:100%;}
+.mp-loading{display:flex;align-items:center;justify-content:center;height:100%;color:var(--ink-2);font-weight:700;}
+.mp-land{fill:#F7F6F1;stroke:#C9CCC2;stroke-width:.5;vector-effect:non-scaling-stroke;}
+.mp-land.on{stroke-width:1;}
+.mp-grat{fill:none;stroke:#D3DADC;stroke-width:.5;vector-effect:non-scaling-stroke;}
+.mp-stamp{cursor:pointer;}
+.mp-stamp .r1{fill:#fff;stroke-width:2.4;}
+.mp-stamp .r2{fill:none;stroke-width:1;stroke-dasharray:2.2 2;}
+.mp-stamp .ch{font-family:var(--f-ui);font-weight:900;font-size:12px;text-anchor:middle;dominant-baseline:central;}
+.mp-stamp .lb{font-family:var(--f-ui);font-weight:800;font-size:12px;fill:var(--ink);paint-order:stroke;stroke:#F7F6F1;stroke-width:3.5px;stroke-linejoin:round;}
+.mp-stamp:hover .r1,.mp-stamp:focus .r1{fill:currentColor;}
+.mp-stamp:hover .ch,.mp-stamp:focus .ch{fill:#fff;}
+.mp-stamp:focus{outline:none;}
+.mp-ctrl{position:absolute;right:12px;top:12px;display:flex;gap:6px;}
+.mp-ctrl button{font:inherit;font-size:13px;font-weight:700;padding:6px 12px;border-radius:99px;border:1px solid var(--rule);background:#fff;color:var(--ink);cursor:pointer;box-shadow:0 1px 2px rgba(26,34,56,.08);}
+.mp-ctrl button:hover{border-color:var(--ink-2);}
+.mp-tip{position:absolute;z-index:3;min-width:150px;max-width:240px;padding:10px 12px;border-radius:12px;background:var(--ink);color:#fff;font-size:13px;line-height:1.45;pointer-events:none;box-shadow:0 6px 20px rgba(26,34,56,.25);transform:translate(-50%,calc(-100% - 22px));}
+.mp-tip b{display:block;font-size:15px;}
+.mp-tip span{opacity:.75;}
+.mp-add{margin:18px 0 6px;}
+.mp-add-lbl{display:block;font-size:13px;font-weight:700;color:var(--ink-2);margin-bottom:6px;}
+.mp-add-row{display:flex;gap:8px;flex-wrap:wrap;}
+.mp-add-row input{font:inherit;font-size:16px;padding:9px 12px;border:1px solid var(--rule);border-radius:10px;background:#fff;color:var(--ink);}
+#mpQ{flex:1 1 220px;min-width:0;}
+#mpWhen{flex:0 0 auto;}
+.mp-btn{font:inherit;font-size:15px;font-weight:700;padding:9px 18px;border:0;border-radius:10px;background:var(--ink);color:#fff;cursor:pointer;}
+.mp-results{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.mp-results:empty{display:none;}
+.mp-res{font:inherit;text-align:left;padding:8px 12px;border:1px solid var(--rule);border-radius:10px;background:#fff;cursor:pointer;color:var(--ink);}
+.mp-res:hover,.mp-res:focus-visible{border-color:var(--accent);background:var(--wash);outline:none;}
+.mp-res b{font-size:15px;}
+.mp-res span{display:block;font-size:12px;color:var(--ink-2);}
+.mp-msg{font-size:13px;color:var(--ink-2);padding:6px 0;}
+.mp-h2{font-size:18px;font-weight:900;margin:26px 0 12px;}
+.mp-h2 span{font-family:var(--f-num);font-weight:600;color:var(--ink-2);margin-left:4px;}
+.mp-stamps{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:18px 16px;padding-bottom:30px;}
+.pp{position:relative;color:var(--c);padding:6px;border:2.5px solid currentColor;border-radius:14px;background:#fff;transform:rotate(var(--rot));
+  transition:transform .2s cubic-bezier(.2,.8,.2,1);}
+.pp:hover{transform:rotate(0deg) scale(1.02);}
+.pp-in{border:1px dashed currentColor;border-radius:9px;padding:12px 10px 10px;text-align:center;min-height:132px;display:flex;flex-direction:column;justify-content:center;
+  background:repeating-linear-gradient(135deg,transparent 0 9px,color-mix(in oklab,currentColor 5%,transparent) 9px 10px);}
+.pp-cc{font-size:11px;font-weight:800;letter-spacing:.16em;opacity:.8;}
+.pp-name{font-size:28px;font-weight:900;line-height:1.15;margin:2px 0 1px;word-break:break-word;}
+.pp-en{font-family:var(--f-num);font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;opacity:.85;}
+.pp-date{margin-top:8px;padding-top:6px;border-top:1px solid color-mix(in oklab,currentColor 35%,transparent);font-family:var(--f-num);font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;}
+.pp-date small{font-family:var(--f-ui);font-size:11px;font-weight:700;opacity:.8;margin-left:4px;}
+.pp-x{position:absolute;top:-10px;right:-10px;width:26px;height:26px;border-radius:50%;border:1px solid var(--rule);background:#fff;color:var(--ink-2);font-size:15px;line-height:1;cursor:pointer;opacity:0;transition:opacity .15s;}
+.pp:hover .pp-x,.pp-x:focus-visible{opacity:1;}
+@media (hover:none){.pp-x{opacity:1;}}
+.pp.new{animation:ppThunk .55s cubic-bezier(.2,1.4,.4,1) both;}
+@keyframes ppThunk{0%{transform:rotate(calc(var(--rot) - 8deg)) scale(1.6);opacity:0;}60%{opacity:1;}100%{transform:rotate(var(--rot)) scale(1);opacity:1;}}
+@media (prefers-reduced-motion:reduce){.pp.new{animation:none;}.pp,.pp:hover{transition:none;}}
+@media (max-width:768px){
+  .mp-title{font-size:24px;}
+  .mp-stats{gap:18px;}
+  .mp-stats dd{font-size:26px;}
+  .mp-map{height:52vh;}
+  .mp-stamps{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px;}
+  .pp-name{font-size:22px;}
+  #mpWhen{flex:1 1 100%;}
+}
 @media (max-width:1100px){
   .ticket{grid-template-columns:minmax(0,1fr) 220px;}
   h1.th-title{font-size:30px;}
@@ -709,6 +785,10 @@ body.is-resizing,body.is-resizing *{cursor:ns-resize!important;}
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg>
         跨旅程比較
       </div>
+      <div class="fn-item" data-view="map" onclick="switchView('map')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18z"/></svg>
+        旅行地圖
+      </div>
       <div class="fn-item" data-view="settings" onclick="switchView('settings')">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         設定
@@ -805,6 +885,35 @@ body.is-resizing,body.is-resizing *{cursor:ns-resize!important;}
         <div id="cmpCat"></div>
         <div class="legend" id="cmpCatLegend"></div>
       </div>
+    </section>
+
+    <section id="view-map" style="display:none;">
+      <header class="mp-head">
+        <div>
+          <h1 class="mp-title">旅行地圖</h1>
+          <p class="mp-sub">去過的城市會自動蓋章；更早以前去過的，可以在下面補蓋。</p>
+        </div>
+        <dl class="mp-stats" id="mpStats"></dl>
+      </header>
+      <div class="mp-mapbox">
+        <div class="mp-map" id="mpMap"><div class="mp-loading">地圖載入中…</div></div>
+        <div class="mp-ctrl">
+          <button type="button" onclick="mpFit()">我的足跡</button>
+          <button type="button" onclick="mpWorld()">全世界</button>
+        </div>
+        <div class="mp-tip" id="mpTip" hidden></div>
+      </div>
+      <div class="mp-add">
+        <label for="mpQ" class="mp-add-lbl">補蓋一個去過的城市</label>
+        <form class="mp-add-row" onsubmit="mpSearch(event)">
+          <input id="mpQ" type="text" placeholder="輸入城市名稱，例如 大阪、Paris" autocomplete="off">
+          <input id="mpWhen" type="month" aria-label="到訪年月（可不填）">
+          <button type="submit" class="mp-btn">搜尋</button>
+        </form>
+        <div class="mp-results" id="mpResults"></div>
+      </div>
+      <h2 class="mp-h2">我的護照章 <span id="mpCount"></span></h2>
+      <div class="mp-stamps" id="mpStamps"></div>
     </section>
 
     <section id="view-settings" style="display:none;">
@@ -1008,10 +1117,11 @@ function renderAll(){
   renderTripList();renderSync();
   var t=curTrip();
   // 跨旅程比較看的是全部旅程，不需要先選一個
-  var isCmp=(currentView==='compare');
-  document.getElementById('mainArea').style.display=(t||isCmp)?'block':'none';
-  document.getElementById('mainEmpty').style.display=(t||isCmp)?'none':'flex';
+  var isCmp=(currentView==='compare'),isMap=(currentView==='map');
+  document.getElementById('mainArea').style.display=(t||isCmp||isMap)?'block':'none';
+  document.getElementById('mainEmpty').style.display=(t||isCmp||isMap)?'none':'flex';
   if(isCmp){ renderCompareHeader(); renderCompare(); return; }
+  if(isMap){ renderMap(); return; }
   if(!t)return;
   renderHeader();
   if(currentView==='log')renderLog();
@@ -1073,11 +1183,12 @@ function switchView(v){
   document.querySelectorAll('#fnMenu .fn-item').forEach(el=>{
     el.classList.toggle('active',el.dataset.view===v);
   });
-  ['log','stats','compare','settings'].forEach(x=>{
+  ['log','stats','compare','settings','map'].forEach(x=>{
     document.getElementById('view-'+x).style.display=(x===v)?'block':'none';
   });
   document.getElementById('mainArea').classList.toggle('v-log',v==='log');
   document.getElementById('mainArea').classList.toggle('v-cmp',v==='compare');
+  document.getElementById('mainArea').classList.toggle('v-map',v==='map');
   toggleSidebar(false);
   renderAll();
 }
@@ -2245,6 +2356,7 @@ var _syncing=false,_syncAgain=false,_syncTimer=null,_lastSyncAt=null;
 var BASE_KEY='trips_sync_base';
 function clone(o){return JSON.parse(JSON.stringify(o));}
 function stripU(o){var c=Object.assign({},o);delete c.u;delete c.entries;return JSON.stringify(c);}
+/* 補蓋的城市 DB.places：和行程一樣逐筆蓋時間戳、合併 */
 function getBase(){try{return JSON.parse(localStorage.getItem(BASE_KEY)||'null');}catch(e){return null;}}
 function setBase(db){try{localStorage.setItem(BASE_KEY,JSON.stringify(db));}catch(e){}}
 /* 跟上一份已知狀態比對，有改動的旅程／行程蓋上時間戳，消失的記為刪除 */
@@ -2264,6 +2376,10 @@ function stampChanges(){
       if(!o||stripU(o)!==stripU(e))e.u=now;
     });
   });
+  if(!DB.places)DB.places=[];
+  var bp={};(base.places||[]).forEach(function(p){bp[p.id]=p;});
+  DB.places.forEach(function(p){alive[p.id]=1;var o=bp[p.id];if(!o||stripU(o)!==stripU(p))p.u=now;});
+  (base.places||[]).forEach(function(p){if(!alive[p.id])DB.del[p.id]=now;});
   (base.trips||[]).forEach(function(t){
     if(!alive[t.id])DB.del[t.id]=now;
     (t.entries||[]).forEach(function(e){if(!alive[e.id])DB.del[e.id]=now;});
@@ -2300,7 +2416,11 @@ function mergeDB(L,R){
     eo.forEach(function(eid){var e=pick(ae[eid],be[eid]);if(e&&!dead(e))t.entries.push(e);});
     trips.push(t);
   });
-  return {trips:trips,del:del};
+  var lp={},po=[],places=[];
+  ((L&&L.places)||[]).forEach(function(p){lp[p.id]=p;po.push(p.id);});
+  var rp={};((R&&R.places)||[]).forEach(function(p){rp[p.id]=p;if(!lp[p.id])po.push(p.id);});
+  po.forEach(function(id){var p=pick(lp[id],rp[id]);if(p&&!dead(p))places.push(p);});
+  return {trips:trips,places:places,del:del};
 }
 function b64DecodeUtf8(b64){
   var bin=atob(b64.replace(/\s/g,'')),bytes=new Uint8Array(bin.length);
@@ -2323,7 +2443,7 @@ async function pullRemote(token){
     if(r2.ok)return {data:await r2.json(),sha:null,stale:true};}catch(e){}
   return null;
 }
-function canon(db){return JSON.stringify({trips:db.trips||[],del:db.del||{}});}
+function canon(db){return JSON.stringify({trips:db.trips||[],places:db.places||[],del:db.del||{}});}
 function busyEditing(){
   return (typeof _drag!=='undefined'&&_drag&&_drag.active)||(typeof _detailEdit!=='undefined'&&_detailEdit&&document.getElementById('detailModal').classList.contains('open'));
 }
@@ -2331,6 +2451,7 @@ function applyDB(next){
   var before=canon(DB);
   DB=next;
   if(!DB.trips)DB.trips=[];
+  if(!DB.places)DB.places=[];
   DB.trips.forEach(migrateTrip);
   saveLocal();
   if(!_inited){init();_inited=true;return;}
@@ -2396,6 +2517,281 @@ function updateNowLine(){
   el.style.top=(((n.getHours()*60+n.getMinutes())*HPX)/60).toFixed(1)+'px';
 }
 setInterval(updateNowLine,60000);
+
+
+/* ══════════ 旅行地圖：去過的城市蓋章上色 ══════════
+   旅程裡的城市自動蓋章；更早去過的城市存在 DB.places（會跨裝置同步）。
+   地圖資料（d3、world-atlas）只在第一次打開這個分頁時才下載。 */
+var MP_GEO={ // 常見城市座標：[中文, 英文, 國碼, 緯度, 經度]
+  'chiangmai':['清邁','Chiang Mai','TH',18.7883,98.9853],'清邁':'chiangmai',
+  'seoul':['首爾','Seoul','KR',37.5665,126.978],'首爾':'seoul',
+  'bangkok':['曼谷','Bangkok','TH',13.7563,100.5018],'曼谷':'bangkok',
+  'macao':['澳門','Macao','MO',22.1987,113.5439],'macau':'macao','澳門':'macao',
+  'kyoto':['京都','Kyoto','JP',35.0116,135.7681],'京都':'kyoto',
+  'shanghai':['上海','Shanghai','CN',31.2304,121.4737],'上海':'shanghai',
+  'okinawa':['沖繩','Okinawa','JP',26.2124,127.6809],'沖繩':'okinawa','那霸':'okinawa','naha':'okinawa',
+  'hongkong':['香港','Hong Kong','HK',22.3193,114.1694],'香港':'hongkong',
+  'tokyo':['東京','Tokyo','JP',35.6762,139.6503],'東京':'tokyo',
+  'osaka':['大阪','Osaka','JP',34.6937,135.5023],'大阪':'osaka',
+  'nara':['奈良','Nara','JP',34.6851,135.8048],'奈良':'nara',
+  'fukuoka':['福岡','Fukuoka','JP',33.5904,130.4017],'福岡':'fukuoka',
+  'sapporo':['札幌','Sapporo','JP',43.0618,141.3545],'札幌':'sapporo',
+  'nagoya':['名古屋','Nagoya','JP',35.1815,136.9066],'名古屋':'nagoya',
+  'busan':['釜山','Busan','KR',35.1796,129.0756],'釜山':'busan',
+  'jeju':['濟州','Jeju','KR',33.4996,126.5312],'濟州':'jeju','濟州島':'jeju',
+  'singapore':['新加坡','Singapore','SG',1.3521,103.8198],'新加坡':'singapore',
+  'kualalumpur':['吉隆坡','Kuala Lumpur','MY',3.139,101.6869],'吉隆坡':'kualalumpur',
+  'bali':['峇里島','Bali','ID',-8.4095,115.1889],'峇里島':'bali','巴厘島':'bali',
+  'phuket':['普吉島','Phuket','TH',7.8804,98.3923],'普吉島':'phuket',
+  'pattaya':['芭達雅','Pattaya','TH',12.9236,100.8825],'芭達雅':'pattaya',
+  'hochiminhcity':['胡志明市','Ho Chi Minh City','VN',10.8231,106.6297],'胡志明市':'hochiminhcity',
+  'hanoi':['河內','Hanoi','VN',21.0278,105.8342],'河內':'hanoi',
+  'danang':['峴港','Da Nang','VN',16.0544,108.2022],'峴港':'danang',
+  'cebu':['宿霧','Cebu','PH',10.3157,123.8854],'宿霧':'cebu',
+  'manila':['馬尼拉','Manila','PH',14.5995,120.9842],'馬尼拉':'manila',
+  'beijing':['北京','Beijing','CN',39.9042,116.4074],'北京':'beijing',
+  'xiamen':['廈門','Xiamen','CN',24.4798,118.0894],'廈門':'xiamen',
+  'london':['倫敦','London','GB',51.5074,-0.1278],'倫敦':'london',
+  'paris':['巴黎','Paris','FR',48.8566,2.3522],'巴黎':'paris',
+  'newyork':['紐約','New York','US',40.7128,-74.006],'紐約':'newyork',
+  'losangeles':['洛杉磯','Los Angeles','US',34.0522,-118.2437],'洛杉磯':'losangeles',
+  'sydney':['雪梨','Sydney','AU',-33.8688,151.2093],'雪梨':'sydney',
+  'dubai':['杜拜','Dubai','AE',25.2048,55.2708],'杜拜':'dubai'
+};
+var MP_COLORS=['#F25C22','#A0245A','#2B4176','#0F6A64','#41621A','#5A3E96','#765500','#5E3B2B'];
+var _mp={ready:false,loading:false,world:null,svg:null,g:null,zoom:null,proj:null,path:null,newId:null,results:[]};
+function mpKey(s){return String(s||'').toLowerCase().replace(/[\s\-_.'’]/g,'');}
+function mpLookup(name){
+  var k=MP_GEO[name]?name:mpKey(name),v=MP_GEO[k];
+  if(typeof v==='string')v=MP_GEO[v];
+  return v?{name:v[0],en:v[1],cc:v[2],lat:v[3],lng:v[4],key:mpKey(v[1])}:null;
+}
+function mpGeoCache(){try{return JSON.parse(localStorage.getItem('trips_geo')||'{}');}catch(e){return {};}}
+function mpCountryName(cc){
+  try{return new Intl.DisplayNames(['zh-Hant-TW'],{type:'region'}).of(cc)||cc;}catch(e){return cc;}
+}
+/* 收集所有蓋章城市：旅程自動 + 手動補蓋 */
+function mpPlaces(){
+  var map={},cache=mpGeoCache(),pending=[];
+  (DB.trips||[]).forEach(function(t){
+    var g=mpLookup(t.city)||mpLookup(t.cityEn)||cache[mpKey(t.cityEn||t.city)];
+    if(!g){pending.push(t);return;}
+    var k=g.key||mpKey(g.en);
+    var p=map[k]||(map[k]={key:k,name:g.name||t.city,en:g.en||t.cityEn||'',cc:g.cc,lat:g.lat,lng:g.lng,dates:[],trips:0,manual:null});
+    if(t.start)p.dates.push(t.start);p.trips++;
+  });
+  (DB.places||[]).forEach(function(m){
+    var k=mpKey(m.en||m.name);
+    var p=map[k];
+    if(p){if(m.date)p.dates.push(m.date);if(!p.manual)p.manual=m;return;}
+    map[k]={key:k,name:m.name,en:m.en||'',cc:m.cc,lat:m.lat,lng:m.lng,dates:m.date?[m.date]:[],trips:0,manual:m};
+  });
+  if(pending.length)mpGeocodeTrips(pending);
+  var arr=Object.keys(map).map(function(k){var p=map[k];p.dates.sort();p.first=p.dates[0]||'';return p;});
+  // 國家配色：依第一次去的時間排序，同一國同一色
+  var ccOrder=[];arr.slice().sort(function(a,b){return (a.first||'9').localeCompare(b.first||'9');})
+    .forEach(function(p){if(ccOrder.indexOf(p.cc)<0)ccOrder.push(p.cc);});
+  arr.forEach(function(p){p.color=MP_COLORS[ccOrder.indexOf(p.cc)%MP_COLORS.length];});
+  arr.sort(function(a,b){return (b.first||'').localeCompare(a.first||'');});
+  return arr;
+}
+var _mpGeoBusy={};
+function mpGeocodeTrips(ts){
+  ts.forEach(function(t){
+    var q=t.cityEn||t.city,k=mpKey(q);if(!q||_mpGeoBusy[k])return;_mpGeoBusy[k]=1;
+    mpGeocode(q).then(function(rs){
+      if(!rs.length)return;var r=rs[0],c=mpGeoCache();
+      c[k]={name:t.city,en:r.en,cc:r.cc,lat:r.lat,lng:r.lng,key:mpKey(r.en)};
+      try{localStorage.setItem('trips_geo',JSON.stringify(c));}catch(e){}
+      if(currentView==='map')renderMap();
+    }).catch(function(){});
+  });
+}
+/* 用 Open-Meteo 地名搜尋（免金鑰）；中英文各查一次，合成「中文名＋英文名」 */
+function mpGeocode(q){
+  var u='https://geocoding-api.open-meteo.com/v1/search?count=6&format=json&name='+encodeURIComponent(q)+'&language=';
+  return Promise.all([fetch(u+'zh').then(function(r){return r.json();}),fetch(u+'en').then(function(r){return r.json();})])
+  .then(function(a){
+    var en={};((a[1]&&a[1].results)||[]).forEach(function(r){en[r.id]=r;});
+    return ((a[0]&&a[0].results)||[]).map(function(r){
+      var e=en[r.id]||{};
+      return {id:r.id,name:r.name,en:e.name||r.name,cc:r.country_code,admin:r.admin1||'',lat:r.latitude,lng:r.longitude};
+    });
+  });
+}
+function mpLoadLibs(){
+  if(_mp.ready)return Promise.resolve();
+  if(_mp.loading)return _mp.loading;
+  function js(src){return new Promise(function(ok,no){var s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s);});}
+  _mp.loading=js('https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js')
+    .then(function(){return js('https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js');})
+    .then(function(){return fetch('https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json').then(function(r){return r.json();});})
+    .then(function(topo){_mp.world=topojson.feature(topo,topo.objects.countries).features;_mp.ready=true;})
+    .catch(function(e){_mp.loading=null;throw e;});
+  return _mp.loading;
+}
+function renderMap(){
+  var ps=mpPlaces();
+  var ccs={};ps.forEach(function(p){ccs[p.cc]=1;});
+  var trips=(DB.trips||[]).length;
+  document.getElementById('mpStats').innerHTML=
+    '<div><dt>城市</dt><dd>'+ps.length+'</dd></div>'+
+    '<div><dt>國家／地區</dt><dd>'+Object.keys(ccs).length+'</dd></div>'+
+    '<div><dt>旅程</dt><dd>'+trips+'<small>趟</small></dd></div>';
+  document.getElementById('mpCount').textContent=ps.length;
+  // 護照章
+  document.getElementById('mpStamps').innerHTML=ps.length?ps.map(function(p,i){
+    var h=0;for(var j=0;j<p.key.length;j++)h=(h*31+p.key.charCodeAt(j))%997;
+    var rot=((h%9)-4)*0.8;
+    var d=p.first?p.first.slice(0,10).split('-'):null;
+    var when=d?(d[0]+'.'+(d[1]||'')+(d[2]?'.'+d[2]:'')):'';
+    var times=p.dates.length>1?'<small>到訪 '+p.dates.length+' 次</small>':'';
+    var del=(p.manual&&!p.trips)?'<button type="button" class="pp-x" aria-label="移除 '+esc(p.name)+'" onclick="mpRemove(\''+p.manual.id+'\')">×</button>':'';
+    return '<div class="pp'+(p.manual&&p.manual.id===_mp.newId?' new':'')+'" style="--c:'+p.color+';--rot:'+rot.toFixed(1)+'deg">'+del+
+      '<div class="pp-in"><div class="pp-cc">'+esc(mpCountryName(p.cc))+'</div>'+
+      '<div class="pp-name">'+esc(p.name)+'</div><div class="pp-en">'+esc(p.en)+'</div>'+
+      (when||times?'<div class="pp-date">'+when+times+'</div>':'')+'</div></div>';
+  }).join(''):'<div class="mp-msg">還沒有蓋任何章。</div>';
+  _mp.newId=null;
+  mpLoadLibs().then(function(){mpDraw(ps);}).catch(function(){
+    document.getElementById('mpMap').innerHTML='<div class="mp-loading">地圖載入失敗，請確認網路後再打開這一頁。</div>';
+  });
+}
+function mpDraw(ps){
+  var box=document.getElementById('mpMap');
+  var W=box.clientWidth||800,H=box.clientHeight||480;
+  var first=!_mp.svg||!box.contains(_mp.svg.node());
+  if(first){
+    box.innerHTML='';
+    _mp.proj=d3.geoNaturalEarth1().fitExtent([[10,10],[W-10,H-10]],{type:'Sphere'});
+    _mp.path=d3.geoPath(_mp.proj);
+    _mp.svg=d3.select(box).append('svg').attr('viewBox','0 0 '+W+' '+H).attr('role','img').attr('aria-label','去過的城市地圖');
+    _mp.g=_mp.svg.append('g');
+    _mp.g.append('path').attr('class','mp-grat').attr('d',_mp.path(d3.geoGraticule10()));
+    _mp.gl=_mp.g.append('g');
+    _mp.gs=_mp.g.append('g');
+    _mp.zoom=d3.zoom().scaleExtent([1,40]).on('zoom',function(ev){
+      _mp.g.attr('transform',ev.transform);_mp.k=ev.transform.k;
+      _mp.gs.selectAll('.mp-stamp').attr('transform',function(d){return 'translate('+d.x+','+d.y+') scale('+(1/ev.transform.k)+')';});
+      mpTip(null);
+      mpLabels();
+    });
+    _mp.svg.call(_mp.zoom).on('dblclick.zoom',null);
+    _mp.W=W;_mp.H=H;_mp.k=1;
+  }
+  // 國家上色：國界裡有蓋章城市的就塗上那國的顏色
+  var fill={};
+  _mp.world.forEach(function(f,i){
+    for(var j=0;j<ps.length;j++){if(d3.geoContains(f,[ps[j].lng,ps[j].lat])){fill[i]=ps[j].color;break;}}
+  });
+  _mp.gl.selectAll('path').data(_mp.world).join('path')
+    .attr('class',function(d,i){return 'mp-land'+(fill[i]?' on':'');})
+    .attr('d',_mp.path)
+    .style('fill',function(d,i){return fill[i]?'color-mix(in oklab,'+fill[i]+' 24%,#fff)':null;})
+    .style('stroke',function(d,i){return fill[i]?'color-mix(in oklab,'+fill[i]+' 70%,#fff)':null;});
+  ps.forEach(function(p){var xy=_mp.proj([p.lng,p.lat]);p.x=xy[0];p.y=xy[1];});
+  var k=_mp.k||1;
+  var sel=_mp.gs.selectAll('.mp-stamp').data(ps,function(d){return d.key;});
+  sel.exit().remove();
+  var en=sel.enter().append('g').attr('class','mp-stamp').attr('tabindex',0);
+  en.append('circle').attr('class','r1').attr('r',13);
+  en.append('circle').attr('class','r2').attr('r',9.5);
+  en.append('text').attr('class','ch');
+  en.append('text').attr('class','lb').attr('x',18).attr('dy','.35em');
+  var all=en.merge(sel)
+    .attr('transform',function(d){return 'translate('+d.x+','+d.y+') scale('+(1/k)+')';})
+    .style('color',function(d){return d.color;})
+    .attr('aria-label',function(d){return d.name+' '+d.en;})
+    .on('mouseenter focus',function(ev,d){mpTip(d);})
+    .on('mouseleave blur',function(){mpTip(null);})
+    .on('click',function(ev,d){ev.stopPropagation();mpTip(d);});
+  all.select('.r1').attr('stroke',function(d){return d.color;});
+  all.select('.r2').attr('stroke',function(d){return d.color;});
+  all.select('.ch').attr('fill',function(d){return d.color;}).text(function(d){return d.name.charAt(0);});
+  all.select('.lb').text(function(d){return d.name;});
+  _mp.ps=ps;
+  if(first)mpFit(true);else mpLabels();
+}
+/* 名稱標籤避開附近的章：右邊有東西擋住就改放左邊，左右都擠就只留章 */
+function mpLabels(){
+  if(!_mp.gs)return;var k=_mp.k||1,ps=_mp.ps||[];
+  var pts=ps.map(function(p){return {x:p.x*k,y:p.y*k,w:13*p.name.length+6};});
+  _mp.gs.selectAll('.mp-stamp').each(function(d,i){
+    var me=pts[ps.indexOf(d)];if(!me)return;
+    function blocked(x0,x1){return pts.some(function(o){if(o===me)return false;
+      return Math.abs(o.y-me.y)<20&&o.x+14>x0&&o.x-14<x1;});}
+    var right=!blocked(me.x+14,me.x+18+me.w),left=!blocked(me.x-18-me.w,me.x-14);
+    var lb=d3.select(this).select('.lb');
+    if(right||!left)lb.attr('x',18).style('text-anchor','start');else lb.attr('x',-18).style('text-anchor','end');
+    lb.style('display',(right||left)?null:'none');
+  });
+}
+function mpTip(d){
+  var el=document.getElementById('mpTip');if(!el)return;
+  if(!d){el.hidden=true;return;}
+  var t=d3.zoomTransform(_mp.svg.node()),box=document.getElementById('mpMap').getBoundingClientRect();
+  var sx=box.width/_mp.W,sy=box.height/_mp.H;
+  el.style.left=((t.applyX(d.x))*sx)+'px';el.style.top=((t.applyY(d.y))*sy)+'px';
+  var last=d.dates.length?d.dates[d.dates.length-1].slice(0,10).replace(/-/g,'.'):'';
+  el.innerHTML='<b>'+esc(d.name)+'</b>'+esc(d.en)+' · '+esc(mpCountryName(d.cc))+
+    (d.dates.length?'<br><span>到訪 '+d.dates.length+' 次'+(last?'，最近 '+last:'')+'</span>':'');
+  el.hidden=false;
+}
+function mpFit(instant){
+  if(!_mp.svg)return;
+  var ps=_mp.ps||[];if(!ps.length){mpWorld();return;}
+  var x0=d3.min(ps,function(p){return p.x;}),x1=d3.max(ps,function(p){return p.x;});
+  var y0=d3.min(ps,function(p){return p.y;}),y1=d3.max(ps,function(p){return p.y;});
+  var w=Math.max(x1-x0,60),h=Math.max(y1-y0,40);
+  var k=Math.min(12,0.7/Math.max(w/_mp.W,h/_mp.H));
+  var tx=_mp.W/2-k*(x0+x1)/2,ty=_mp.H/2-k*(y0+y1)/2;
+  var tr=d3.zoomIdentity.translate(tx,ty).scale(k);
+  (instant===true?_mp.svg:_mp.svg.transition().duration(650)).call(_mp.zoom.transform,tr);
+}
+function mpWorld(){if(_mp.svg)_mp.svg.transition().duration(650).call(_mp.zoom.transform,d3.zoomIdentity);}
+function mpSearch(ev){
+  ev.preventDefault();
+  var q=document.getElementById('mpQ').value.trim(),box=document.getElementById('mpResults');
+  if(!q){box.innerHTML='';return;}
+  var hit=mpLookup(q);
+  box.innerHTML='<div class="mp-msg">搜尋中…</div>';
+  var go=function(rs){
+    if(hit)rs=[{id:'local',name:hit.name,en:hit.en,cc:hit.cc,admin:'',lat:hit.lat,lng:hit.lng}].concat(rs.filter(function(r){return mpKey(r.en)!==hit.key;}));
+    _mp.results=rs;
+    box.innerHTML=rs.length?rs.map(function(r,i){
+      return '<button type="button" class="mp-res" onclick="mpAdd('+i+')"><b>'+esc(/[一-鿿]/.test(q)&&i===0&&!hit?q:r.name)+'</b><span>'+
+        esc([r.en!==r.name?r.en:'',r.admin,mpCountryName(r.cc)].filter(Boolean).join(' · '))+'</span></button>';
+    }).join(''):'<div class="mp-msg">找不到「'+esc(q)+'」，換個寫法或用英文試試看。</div>';
+  };
+  mpGeocode(q).then(go).catch(function(){
+    if(hit)go([]);else box.innerHTML='<div class="mp-msg">連不到地名搜尋服務，請稍後再試。</div>';
+  });
+}
+function mpAdd(i){
+  var r=_mp.results[i];if(!r)return;
+  var q=document.getElementById('mpQ').value.trim();
+  var name=(/[一-鿿]/.test(q)&&i===0&&r.id!=='local')?q:r.name;
+  var when=document.getElementById('mpWhen').value||'';
+  var key=mpKey(r.en);
+  if(!DB.places)DB.places=[];
+  var exist=mpPlaces().some(function(p){return p.key===key;});
+  var p={id:uid(),name:name,en:r.en,cc:r.cc,lat:+r.lat.toFixed(4),lng:+r.lng.toFixed(4),date:when};
+  DB.places.push(p);_mp.newId=p.id;
+  document.getElementById('mpQ').value='';document.getElementById('mpWhen').value='';
+  document.getElementById('mpResults').innerHTML='';
+  markDirty();renderMap();
+  showToast(exist?'已加上一次到訪紀錄：'+name:'蓋章完成：'+name,false);
+}
+function mpRemove(id){
+  var p=(DB.places||[]).find(function(x){return x.id===id;});if(!p)return;
+  if(!confirm('要移除「'+p.name+'」這個章嗎？'))return;
+  DB.places=DB.places.filter(function(x){return x.id!==id;});
+  markDirty();renderMap();
+}
+window.addEventListener('resize',function(){
+  if(currentView!=='map'||!_mp.svg)return;
+  clearTimeout(_mp.rt);_mp.rt=setTimeout(function(){_mp.svg=null;renderMap();},250);
+});
 
 window.addEventListener('DOMContentLoaded',loadData);
 </script>
