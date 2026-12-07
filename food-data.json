@@ -1,5 +1,39 @@
 [
   {
+    "id": "1796646888003",
+    "name": "GINGER FARM kitchen ONENIMMAN Chiangmai",
+    "name1": "GINGER FARM kitchen",
+    "name2": "ONENIMMAN Chiangmai",
+    "type": "泰國",
+    "meal": "",
+    "price": 1278,
+    "visits": 1,
+    "gscore": 4.3,
+    "addr": "One Nimman, Nimmanahaeminda Road Nimmanhaemin Suthep, Mueang Chiang Mai District, Chiang Mai 50200泰國",
+    "note": "",
+    "maps": "https://www.google.com.tw/maps/place/GINGER+FARM+kitchen+at+ONENIMMAN+Chiangmai/@18.7998499,98.9649669,17z/data=!3m1!4b1!4m6!3m5!1s0x30da3a61f48bb323:0x1c789385723e8a4c!8m2!3d18.7998448!4d98.9675472!16s%2Fg%2F11hbr1pn66?entry=ttu&g_ep=EgoyMDI2MTIwMi4wIKXMDSoASAFQAw%3D%3D",
+    "date": "2026-11-28",
+    "score": 4,
+    "visitLog": [
+      {
+        "date": "2026-11-28",
+        "meal": "晚餐",
+        "price": 1278,
+        "menu": "",
+        "score": 4,
+        "imgs": [
+          "https://i.ibb.co/1YcZZfRt/8182b2d7d9fa.jpg",
+          "https://i.ibb.co/0pKxDxcB/e93250cb8eef.jpg",
+          "https://i.ibb.co/wrKwYsbb/b9cff19ddeb8.jpg",
+          "https://i.ibb.co/bfKZT5h/ef37dc5b1a4e.jpg"
+        ]
+      }
+    ],
+    "imgs": [],
+    "img": "",
+    "createdAt": 1796646888003
+  },
+  {
     "id": "1796646642530",
     "name": "B Samcook Home16",
     "name1": "B Samcook Home16",
