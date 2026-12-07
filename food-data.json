@@ -1,5 +1,36 @@
 [
   {
+    "id": "1796647163216",
+    "name": "Yook Samai",
+    "name1": "Yook Samai",
+    "name2": "",
+    "type": "泰國",
+    "meal": "",
+    "price": 317,
+    "visits": 1,
+    "gscore": 4.3,
+    "addr": "QWGX+GFG, Soi Ban Ram Poang, Tambon Su Thep, Mueang Chiang Mai District, Chiang Mai 50200泰國",
+    "note": "",
+    "maps": "https://www.google.com.tw/maps/place/Yook+Samai/@18.7763155,98.9461172,17z/data=!3m1!4b1!4m6!3m5!1s0x30da31764baaf867:0x76920f0bfae29297!8m2!3d18.7763104!4d98.9486975!16s%2Fg%2F11hdy5d330?entry=ttu&g_ep=EgoyMDI2MTIwMi4wIKXMDSoASAFQAw%3D%3D",
+    "date": "2026-11-29",
+    "score": 4.1,
+    "visitLog": [
+      {
+        "date": "2026-11-29",
+        "meal": "午餐",
+        "price": 317,
+        "menu": "ข้าวซอยไก่：雞肉咖哩麵（Khao Soi），150 ข้าวซอยเนื้อ：牛肉咖哩麵，180",
+        "score": 4.1,
+        "imgs": [
+          "https://i.ibb.co/pDtjggy/a9b84bbf1bd9.jpg"
+        ]
+      }
+    ],
+    "imgs": [],
+    "img": "",
+    "createdAt": 1796647163216
+  },
+  {
     "id": "1796647051043",
     "name": "After You Dessert Cafe Nimman",
     "name1": "After You Dessert Cafe",
