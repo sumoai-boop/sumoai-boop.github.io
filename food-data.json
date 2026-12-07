@@ -1,5 +1,36 @@
 [
   {
+    "id": "1796647760721",
+    "name": "麥當勞 清邁機場店",
+    "name1": "麥當勞",
+    "name2": "清邁機場店",
+    "type": "泰國",
+    "meal": "",
+    "price": 373,
+    "visits": 1,
+    "gscore": 0,
+    "addr": "",
+    "note": "",
+    "maps": "",
+    "date": "2026-11-30",
+    "score": 3.5,
+    "visitLog": [
+      {
+        "date": "2026-11-30",
+        "meal": "晚餐",
+        "price": 373,
+        "menu": "",
+        "score": 3.5,
+        "imgs": [
+          "https://i.ibb.co/vvLL16hd/ed48cb3bc92f.jpg"
+        ]
+      }
+    ],
+    "imgs": [],
+    "img": "",
+    "createdAt": 1796647760721
+  },
+  {
     "id": "1796647618198",
     "name": "Nyonya Ong",
     "name1": "Nyonya Ong",
