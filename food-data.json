@@ -1,5 +1,39 @@
 [
   {
+    "id": "1796647456606",
+    "name": "Kati Breakfast and Brunch",
+    "name1": "Kati Breakfast and Brunch",
+    "name2": "",
+    "type": "泰國",
+    "meal": "",
+    "price": 1044,
+    "visits": 1,
+    "gscore": 4.4,
+    "addr": "115, 115/1-5 Rachadamnoen Rd Old City Tambon Si Phum, Mueang Chiang Mai District, Chiang Mai 50200泰國",
+    "note": "",
+    "maps": "https://www.google.com.tw/maps/place/Kati+Breakfast+and+Brunch/@18.7880072,98.9861387,17z/data=!3m1!4b1!4m6!3m5!1s0x30da3ba4b73f9d15:0x8a08c503725b8c4d!8m2!3d18.7880021!4d98.988719!16s%2Fg%2F11rvctk73l?entry=ttu&g_ep=EgoyMDI2MTIwMi4wIKXMDSoASAFQAw%3D%3D",
+    "date": "2026-11-30",
+    "score": 3.8,
+    "visitLog": [
+      {
+        "date": "2026-11-30",
+        "meal": "午餐",
+        "price": 1044,
+        "menu": "",
+        "score": 3.8,
+        "imgs": [
+          "https://i.ibb.co/VWWdrN0f/b85910a389d3.jpg",
+          "https://i.ibb.co/0Rg4W48X/34fe193e2586.jpg",
+          "https://i.ibb.co/5gzQQ1ZZ/0ad7580dffdc.jpg",
+          "https://i.ibb.co/bMNkpMs2/a28f93d1b714.jpg"
+        ]
+      }
+    ],
+    "imgs": [],
+    "img": "",
+    "createdAt": 1796647456606
+  },
+  {
     "id": "1796647163216",
     "name": "Yook Samai",
     "name1": "Yook Samai",
