@@ -1,5 +1,36 @@
 [
   {
+    "id": "1796647051043",
+    "name": "After You Dessert Cafe Nimman",
+    "name1": "After You Dessert Cafe",
+    "name2": "Nimman",
+    "type": "泰國",
+    "meal": "",
+    "price": 630,
+    "visits": 1,
+    "gscore": 4.6,
+    "addr": "27, 2 Nimmanhaemin Soi 17 Nimmanhaemin Suthep, Mueang Chiang Mai District, Chiang Mai 50200泰國",
+    "note": "",
+    "maps": "https://www.google.com.tw/maps/place/After+You+Dessert+Cafe+-+Nimman/@18.7941723,98.9657287,17z/data=!4m6!3m5!1s0x30da3b005c326d1f:0x224e41b7d8dbe695!8m2!3d18.7949365!4d98.9690843!16s%2Fg%2F11n3cwkczz?entry=ttu&g_ep=EgoyMDI2MTIwMi4wIKXMDSoASAFQAw%3D%3D",
+    "date": "2026-11-28",
+    "score": 4.2,
+    "visitLog": [
+      {
+        "date": "2026-11-28",
+        "meal": "晚餐",
+        "price": 630,
+        "menu": "Acai berry kakigori\t巴西莓刨冰",
+        "score": 4.2,
+        "imgs": [
+          "https://i.ibb.co/v6nkmJNR/fb1fa27e7371.jpg"
+        ]
+      }
+    ],
+    "imgs": [],
+    "img": "",
+    "createdAt": 1796647051043
+  },
+  {
     "id": "1796646888003",
     "name": "GINGER FARM kitchen ONENIMMAN Chiangmai",
     "name1": "GINGER FARM kitchen",
