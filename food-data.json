@@ -1,5 +1,39 @@
 [
   {
+    "id": "1796646642530",
+    "name": "B Samcook Home16",
+    "name1": "B Samcook Home16",
+    "name2": "",
+    "type": "泰國",
+    "meal": "",
+    "price": 2323,
+    "visits": 1,
+    "gscore": 4.9,
+    "addr": "5 Kamphaeng Din 3 Alley, Haiya Sub-district, Mueang Chiang Mai District, Chiang Mai 50100泰國",
+    "note": "",
+    "maps": "https://www.google.com.tw/maps/place/B+Samcook+Home16/@18.7765884,98.9913168,17z/data=!4m9!3m8!1s0x30da300ba3a2a183:0x66f044519a79e908!5m2!4m1!1i2!8m2!3d18.7765833!4d98.9938971!16s%2Fg%2F11c5xtmcsv?entry=ttu&g_ep=EgoyMDI2MTIwMi4wIKXMDSoASAFQAw%3D%3D",
+    "date": "2026-11-27",
+    "score": 5,
+    "visitLog": [
+      {
+        "date": "2026-11-27",
+        "meal": "晚餐",
+        "price": 2323,
+        "menu": "",
+        "score": 5,
+        "imgs": [
+          "https://i.ibb.co/rKvc51dh/3dfbc4a4482c.jpg",
+          "https://i.ibb.co/GfLv1310/15f949149331.jpg",
+          "https://i.ibb.co/Pz3JxTcB/b769decadda1.jpg",
+          "https://i.ibb.co/p6gcF0dS/1535ece7dc15.jpg"
+        ]
+      }
+    ],
+    "imgs": [],
+    "img": "",
+    "createdAt": 1796646642530
+  },
+  {
     "id": "1796646427670",
     "name": "麥當勞 塔佩門店",
     "name1": "麥當勞",
