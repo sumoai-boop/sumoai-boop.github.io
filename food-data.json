@@ -1,5 +1,38 @@
 [
   {
+    "id": "1796646241462",
+    "name": "Khu Khao at Raya Heritage",
+    "name1": "Khu Khao at Raya Heritage",
+    "name2": "",
+    "type": "泰國",
+    "meal": "",
+    "price": 2644,
+    "visits": 1,
+    "gscore": 0,
+    "addr": "157 Moo 6, Tambol Donkaew, Chiang Mai, 泰國",
+    "note": "",
+    "maps": "https://www.google.com.tw/maps/place/Khu+Khao+at+Raya+Heritage/@18.8483805,98.9827384,17z/data=!3m1!4b1!4m6!3m5!1s0x30da397ef4c2d4e1:0x170c30a332289879!8m2!3d18.8483754!4d98.9853187!16s%2Fg%2F11gk8rnvvr?entry=ttu&g_ep=EgoyMDI2MTIwMi4wIKXMDSoASAFQAw%3D%3D",
+    "date": "2026-11-26",
+    "score": 3.6,
+    "visitLog": [
+      {
+        "date": "2026-11-26",
+        "meal": "午餐",
+        "price": 2644,
+        "menu": "",
+        "score": 3.6,
+        "imgs": [
+          "https://i.ibb.co/60SXNpMC/ab7348d62be1.jpg",
+          "https://i.ibb.co/VWWknLkQ/f5de5d2dd0fb.jpg",
+          "https://i.ibb.co/Jfm0Srw/a8cd73fbf933.jpg"
+        ]
+      }
+    ],
+    "imgs": [],
+    "img": "",
+    "createdAt": 1796646241462
+  },
+  {
     "id": "1796645996170",
     "name": "麥當勞 曼谷蘇凡納布機場店",
     "name1": "麥當勞",
