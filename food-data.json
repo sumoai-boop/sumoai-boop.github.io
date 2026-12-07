@@ -1,5 +1,36 @@
 [
   {
+    "id": "1796646427670",
+    "name": "麥當勞 塔佩門店",
+    "name1": "麥當勞",
+    "name2": "塔佩門店",
+    "type": "泰國",
+    "meal": "",
+    "price": 153,
+    "visits": 1,
+    "gscore": 4,
+    "addr": "17/1 Kotchasarn Rd, Chang Khlan Sub-district, Mueang Chiang Mai District, Chiang Mai 50100泰國",
+    "note": "",
+    "maps": "https://www.google.com.tw/maps/place/McDonald's/@18.7867627,98.9933283,18z/data=!4m6!3m5!1s0x30da3aa1a6ec8721:0xba840c9f4f99d4e2!8m2!3d18.7875106!4d98.9939444!16s%2Fg%2F1tj5b2m6?entry=ttu&g_ep=EgoyMDI2MTIwMi4wIKXMDSoASAFQAw%3D%3D",
+    "date": "2026-11-26",
+    "score": 3.2,
+    "visitLog": [
+      {
+        "date": "2026-11-26",
+        "meal": "晚餐",
+        "price": 153,
+        "menu": "",
+        "score": 3.2,
+        "imgs": [
+          "https://i.ibb.co/G4r883vw/b403621b8d52.jpg"
+        ]
+      }
+    ],
+    "imgs": [],
+    "img": "",
+    "createdAt": 1796646427670
+  },
+  {
     "id": "1796646241462",
     "name": "Khu Khao at Raya Heritage",
     "name1": "Khu Khao at Raya Heritage",
