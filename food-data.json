@@ -1,5 +1,36 @@
 [
   {
+    "id": "1796645996170",
+    "name": "麥當勞 曼谷蘇凡納布機場店",
+    "name1": "麥當勞",
+    "name2": "曼谷蘇凡納布機場店",
+    "type": "泰國",
+    "meal": "",
+    "price": 478,
+    "visits": 1,
+    "gscore": 4.1,
+    "addr": "999, Nong Prue, Bang Phli District, Samut Prakan 10540泰國",
+    "note": "",
+    "maps": "",
+    "date": "2026-11-25",
+    "score": 3,
+    "visitLog": [
+      {
+        "date": "2026-11-25",
+        "meal": "早餐",
+        "price": 478,
+        "menu": "",
+        "score": 3,
+        "imgs": [
+          "https://i.ibb.co/xt2wgXdR/609a917f518b.jpg"
+        ]
+      }
+    ],
+    "imgs": [],
+    "img": "",
+    "createdAt": 1796645996170
+  },
+  {
     "id": "1796645439763",
     "name": "阪前鐵板燒 桃園台茂店",
     "name1": "阪前鐵板燒",
