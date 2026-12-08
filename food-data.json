@@ -2304,13 +2304,13 @@
     "name2": "",
     "type": "滷味",
     "meal": "",
-    "price": 217,
-    "visits": 3,
+    "price": 199,
+    "visits": 4,
     "gscore": 4.3,
     "addr": "220新北市板橋區五權里五權街32巷1號",
     "note": "",
     "maps": "https://www.google.com.tw/maps/place/%E9%98%BF%E5%AD%9F%E6%BB%B7%E5%91%B3/@24.9932419,121.464798,21z/data=!4m6!3m5!1s0x346802bc4f8a05bb:0x87cd149880e79e57!8m2!3d24.9931167!4d121.4648801!16s%2Fg%2F11g0ldh2x7?entry=ttu&g_ep=EgoyMDI2MDYyOC4wIKXMDSoASAFQAw%3D%3D",
-    "date": "2026-12-02",
+    "date": "2026-12-08",
     "score": 3.3,
     "visitLog": [
       {
@@ -2339,6 +2339,13 @@
         "imgs": [
           "https://i.ibb.co/MxPxTxCz/f5f0b569f164.jpg"
         ]
+      },
+      {
+        "date": "2026-12-08",
+        "meal": "晚餐",
+        "price": 145,
+        "menu": "",
+        "score": 3.5
       }
     ],
     "imgs": [
@@ -2346,7 +2353,7 @@
     ],
     "img": "https://i.ibb.co/35D2BTmN/f7f7d03d231e.jpg",
     "createdAt": 1782915501739,
-    "updatedAt": 1796211608707
+    "updatedAt": 1796740258426
   },
   {
     "id": "1782896994017",
