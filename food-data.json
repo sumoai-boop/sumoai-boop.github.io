@@ -1,5 +1,36 @@
 [
   {
+    "id": "1796818053718",
+    "name": "丸林魯肉飯",
+    "name1": "丸林魯肉飯",
+    "name2": "",
+    "type": "便當",
+    "meal": "",
+    "price": 140,
+    "visits": 1,
+    "gscore": 3.7,
+    "addr": "104臺北市中山區新庄里農安街105號",
+    "note": "",
+    "maps": "https://www.google.com.tw/maps/place/%E4%B8%B8%E6%9E%97%E9%AD%AF%E8%82%89%E9%A3%AF/@25.0649209,121.5247757,17z/data=!4m6!3m5!1s0x3442a95a4319f261:0x49b6f911c183a1d4!8m2!3d25.0649214!4d121.5292816!16s%2Fg%2F12cpbx1zv?entry=ttu&g_ep=EgoyMDI2MTIwNy4wIKXMDSoASAFQAw%3D%3D",
+    "date": "2026-12-09",
+    "score": 3.3,
+    "visitLog": [
+      {
+        "date": "2026-12-09",
+        "meal": "午餐",
+        "price": 140,
+        "menu": "雞腿飯",
+        "score": 3.3,
+        "imgs": [
+          "https://i.ibb.co/RGXMv81j/40cc18a7ff5d.jpg"
+        ]
+      }
+    ],
+    "imgs": [],
+    "img": "",
+    "createdAt": 1796818053718
+  },
+  {
     "id": "1796647760721",
     "name": "麥當勞 清邁機場店",
     "name1": "麥當勞",
