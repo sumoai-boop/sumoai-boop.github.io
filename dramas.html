@@ -323,6 +323,9 @@
 
   /* ═══ 年度回顧 ═══ */
   .rc-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:22px;}
+  .rc-types{display:flex;background:var(--soft);border-radius:12px;padding:3px;}
+  .rc-type{background:none;border:none;border-radius:9px;padding:8px 18px;font-size:15px;font-weight:500;color:var(--mute);cursor:pointer;}
+  .rc-type.on{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(31,35,51,.15);}
   .rc-years{display:flex;gap:6px;flex-wrap:wrap;}
   .rc-year{background:#fff;border:1px solid var(--line);border-radius:99px;padding:7px 15px;font-family:var(--f-num);font-size:17px;font-weight:600;color:var(--mute);cursor:pointer;}
   .rc-year:hover{border-color:var(--ink);color:var(--ink);}
@@ -687,6 +690,11 @@ body::before { background: transparent !important; }
   </div><!-- /pane-list -->
   <div class="tab-pane" id="pane-recap">
     <div class="rc-bar">
+      <div class="rc-types" id="rcTypes">
+        <button type="button" class="rc-type on" data-t="movie">電影</button>
+        <button type="button" class="rc-type" data-t="tv">影集</button>
+        <button type="button" class="rc-type" data-t="variety">綜藝</button>
+      </div>
       <div class="rc-years" id="rcYears"></div>
       <button class="rc-dl" id="rcDl" type="button">下載兩張圖片</button>
     </div>
@@ -2840,7 +2848,10 @@ render();
 <script>
 // ══ 年度回顧（只在打開分頁時才計算、才抓海報）══
 (function(){
-  var rcYear=null, rcToken=0;
+  var rcYear=null, rcToken=0, rcType='movie';
+  var RC_T={movie:'電影',tv:'影集',variety:'綜藝'};
+  function rcKind(m){ return m.type==='影集'?'tv':m.type==='綜藝'?'variety':'movie'; }   // 動畫、紀錄片算電影
+  function inT(m){ return rcKind(m)===rcType; }
   var WD='日一二三四五六';
   function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
   function years(){
@@ -2866,8 +2877,8 @@ render();
     return best;
   }
   function stats(y){
-    var list=DATA.filter(function(m){ return m&&m.date&&m.date.slice(0,4)===y; });
-    var allWithEps=DATA.filter(function(m){ return m&&((m.date&&m.date.slice(0,4)===y)||(m.eps||[]).some(function(e){return e&&e.d&&e.d.slice(0,4)===y;})); });
+    var list=DATA.filter(function(m){ return m&&inT(m)&&m.date&&m.date.slice(0,4)===y; });
+    var allWithEps=DATA.filter(function(m){ return m&&inT(m)&&((m.date&&m.date.slice(0,4)===y)||(m.eps||[]).some(function(e){return e&&e.d&&e.d.slice(0,4)===y;})); });
     var days=watchDays(allWithEps,y);
     var byMonth=new Array(12).fill(0), months=[[],[],[],[],[],[],[],[],[],[],[],[]];
     list.slice().sort(function(a,b){ return a.date<b.date?-1:1; }).forEach(function(m){ var i=+m.date.slice(5,7)-1; byMonth[i]++; months[i].push(m); });
@@ -2875,12 +2886,14 @@ render();
     var cin=list.filter(function(m){ return String(m.venue||'').indexOf('🎬')===0; });
     var vc={}; cin.forEach(function(m){ var v=m.venue.replace(/^🎬\s*/,''); vc[v]=(vc[v]||0)+1; });
     var topV=Object.keys(vc).sort(function(a,b){return vc[b]-vc[a];})[0];
-    var eps=0; DATA.forEach(function(m){ (m.eps||[]).forEach(function(e){ if(e&&e.d&&e.d.slice(0,4)===y) eps++; }); });
+    var eps=0; DATA.forEach(function(m){ if(!inT(m)) return; (m.eps||[]).forEach(function(e){ if(e&&e.d&&e.d.slice(0,4)===y) eps++; }); });
     var sc=list.filter(function(m){return m.personal>0;});
     var avg=sc.length? sc.reduce(function(a,m){return a+m.personal;},0)/sc.length : 0;
     var top=sc.slice().sort(function(a,b){ return (b.personal-a.personal)||((b.imdb||0)-(a.imdb||0))||(a.date<b.date?-1:1); }).slice(0,10);
     var peak=byMonth.indexOf(Math.max.apply(null,byMonth));
-    return {y:y,list:list,total:list.length,movies:list.filter(function(m){return m.type==='電影';}).length,
+    var done=list.filter(function(m){ return m.epCount>0 && (m.eps||[]).filter(function(e){return e&&(e.s!=null||e.d);}).length>=m.epCount; }).length;
+    var home=list.length-cin.length;
+    return {y:y,done:done,home:home,list:list,total:list.length,movies:list.filter(function(m){return m.type==='電影';}).length,
       cinema:cin.length,topVenue:topV,topVenueN:topV?vc[topV]:0,eps:eps,avg:avg,top:top,
       tens:list.filter(function(m){return m.personal===10;}).length,
       months:months,byMonth:byMonth,peak:byMonth[peak]>0?peak:-1,
@@ -2895,7 +2908,7 @@ render();
     if(s.peak>=0) chips.push('<b>'+(s.peak+1)+'</b>月看最多');
     if(s.activeDays) chips.push('最愛週'+WD[s.favWd]+'看');
     if(s.streak>1) chips.push('連看 <b>'+s.streak+'</b> 天');
-    if(s.topVenue) chips.push('最常去'+esc(s.topVenue)+' <b>'+s.topVenueN+'</b> 次');
+    if(rcType==='movie' && s.topVenue) chips.push('最常去'+esc(s.topVenue)+' <b>'+s.topVenueN+'</b> 次');
     if(s.tens) chips.push('10 分 × <b>'+s.tens+'</b>');
     var tops=s.top.map(function(m,i){
       return poster(m,'w185',m.personal===10?' gold':'').replace('<span class="fb">','<span class="rc-rank">'+(i+1)+'</span><span class="fb">');
@@ -2905,19 +2918,22 @@ render();
     });
     var half=Math.ceil(li.length/2), col=[];
     for(var i=0;i<half;i++){ col.push(li[i]); if(li[i+half]) col.push(li[i+half]); }
-    return '<div class="rc-head"><div><div class="rc-title">年度觀影手帳</div><div class="rc-sub">'+(thisYear?'截至 '+(new Date().getMonth()+1)+' 月 '+new Date().getDate()+' 日，':'')+'看了 '+s.activeDays+' 天</div></div><div class="rc-yr">'+s.y+'</div></div>'+
+    return '<div class="rc-head"><div><div class="rc-title">年度'+RC_T[rcType]+'手帳</div><div class="rc-sub">'+(thisYear?'截至 '+(new Date().getMonth()+1)+' 月 '+new Date().getDate()+' 日，':'')+'看了 '+s.activeDays+' 天</div></div><div class="rc-yr">'+s.y+'</div></div>'+
       '<div class="rc-perf"></div>'+
       '<div class="rc-stats">'+
         '<div class="rc-stat"><div class="rc-num">'+s.total+'<small>部</small></div><div class="rc-lbl">總共看了</div></div>'+
-        '<div class="rc-stat"><div class="rc-num">'+s.cinema+'<small>場</small></div><div class="rc-lbl">進戲院</div></div>'+
-        '<div class="rc-stat"><div class="rc-num">'+s.eps+'<small>集</small></div><div class="rc-lbl">追劇集數</div></div>'+
+        (rcType==='movie'
+          ? '<div class="rc-stat"><div class="rc-num">'+s.cinema+'<small>場</small></div><div class="rc-lbl">進戲院</div></div>'+
+            '<div class="rc-stat"><div class="rc-num">'+s.home+'<small>部</small></div><div class="rc-lbl">在家看</div></div>'
+          : '<div class="rc-stat"><div class="rc-num">'+s.eps+'<small>集</small></div><div class="rc-lbl">看了幾集</div></div>'+
+            '<div class="rc-stat"><div class="rc-num">'+s.done+'<small>部</small></div><div class="rc-lbl">全部看完</div></div>')+
         '<div class="rc-stat"><div class="rc-num">'+(s.avg?s.avg.toFixed(1):'—')+'</div><div class="rc-lbl">平均評分</div></div>'+
       '</div>'+
       '<div class="rc-chips">'+chips.map(function(c){return '<span class="rc-chip">'+c+'</span>';}).join('')+'</div>'+
       '<div class="rc-sec">年度前 '+s.top.length+' 名</div>'+
       '<div class="rc-top">'+tops+'</div>'+
       '<div class="rc-list">'+col.join('')+'</div>'+
-      '<div class="rc-foot"><span>電影 '+s.movies+' 部，影集與其他 '+(s.total-s.movies)+' 部</span><span>sumoai-boop.github.io</span></div>';
+      '<div class="rc-foot"><span>'+RC_T[rcType]+'共 '+s.total+' 部</span><span>sumoai-boop.github.io</span></div>';
   }
   function cardMonths(s){
     var cells=s.months.map(function(arr,i){
@@ -2925,10 +2941,10 @@ render();
       return '<div class="rc-m'+(i===s.peak?' peak':'')+'"><div class="rc-mh"><b>'+(i+1)+' 月</b><span>'+arr.length+'</span></div>'+
         (arr.length?'<div class="rc-mg">'+g+'</div>':'<div class="rc-empty">—</div>')+'</div>';
     }).join('');
-    return '<div class="rc-head"><div><div class="rc-title">觀影月曆</div><div class="rc-sub">每個月看過的作品，依觀看日期排列</div></div><div class="rc-yr">'+s.y+'</div></div>'+
+    return '<div class="rc-head"><div><div class="rc-title">'+RC_T[rcType]+'月曆</div><div class="rc-sub">每個月看過的作品，依觀看日期排列</div></div><div class="rc-yr">'+s.y+'</div></div>'+
       '<div class="rc-perf"></div>'+
       '<div class="rc-months">'+cells+'</div>'+
-      '<div class="rc-foot"><span>共 '+s.total+' 部</span><span>sumoai-boop.github.io</span></div>';
+      '<div class="rc-foot"><span>'+RC_T[rcType]+'共 '+s.total+' 部</span><span>sumoai-boop.github.io</span></div>';
   }
   function fillPosters(root, token){
     var items=[].slice.call(root.querySelectorAll('.rc-p[data-k]'));
@@ -2954,23 +2970,26 @@ render();
   }
   // 每個月的格子：自動算欄數讓海報全部塞進去，真的塞不下才顯示「+N」
   function layoutMonths(){
-    var GAP=3;
-    document.querySelectorAll('#rcCard2 .rc-mg').forEach(function(g){
-      var W=g.clientWidth, H=g.clientHeight, ps=[].slice.call(g.children), n=ps.length;
-      ps.forEach(function(p){ p.style.display=''; var mo=p.querySelector('.rc-more'); if(mo) mo.remove(); });
-      var cols=2, fit=false;
-      for(cols=2; cols<=9; cols++){
-        var w=(W-GAP*(cols-1))/cols, h=w*1.5, rows=Math.ceil(n/cols);
-        if(rows*h+GAP*(rows-1)<=H+0.5){ fit=true; break; }
-      }
-      if(!fit) cols=9;
+    // 全部月份用同一個海報大小：取「最滿那個月」塞得下的欄數，真的塞不下才顯示「+N」
+    var GAP=3, gs=[].slice.call(document.querySelectorAll('#rcCard2 .rc-mg'));
+    if(!gs.length) return;
+    var W=gs[0].clientWidth, H=gs[0].clientHeight, maxN=0;
+    gs.forEach(function(g){
+      [].slice.call(g.children).forEach(function(p){ p.style.display=''; var mo=p.querySelector('.rc-more'); if(mo) mo.remove(); });
+      maxN=Math.max(maxN,g.children.length);
+    });
+    var cols=3;
+    for(; cols<9; cols++){
+      var w=(W-GAP*(cols-1))/cols, h=w*1.5, rows=Math.ceil(maxN/cols);
+      if(rows*h+GAP*(rows-1)<=H+0.5) break;
+    }
+    var w2=(W-GAP*(cols-1))/cols, cap=cols*Math.max(1,Math.floor((H+GAP)/(w2*1.5+GAP)));
+    gs.forEach(function(g){
       g.style.gridTemplateColumns='repeat('+cols+',1fr)';
-      if(!fit){
-        var w2=(W-GAP*(cols-1))/cols, maxRows=Math.max(1,Math.floor((H+GAP)/(w2*1.5+GAP))), cap=maxRows*cols;
-        if(n>cap){
-          ps.forEach(function(p,k){ if(k>=cap) p.style.display='none'; });
-          var last=ps[cap-1], mo=document.createElement('span'); mo.className='rc-more'; mo.textContent='+'+(n-cap+1); last.appendChild(mo);
-        }
+      var ps=[].slice.call(g.children), n=ps.length;
+      if(n>cap){
+        ps.forEach(function(p,k){ if(k>=cap) p.style.display='none'; });
+        var mo=document.createElement('span'); mo.className='rc-more'; mo.textContent='+'+(n-cap+1); ps[cap-1].appendChild(mo);
       }
     });
   }
@@ -2989,6 +3008,12 @@ render();
     c1.innerHTML=cardSummary(s); c2.innerHTML=cardMonths(s);
     fitScale(); setCut(); layoutMonths(); fillPosters(c1,t); fillPosters(c2,t);
   };
+  document.getElementById('rcTypes').addEventListener('click',function(e){
+    var b=e.target.closest('.rc-type'); if(!b) return;
+    rcType=b.getAttribute('data-t');
+    document.querySelectorAll('.rc-type').forEach(function(x){ x.classList.toggle('on',x===b); });
+    renderRecap();
+  });
   document.getElementById('rcYears').addEventListener('click',function(e){
     var b=e.target.closest('.rc-year'); if(b) renderRecap(b.getAttribute('data-y'));
   });
@@ -3014,10 +3039,10 @@ render();
         var oldT=el.style.transform; el.style.transform='none';
         var canvas; try{ canvas=await html2canvas(el,{useCORS:true,backgroundColor:null,scale:2,logging:false,width:540,height:960}); } finally { el.style.transform=oldT; }
         var blob=await new Promise(function(r){ canvas.toBlob(r,'image/png'); });
-        files.push(new File([blob], '觀影回顧-'+rcYear+'-'+(i===1?'總結':'月曆')+'.png',{type:'image/png'}));
+        files.push(new File([blob], RC_T[rcType]+'回顧-'+rcYear+'-'+(i===1?'總結':'月曆')+'.png',{type:'image/png'}));
       }
       if(navigator.canShare && navigator.canShare({files:files}) && /iPhone|iPad|Android/i.test(navigator.userAgent)){
-        await navigator.share({files:files, title:rcYear+' 觀影回顧'});
+        await navigator.share({files:files, title:rcYear+' '+RC_T[rcType]+'回顧'});
       } else {
         files.forEach(function(f,i){
           setTimeout(function(){
