@@ -381,6 +381,63 @@
   .rc-mg .rc-p{background:#2E3450;}
   .rc-more{position:absolute;inset:0;background:rgba(31,35,51,.78);display:flex;align-items:center;justify-content:center;font-family:var(--f-num);font-weight:700;font-size:14px;z-index:2;}
   .rc-empty{color:rgba(255,255,255,.3);font-size:12px;}
+
+  /* ── 回顧卡 v2：票根式排版 ── */
+  .rc-head{flex-direction:row-reverse;align-items:flex-end;}
+  .rc-head > div:first-child{text-align:right;}
+  .rc-yr{font-size:84px;line-height:.82;letter-spacing:-.01em;}
+  .rc-title{font-size:28px;}
+  .rc-hero{display:grid;grid-template-columns:1.25fr 1fr;margin-top:18px;}
+  .rc-big{padding-right:22px;border-right:2px dashed rgba(255,255,255,.28);}
+  .rc-big .n{font-family:var(--f-num);font-weight:700;font-size:96px;line-height:.86;letter-spacing:-.01em;}
+  .rc-big .l{font-family:var(--f-hand);font-size:19px;margin-top:8px;color:rgba(255,255,255,.85);}
+  .rc-side{padding-left:22px;display:flex;flex-direction:column;justify-content:space-between;gap:6px;}
+  .rc-side div{display:flex;align-items:baseline;justify-content:space-between;gap:8px;border-bottom:1px solid rgba(255,255,255,.12);padding-bottom:5px;}
+  .rc-side div:last-child{border-bottom:none;}
+  .rc-side span{font-size:13px;color:rgba(255,255,255,.62);}
+  .rc-side b{font-family:var(--f-num);font-weight:700;font-size:30px;line-height:1;}
+  .rc-side b small{font-family:var(--f-ui);font-size:12px;font-weight:500;color:rgba(255,255,255,.6);margin-left:2px;}
+  .rc-facts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px;}
+  .rc-fact{background:rgba(255,255,255,.07);border-radius:10px;padding:7px 12px;}
+  .rc-fact span{display:block;font-size:12px;color:rgba(255,255,255,.58);}
+  .rc-fact b{display:block;font-family:var(--f-hand);font-size:18px;font-weight:700;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .rc-fact b em{font-style:normal;font-family:var(--f-num);font-size:21px;color:var(--rose);margin:0 2px;}
+  .rc-sec{margin:18px 0 10px;}
+  .rc-podium{display:grid;grid-template-columns:124px 1fr;gap:16px;}
+  .rc-first .rc-p{width:124px;}
+  .rc-first .t{font-family:var(--f-hand);font-size:15px;font-weight:700;margin-top:6px;line-height:1.25;}
+  .rc-first .sc{font-family:var(--f-num);font-size:22px;font-weight:700;color:var(--rose);line-height:1.1;}
+  .rc-first .sc.ten{color:#E8B53A;}
+  .rc-runners{display:flex;flex-direction:column;gap:8px;}
+  .rc-run{display:grid;grid-template-columns:18px 34px 1fr auto;align-items:center;gap:10px;}
+  .rc-run i{font-style:normal;font-family:var(--f-num);font-weight:700;font-size:20px;color:rgba(255,255,255,.45);}
+  .rc-run .rc-p{width:34px;border-radius:4px;}
+  .rc-run .rc-p .fb{font-size:0;}
+  .rc-run span{font-family:var(--f-hand);font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .rc-run em,.rc-rest em{font-style:normal;font-family:var(--f-num);font-weight:700;font-size:18px;color:var(--rose);}
+  .rc-run em.ten,.rc-rest em.ten{color:#E8B53A;}
+  .rc-rest{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(3,auto);column-gap:18px;margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,.14);}
+  .rc-rest div{display:flex;align-items:baseline;gap:8px;padding:2px 0;min-width:0;}
+  .rc-rest i{font-style:normal;font-family:var(--f-num);font-weight:700;font-size:14px;color:rgba(255,255,255,.45);width:16px;flex:none;}
+  .rc-rest span{font-family:var(--f-hand);font-size:13.5px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .rc-rest em{font-size:15px;}
+  .rc-rank{top:6px;left:6px;}
+  /* 月曆卡：每月一條膠捲 */
+  .rc-strips{flex:1;display:flex;flex-direction:column;justify-content:space-between;margin-top:16px;min-height:0;}
+  .rc-row{display:grid;grid-template-columns:46px 1fr 34px;align-items:center;gap:10px;}
+  .rc-row .mo{font-family:var(--f-num);font-weight:700;font-size:18px;color:rgba(255,255,255,.8);}
+  .rc-row .ct{font-family:var(--f-num);font-weight:700;font-size:18px;text-align:right;color:rgba(255,255,255,.55);}
+  .rc-row.peak .mo,.rc-row.peak .ct{color:var(--rose);}
+  .rc-extra .mo{font-family:var(--f-hand);font-size:14px;font-weight:700;color:rgba(255,255,255,.6);}
+  .rc-strip{position:relative;display:flex;gap:2px;padding:6px 0;min-width:0;overflow:hidden;}
+  .rc-strip.has{background:#14172A;border-radius:3px;padding:6px 4px;width:max-content;max-width:100%;}
+  .rc-strip.has::before,.rc-strip.has::after{content:'';position:absolute;left:3px;right:3px;height:3px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.32) 0 3px,transparent 3px 7px);}
+  .rc-strip.has::before{top:1.5px;}
+  .rc-strip.has::after{bottom:1.5px;}
+  .rc-strip .rc-p{flex:none;width:var(--pw,30px);border-radius:2px;}
+  .rc-strip .rc-p .fb{font-size:0;}
+  .rc-strip .rc-more{font-size:12px;}
+  .rc-strip.none{height:2px;background:rgba(255,255,255,.12);padding:0;}
   @media(max-width:600px){ .rc-dl{margin-left:0;} .rc-cards{gap:18px;} }
 
   /* ═══ 手機 ═══ */
@@ -2855,15 +2912,15 @@ render();
   var WD='日一二三四五六';
   function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
   function years(){
-    var set={}; DATA.forEach(function(m){ if(m&&m.date) set[m.date.slice(0,4)]=1; });
+    var set={}; DATA.forEach(function(m){ if(m&&m.year) set[String(m.year)]=1; });
     return Object.keys(set).sort().reverse();
   }
   function watchDays(list, y){
     // 觀看日：記錄日期 + 分集日期（同年）
     var d={};
     list.forEach(function(m){
-      if(m.date&&m.date.slice(0,4)===y) d[m.date]=(d[m.date]||0)+1;
-      (m.eps||[]).forEach(function(e){ if(e&&e.d&&e.d.slice(0,4)===y&&e.d!==m.date) d[e.d]=(d[e.d]||0)+1; });
+      if(m.date) d[m.date]=(d[m.date]||0)+1;
+      (m.eps||[]).forEach(function(e){ if(e&&e.d&&e.d!==m.date) d[e.d]=(d[e.d]||0)+1; });
     });
     return d;
   }
@@ -2877,16 +2934,21 @@ render();
     return best;
   }
   function stats(y){
-    var list=DATA.filter(function(m){ return m&&inT(m)&&m.date&&m.date.slice(0,4)===y; });
-    var allWithEps=DATA.filter(function(m){ return m&&inT(m)&&((m.date&&m.date.slice(0,4)===y)||(m.eps||[]).some(function(e){return e&&e.d&&e.d.slice(0,4)===y;})); });
-    var days=watchDays(allWithEps,y);
-    var byMonth=new Array(12).fill(0), months=[[],[],[],[],[],[],[],[],[],[],[],[]];
-    list.slice().sort(function(a,b){ return a.date<b.date?-1:1; }).forEach(function(m){ var i=+m.date.slice(5,7)-1; byMonth[i]++; months[i].push(m); });
+    // 只算「當年度上映」的作品（看 year 欄位），不管是哪一年看的
+    var list=DATA.filter(function(m){ return m&&inT(m)&&m.date&&String(m.year)===y; });
+    var days=watchDays(list,y);
+    var byMonth=new Array(12).fill(0), months=[[],[],[],[],[],[],[],[],[],[],[],[]], later=[], earlier=[];
+    list.slice().sort(function(a,b){ return a.date<b.date?-1:1; }).forEach(function(m){
+      var wy=m.date.slice(0,4);
+      if(wy>y){ later.push(m); return; }
+      if(wy<y){ earlier.push(m); return; }
+      var i=+m.date.slice(5,7)-1; byMonth[i]++; months[i].push(m);
+    });
     var wd=new Array(7).fill(0); Object.keys(days).forEach(function(k){ wd[new Date(k+'T00:00:00').getDay()]+=days[k]; });
     var cin=list.filter(function(m){ return String(m.venue||'').indexOf('🎬')===0; });
     var vc={}; cin.forEach(function(m){ var v=m.venue.replace(/^🎬\s*/,''); vc[v]=(vc[v]||0)+1; });
     var topV=Object.keys(vc).sort(function(a,b){return vc[b]-vc[a];})[0];
-    var eps=0; DATA.forEach(function(m){ if(!inT(m)) return; (m.eps||[]).forEach(function(e){ if(e&&e.d&&e.d.slice(0,4)===y) eps++; }); });
+    var eps=0; list.forEach(function(m){ (m.eps||[]).forEach(function(e){ if(e&&(e.d||e.s!=null)) eps++; }); });
     var sc=list.filter(function(m){return m.personal>0;});
     var avg=sc.length? sc.reduce(function(a,m){return a+m.personal;},0)/sc.length : 0;
     var top=sc.slice().sort(function(a,b){ return (b.personal-a.personal)||((b.imdb||0)-(a.imdb||0))||(a.date<b.date?-1:1); }).slice(0,10);
@@ -2896,54 +2958,57 @@ render();
     return {y:y,done:done,home:home,list:list,total:list.length,movies:list.filter(function(m){return m.type==='電影';}).length,
       cinema:cin.length,topVenue:topV,topVenueN:topV?vc[topV]:0,eps:eps,avg:avg,top:top,
       tens:list.filter(function(m){return m.personal===10;}).length,
-      months:months,byMonth:byMonth,peak:byMonth[peak]>0?peak:-1,
+      months:months,byMonth:byMonth,later:later,earlier:earlier,peak:byMonth[peak]>0?peak:-1,
       favWd:wd.indexOf(Math.max.apply(null,wd)),streak:longestStreak(days),activeDays:Object.keys(days).length};
   }
   function poster(m, size, extra){
     return '<div class="rc-p'+(extra||'')+'" data-k="'+esc(m.title)+'|'+esc(m.date)+'" data-size="'+size+'"><span class="fb">'+esc(m.title)+'</span></div>';
   }
+  function scoreTxt(m){ return m.personal===10?'10':m.personal.toFixed(1); }
   function cardSummary(s){
-    var thisYear=String(new Date().getFullYear())===s.y;
-    var chips=[];
-    if(s.peak>=0) chips.push('<b>'+(s.peak+1)+'</b>月看最多');
-    if(s.activeDays) chips.push('最愛週'+WD[s.favWd]+'看');
-    if(s.streak>1) chips.push('連看 <b>'+s.streak+'</b> 天');
-    if(rcType==='movie' && s.topVenue) chips.push('最常去'+esc(s.topVenue)+' <b>'+s.topVenueN+'</b> 次');
-    if(s.tens) chips.push('10 分 × <b>'+s.tens+'</b>');
-    var tops=s.top.map(function(m,i){
-      return poster(m,'w185',m.personal===10?' gold':'').replace('<span class="fb">','<span class="rc-rank">'+(i+1)+'</span><span class="fb">');
-    }).join('');
-    var li=s.top.map(function(m,i){
-      return '<div class="rc-li"><i>'+(i+1)+'</i><span>'+esc(m.title)+'</span><em class="'+(m.personal===10?'ten':'')+'">'+(m.personal===10?'10':m.personal.toFixed(1))+'</em></div>';
-    });
-    var half=Math.ceil(li.length/2), col=[];
-    for(var i=0;i<half;i++){ col.push(li[i]); if(li[i+half]) col.push(li[i+half]); }
-    return '<div class="rc-head"><div><div class="rc-title">年度'+RC_T[rcType]+'手帳</div><div class="rc-sub">'+(thisYear?'截至 '+(new Date().getMonth()+1)+' 月 '+new Date().getDate()+' 日，':'')+'看了 '+s.activeDays+' 天</div></div><div class="rc-yr">'+s.y+'</div></div>'+
+    var thisYear=String(new Date().getFullYear())===s.y, T=RC_T[rcType];
+    var side = rcType==='movie'
+      ? [['進戲院',s.cinema,'場'],['在家看',s.home,'部'],['平均評分',s.avg?s.avg.toFixed(1):'—','']]
+      : [['看了',s.eps,'集'],['全部看完',s.done,'部'],['平均評分',s.avg?s.avg.toFixed(1):'—','']];
+    var facts=[];
+    if(s.peak>=0) facts.push(['最忙的月份','<em>'+(s.peak+1)+'</em>月']);
+    if(s.activeDays) facts.push(['最常在','週'+WD[s.favWd]]);
+    if(s.streak>1) facts.push(['最長連續','<em>'+s.streak+'</em>天']);
+    if(rcType==='movie' && s.topVenue) facts.push(['最常去的影城',esc(s.topVenue)]);
+    else facts.push(['10 分作品','<em>'+s.tens+'</em>部']);
+    var t=s.top, first=t[0];
+    var podium = first
+      ? '<div class="rc-podium"><div class="rc-first">'+poster(first,'w342',first.personal===10?' gold':'').replace('<span class="fb">','<span class="rc-rank">1</span><span class="fb">')+
+          '<div class="t">'+esc(first.title)+'</div><div class="sc'+(first.personal===10?' ten':'')+'">'+scoreTxt(first)+'</div></div>'+
+        '<div class="rc-runners">'+t.slice(1,5).map(function(m,i){
+          return '<div class="rc-run"><i>'+(i+2)+'</i>'+poster(m,'w92','')+'<span>'+esc(m.title)+'</span><em class="'+(m.personal===10?'ten':'')+'">'+scoreTxt(m)+'</em></div>';
+        }).join('')+'</div></div>'+
+        (t.length>5?'<div class="rc-rest">'+t.slice(5).map(function(m,i){
+          return '<div><i>'+(i+6)+'</i><span>'+esc(m.title)+'</span><em class="'+(m.personal===10?'ten':'')+'">'+scoreTxt(m)+'</em></div>';
+        }).join('')+'</div>':'')
+      : '<div class="rc-empty">這一年還沒有評分記錄</div>';
+    return '<div class="rc-head"><div><div class="rc-title">年度'+T+'手帳</div><div class="rc-sub">'+s.y+' 年上映的'+T+(thisYear?'，截至 '+(new Date().getMonth()+1)+' 月 '+new Date().getDate()+' 日':'')+'</div></div><div class="rc-yr">'+s.y+'</div></div>'+
       '<div class="rc-perf"></div>'+
-      '<div class="rc-stats">'+
-        '<div class="rc-stat"><div class="rc-num">'+s.total+'<small>部</small></div><div class="rc-lbl">總共看了</div></div>'+
-        (rcType==='movie'
-          ? '<div class="rc-stat"><div class="rc-num">'+s.cinema+'<small>場</small></div><div class="rc-lbl">進戲院</div></div>'+
-            '<div class="rc-stat"><div class="rc-num">'+s.home+'<small>部</small></div><div class="rc-lbl">在家看</div></div>'
-          : '<div class="rc-stat"><div class="rc-num">'+s.eps+'<small>集</small></div><div class="rc-lbl">看了幾集</div></div>'+
-            '<div class="rc-stat"><div class="rc-num">'+s.done+'<small>部</small></div><div class="rc-lbl">全部看完</div></div>')+
-        '<div class="rc-stat"><div class="rc-num">'+(s.avg?s.avg.toFixed(1):'—')+'</div><div class="rc-lbl">平均評分</div></div>'+
-      '</div>'+
-      '<div class="rc-chips">'+chips.map(function(c){return '<span class="rc-chip">'+c+'</span>';}).join('')+'</div>'+
-      '<div class="rc-sec">年度前 '+s.top.length+' 名</div>'+
-      '<div class="rc-top">'+tops+'</div>'+
-      '<div class="rc-list">'+col.join('')+'</div>'+
-      '<div class="rc-foot"><span>'+RC_T[rcType]+'共 '+s.total+' 部</span><span>sumoai-boop.github.io</span></div>';
+      '<div class="rc-hero"><div class="rc-big"><div class="n">'+s.total+'</div><div class="l">部'+T+'</div></div>'+
+        '<div class="rc-side">'+side.map(function(x){ return '<div><span>'+x[0]+'</span><b>'+x[1]+(x[2]?'<small>'+x[2]+'</small>':'')+'</b></div>'; }).join('')+'</div></div>'+
+      '<div class="rc-facts">'+facts.slice(0,4).map(function(f){ return '<div class="rc-fact"><span>'+f[0]+'</span><b>'+f[1]+'</b></div>'; }).join('')+'</div>'+
+      '<div class="rc-sec">年度最愛 '+t.length+' 部</div>'+podium+
+      '<div class="rc-foot"><span>'+s.y+' 年上映，依我的評分排序</span><span>sumoai-boop.github.io</span></div>';
   }
   function cardMonths(s){
-    var cells=s.months.map(function(arr,i){
+    var rows=s.months.map(function(arr,i){
       var g=arr.map(function(m){ return poster(m,'w92',''); }).join('');
-      return '<div class="rc-m'+(i===s.peak?' peak':'')+'"><div class="rc-mh"><b>'+(i+1)+' 月</b><span>'+arr.length+'</span></div>'+
-        (arr.length?'<div class="rc-mg">'+g+'</div>':'<div class="rc-empty">—</div>')+'</div>';
+      return '<div class="rc-row'+(i===s.peak?' peak':'')+'"><span class="mo">'+(i+1)+'月</span>'+
+        '<div class="rc-strip '+(arr.length?'has':'none')+'">'+g+'</div><span class="ct">'+arr.length+'</span></div>';
     }).join('');
-    return '<div class="rc-head"><div><div class="rc-title">'+RC_T[rcType]+'月曆</div><div class="rc-sub">每個月看過的作品，依觀看日期排列</div></div><div class="rc-yr">'+s.y+'</div></div>'+
+    function extra(label, arr){
+      if(!arr.length) return '';
+      return '<div class="rc-row rc-extra"><span class="mo">'+label+'</span><div class="rc-strip has">'+arr.map(function(m){ return poster(m,'w92',''); }).join('')+'</div><span class="ct">'+arr.length+'</span></div>';
+    }
+    rows = extra('上映前',s.earlier) + rows + extra('隔年補',s.later);
+    return '<div class="rc-head"><div><div class="rc-title">'+RC_T[rcType]+'月曆</div><div class="rc-sub">'+s.y+' 年上映的作品，依觀看月份排列</div></div><div class="rc-yr">'+s.y+'</div></div>'+
       '<div class="rc-perf"></div>'+
-      '<div class="rc-months">'+cells+'</div>'+
+      '<div class="rc-strips">'+rows+'</div>'+
       '<div class="rc-foot"><span>'+RC_T[rcType]+'共 '+s.total+' 部</span><span>sumoai-boop.github.io</span></div>';
   }
   function fillPosters(root, token){
@@ -2970,23 +3035,21 @@ render();
   }
   // 每個月的格子：自動算欄數讓海報全部塞進去，真的塞不下才顯示「+N」
   function layoutMonths(){
-    // 全部月份用同一個海報大小：取「最滿那個月」塞得下的欄數，真的塞不下才顯示「+N」
-    var GAP=3, gs=[].slice.call(document.querySelectorAll('#rcCard2 .rc-mg'));
-    if(!gs.length) return;
-    var W=gs[0].clientWidth, H=gs[0].clientHeight, maxN=0;
-    gs.forEach(function(g){
-      [].slice.call(g.children).forEach(function(p){ p.style.display=''; var mo=p.querySelector('.rc-more'); if(mo) mo.remove(); });
-      maxN=Math.max(maxN,g.children.length);
+    // 膠捲長度代表數量：全部月份同一個海報寬度，最多的那個月剛好填滿；太小時改顯示「+N」
+    var strips=[].slice.call(document.querySelectorAll('#rcCard2 .rc-strip'));
+    if(!strips.length) return;
+    var rowH=strips[0].parentNode.parentNode.clientHeight/strips.length;
+    var W=strips[0].parentNode.clientWidth-46-34-20-8, maxN=0;
+    strips.forEach(function(st){
+      [].slice.call(st.children).forEach(function(p){ p.style.display=''; var mo=p.querySelector('.rc-more'); if(mo) mo.remove(); });
+      if(!st.parentNode.classList.contains('rc-extra')) maxN=Math.max(maxN, st.children.length);   // 補看那條不影響海報大小
     });
-    var cols=3;
-    for(; cols<9; cols++){
-      var w=(W-GAP*(cols-1))/cols, h=w*1.5, rows=Math.ceil(maxN/cols);
-      if(rows*h+GAP*(rows-1)<=H+0.5) break;
-    }
-    var w2=(W-GAP*(cols-1))/cols, cap=cols*Math.max(1,Math.floor((H+GAP)/(w2*1.5+GAP)));
-    gs.forEach(function(g){
-      g.style.gridTemplateColumns='repeat('+cols+',1fr)';
-      var ps=[].slice.call(g.children), n=ps.length;
+    var pw=Math.min((rowH-16)/1.5, (W-2*(maxN-1))/Math.max(1,maxN));
+    pw=Math.max(18,pw);
+    var cap=Math.floor((W+2)/(pw+2));
+    document.getElementById('rcCard2').style.setProperty('--pw',pw+'px');
+    strips.forEach(function(st){
+      var ps=[].slice.call(st.children), n=ps.length;
       if(n>cap){
         ps.forEach(function(p,k){ if(k>=cap) p.style.display='none'; });
         var mo=document.createElement('span'); mo.className='rc-more'; mo.textContent='+'+(n-cap+1); ps[cap-1].appendChild(mo);
@@ -3001,7 +3064,7 @@ render();
   window.renderRecap=function(y){
     var ys=years(); if(!ys.length) return;
     rcYear = y || rcYear || (ys.indexOf(String(new Date().getFullYear()))>=0 ? String(new Date().getFullYear()) : ys[0]);
-    document.getElementById('rcYears').innerHTML=ys.filter(function(v){ return DATA.filter(function(m){return m.date&&m.date.slice(0,4)===v;}).length>=5; })
+    document.getElementById('rcYears').innerHTML=ys.filter(function(v){ return DATA.filter(function(m){return String(m.year)===v&&m.date;}).length>=5; })
       .map(function(v){ return '<button type="button" class="rc-year'+(v===rcYear?' on':'')+'" data-y="'+v+'">'+v+'</button>'; }).join('');
     var s=stats(rcYear), t=++rcToken;
     var c1=document.getElementById('rcCard1'), c2=document.getElementById('rcCard2');
