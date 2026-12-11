@@ -2982,7 +2982,9 @@ render();
     var cin=list.filter(function(m){ return String(m.venue||'').indexOf('🎬')===0; });
     var vc={}; cin.forEach(function(m){ var v=m.venue.replace(/^🎬\s*/,''); vc[v]=(vc[v]||0)+1; });
     var topV=Object.keys(vc).sort(function(a,b){return vc[b]-vc[a];})[0];
-    var eps=0; list.forEach(function(m){ (m.eps||[]).forEach(function(e){ if(e&&(e.d||e.s!=null)) eps++; }); });
+    // 分集資料有新舊兩種格式（純數字分數、或 {s,d}），一律先用 epNorm 轉成同一種再算
+    function watchedEps(m){ return epNorm(m.eps||[]).filter(function(e){ return e && (e.s!=null || e.d); }).length; }
+    var eps=0; list.forEach(function(m){ eps+=watchedEps(m); });
     var sc=list.filter(function(m){return m.personal>0;});
     var avg=sc.length? sc.reduce(function(a,m){return a+m.personal;},0)/sc.length : 0;
     var top=sc.slice().sort(function(a,b){ return (b.personal-a.personal)||((b.imdb||0)-(a.imdb||0))||(a.date<b.date?-1:1); }).slice(0,10);
@@ -2998,7 +3000,7 @@ render();
       if(earlier.length) rows.unshift({label:'上映前', arr:earlier, extra:true});
       if(later.length) rows.push({label:'隔年補', arr:later, extra:true});
     }
-    var done=list.filter(function(m){ return m.epCount>0 && (m.eps||[]).filter(function(e){return e&&(e.s!=null||e.d);}).length>=m.epCount; }).length;
+    var done=list.filter(function(m){ return !(m.epCount>0) || watchedEps(m)>=m.epCount; }).length;   // 沒填集數的視為看完
     var home=list.length-cin.length;
     return {y:y,done:done,home:home,list:list,total:list.length,movies:list.filter(function(m){return m.type==='電影';}).length,
       cinema:cin.length,topVenue:topV,topVenueN:topV?vc[topV]:0,eps:eps,avg:avg,top:top,
