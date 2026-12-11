@@ -323,6 +323,7 @@
 
   /* ═══ 年度回顧 ═══ */
   .rc-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:22px;}
+  .rc-sel{min-width:120px;font-size:15px;font-weight:500;}
   .rc-types{display:flex;background:var(--soft);border-radius:12px;padding:3px;}
   .rc-type{background:none;border:none;border-radius:9px;padding:8px 18px;font-size:15px;font-weight:500;color:var(--mute);cursor:pointer;}
   .rc-type.on{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(31,35,51,.15);}
@@ -428,6 +429,8 @@
   .rc-row .mo{font-family:var(--f-num);font-weight:700;font-size:18px;color:rgba(255,255,255,.8);}
   .rc-row .ct{font-family:var(--f-num);font-weight:700;font-size:18px;text-align:right;color:rgba(255,255,255,.55);}
   .rc-row.peak .mo,.rc-row.peak .ct{color:var(--rose);}
+  .rc-yr.all{font-family:var(--f-hand);font-size:66px;line-height:.95;}
+  .rc-strips.yrs .mo{font-size:16px;}
   .rc-extra .mo{font-family:var(--f-hand);font-size:14px;font-weight:700;color:rgba(255,255,255,.6);}
   .rc-strip{position:relative;display:flex;gap:2px;padding:6px 0;min-width:0;overflow:hidden;}
   .rc-strip.has{background:#14172A;border-radius:3px;padding:6px 4px;width:max-content;max-width:100%;}
@@ -436,7 +439,8 @@
   .rc-strip.has::after{bottom:1.5px;}
   .rc-strip .rc-p{flex:none;width:var(--pw,30px);border-radius:2px;}
   .rc-strip .rc-p .fb{font-size:0;}
-  .rc-strip .rc-more{font-size:12px;}
+  .rc-strip .rc-more{font-size:11px;letter-spacing:-.04em;}
+  .rc-strip .rc-p:has(.rc-more){width:calc(var(--pw,30px) + 12px);}
   .rc-strip.none{height:2px;background:rgba(255,255,255,.12);padding:0;}
 
   /* 前三名頒獎台 + 4–10 名一排 */
@@ -774,12 +778,12 @@ body::before { background: transparent !important; }
   </div><!-- /pane-list -->
   <div class="tab-pane" id="pane-recap">
     <div class="rc-bar">
-      <div class="rc-types" id="rcTypes">
-        <button type="button" class="rc-type on" data-t="movie">電影</button>
-        <button type="button" class="rc-type" data-t="tv">影集</button>
-        <button type="button" class="rc-type" data-t="variety">綜藝</button>
-      </div>
-      <div class="rc-years" id="rcYears"></div>
+      <select class="filter-select rc-sel" id="rcTypeSel" aria-label="種類">
+        <option value="movie">電影</option>
+        <option value="tv">影集</option>
+        <option value="variety">綜藝</option>
+      </select>
+      <select class="filter-select rc-sel" id="rcYearSel" aria-label="上映年份"></select>
       <button class="rc-dl" id="rcDl" type="button">下載兩張圖片</button>
     </div>
     <div class="rc-note" id="rcNote"></div>
@@ -2962,11 +2966,14 @@ render();
   }
   function stats(y){
     // 只算「當年度上映」的作品（看 year 欄位），不管是哪一年看的
-    var list=DATA.filter(function(m){ return m&&inT(m)&&m.date&&String(m.year)===y; });
+    var ALL=(y==='all');
+    var list=DATA.filter(function(m){ return m&&inT(m)&&m.date&&(ALL||String(m.year)===y); });
     var days=watchDays(list,y);
     var byMonth=new Array(12).fill(0), months=[[],[],[],[],[],[],[],[],[],[],[],[]], later=[], earlier=[];
+    var byWY={};
     list.slice().sort(function(a,b){ return a.date<b.date?-1:1; }).forEach(function(m){
       var wy=m.date.slice(0,4);
+      if(ALL){ (byWY[wy]=byWY[wy]||[]).push(m); return; }
       if(wy>y){ later.push(m); return; }
       if(wy<y){ earlier.push(m); return; }
       var i=+m.date.slice(5,7)-1; byMonth[i]++; months[i].push(m);
@@ -2980,11 +2987,23 @@ render();
     var avg=sc.length? sc.reduce(function(a,m){return a+m.personal;},0)/sc.length : 0;
     var top=sc.slice().sort(function(a,b){ return (b.personal-a.personal)||((b.imdb||0)-(a.imdb||0))||(a.date<b.date?-1:1); }).slice(0,10);
     var peak=byMonth.indexOf(Math.max.apply(null,byMonth));
+    // 歷年模式：每一年（觀看年份）一條膠捲
+    var rows;
+    if(ALL){
+      var wys=Object.keys(byWY).sort(), mx=0, pk='';
+      wys.forEach(function(k){ if(byWY[k].length>mx){ mx=byWY[k].length; pk=k; } });
+      rows=wys.map(function(k){ return {label:k, arr:byWY[k], peak:k===pk}; });
+    } else {
+      rows=months.map(function(arr,i){ return {label:(i+1)+'月', arr:arr, peak:i===peak&&byMonth[peak]>0}; });
+      if(earlier.length) rows.unshift({label:'上映前', arr:earlier, extra:true});
+      if(later.length) rows.push({label:'隔年補', arr:later, extra:true});
+    }
     var done=list.filter(function(m){ return m.epCount>0 && (m.eps||[]).filter(function(e){return e&&(e.s!=null||e.d);}).length>=m.epCount; }).length;
     var home=list.length-cin.length;
     return {y:y,done:done,home:home,list:list,total:list.length,movies:list.filter(function(m){return m.type==='電影';}).length,
       cinema:cin.length,topVenue:topV,topVenueN:topV?vc[topV]:0,eps:eps,avg:avg,top:top,
       tens:list.filter(function(m){return m.personal===10;}).length,
+      all:ALL,rows:rows,peakYear:ALL&&rows.length?rows.filter(function(r){return r.peak;})[0].label:'',
       months:months,byMonth:byMonth,later:later,earlier:earlier,peak:byMonth[peak]>0?peak:-1,
       favWd:wd.indexOf(Math.max.apply(null,wd)),streak:longestStreak(days),activeDays:Object.keys(days).length};
   }
@@ -2998,7 +3017,8 @@ render();
       ? [['進戲院',s.cinema,'場'],['在家看',s.home,'部'],['平均評分',s.avg?s.avg.toFixed(1):'—','']]
       : [['看了',s.eps,'集'],['全部看完',s.done,'部'],['平均評分',s.avg?s.avg.toFixed(1):'—','']];
     var facts=[];
-    if(s.peak>=0) facts.push(['最忙的月份','<em>'+(s.peak+1)+'</em>月']);
+    if(s.all){ if(s.peakYear) facts.push(['看最多的一年','<em>'+s.peakYear+'</em>']); }
+    else if(s.peak>=0) facts.push(['最忙的月份','<em>'+(s.peak+1)+'</em>月']);
     if(s.activeDays) facts.push(['最常在','週'+WD[s.favWd]]);
     if(s.streak>1) facts.push(['最長連續','<em>'+s.streak+'</em>天']);
     if(rcType==='movie' && s.topVenue) facts.push(['最常去的影城',esc(s.topVenue)]);
@@ -3017,29 +3037,26 @@ render();
             '<div class="t">'+esc(m.title)+'</div><div class="sc'+cls(m)+'">'+scoreTxt(m)+'</div></div>';
         }).join('')+'</div>':'')
       : '<div class="rc-empty">這一年還沒有評分記錄</div>';
-    return '<div class="rc-head"><div><div class="rc-title">年度'+T+'手帳</div><div class="rc-sub">'+s.y+' 年上映的'+T+(thisYear?'，截至 '+(new Date().getMonth()+1)+' 月 '+new Date().getDate()+' 日':'')+'</div></div><div class="rc-yr">'+s.y+'</div></div>'+
+    return '<div class="rc-head"><div><div class="rc-title">'+(s.all?'歷年':'年度')+T+'手帳</div><div class="rc-sub">'+(s.all?'所有看過的'+T:s.y+' 年上映的'+T)+(thisYear?'，截至 '+(new Date().getMonth()+1)+' 月 '+new Date().getDate()+' 日':'')+'</div></div>'+yrBig(s)+'</div>'+
       '<div class="rc-perf"></div>'+
       '<div class="rc-hero"><div class="rc-big"><div class="n">'+s.total+'</div><div class="l">部'+T+'</div></div>'+
         '<div class="rc-side">'+side.map(function(x){ return '<div><span>'+x[0]+'</span><b>'+x[1]+(x[2]?'<small>'+x[2]+'</small>':'')+'</b></div>'; }).join('')+'</div></div>'+
       '<div class="rc-facts">'+facts.slice(0,4).map(function(f){ return '<div class="rc-fact"><span>'+f[0]+'</span><b>'+f[1]+'</b></div>'; }).join('')+'</div>'+
-      '<div class="rc-sec">年度最愛 '+t.length+' 部</div>'+podium+
-      '<div class="rc-foot"><span>'+s.y+' 年上映，依我的評分排序</span><span>sumoai-boop.github.io</span></div>';
+      '<div class="rc-sec">'+(s.all?'歷年':'年度')+'最愛 '+t.length+' 部</div>'+podium+
+      '<div class="rc-foot"><span>'+(s.all?'歷年':s.y+' 年上映')+'，依我的評分排序</span><span>sumoai-boop.github.io</span></div>';
   }
+  function yrBig(s){ return s.all ? '<div class="rc-yr all">歷年</div>' : '<div class="rc-yr">'+s.y+'</div>'; }
   function cardMonths(s){
-    var rows=s.months.map(function(arr,i){
-      var g=arr.map(function(m){ return poster(m,'w92',''); }).join('');
-      return '<div class="rc-row'+(i===s.peak?' peak':'')+'"><span class="mo">'+(i+1)+'月</span>'+
-        '<div class="rc-strip '+(arr.length?'has':'none')+'">'+g+'</div><span class="ct">'+arr.length+'</span></div>';
+    var rows=s.rows.map(function(r){
+      var g=r.arr.map(function(m){ return poster(m,'w92',''); }).join('');
+      return '<div class="rc-row'+(r.peak?' peak':'')+(r.extra?' rc-extra':'')+'"><span class="mo">'+r.label+'</span>'+
+        '<div class="rc-strip '+(r.arr.length?'has':'none')+'">'+g+'</div><span class="ct">'+r.arr.length+'</span></div>';
     }).join('');
-    function extra(label, arr){
-      if(!arr.length) return '';
-      return '<div class="rc-row rc-extra"><span class="mo">'+label+'</span><div class="rc-strip has">'+arr.map(function(m){ return poster(m,'w92',''); }).join('')+'</div><span class="ct">'+arr.length+'</span></div>';
-    }
-    rows = extra('上映前',s.earlier) + rows + extra('隔年補',s.later);
-    return '<div class="rc-head"><div><div class="rc-title">'+RC_T[rcType]+'月曆</div><div class="rc-sub">'+s.y+' 年上映的作品，依觀看月份排列</div></div><div class="rc-yr">'+s.y+'</div></div>'+
+    var T=RC_T[rcType];
+    return '<div class="rc-head"><div><div class="rc-title">'+(s.all?T+'年表':T+'月曆')+'</div><div class="rc-sub">'+(s.all?'所有'+T+'，依觀看年份排列':s.y+' 年上映的作品，依觀看月份排列')+'</div></div>'+yrBig(s)+'</div>'+
       '<div class="rc-perf"></div>'+
-      '<div class="rc-strips">'+rows+'</div>'+
-      '<div class="rc-foot"><span>'+RC_T[rcType]+'共 '+s.total+' 部</span><span>sumoai-boop.github.io</span></div>';
+      '<div class="rc-strips'+(s.all?' yrs':'')+'">'+rows+'</div>'+
+      '<div class="rc-foot"><span>'+T+'共 '+s.total+' 部</span><span>sumoai-boop.github.io</span></div>';
   }
   function fillPosters(root, token){
     var items=[].slice.call(root.querySelectorAll('.rc-p[data-k]'));
@@ -3094,22 +3111,17 @@ render();
   window.renderRecap=function(y){
     var ys=years(); if(!ys.length) return;
     rcYear = y || rcYear || (ys.indexOf(String(new Date().getFullYear()))>=0 ? String(new Date().getFullYear()) : ys[0]);
-    document.getElementById('rcYears').innerHTML=ys.filter(function(v){ return DATA.filter(function(m){return String(m.year)===v&&m.date;}).length>=5; })
-      .map(function(v){ return '<button type="button" class="rc-year'+(v===rcYear?' on':'')+'" data-y="'+v+'">'+v+'</button>'; }).join('');
+    document.getElementById('rcYearSel').innerHTML='<option value="all"'+(rcYear==='all'?' selected':'')+'>全部年份</option>'+
+      ys.filter(function(v){ return DATA.filter(function(m){return String(m.year)===v&&m.date;}).length>=5; })
+      .map(function(v){ return '<option value="'+v+'"'+(v===rcYear?' selected':'')+'>'+v+' 年上映</option>'; }).join('');
+    document.getElementById('rcTypeSel').value=rcType;
     var s=stats(rcYear), t=++rcToken;
     var c1=document.getElementById('rcCard1'), c2=document.getElementById('rcCard2');
     c1.innerHTML=cardSummary(s); c2.innerHTML=cardMonths(s);
     fitScale(); setCut(); layoutMonths(); fillPosters(c1,t); fillPosters(c2,t);
   };
-  document.getElementById('rcTypes').addEventListener('click',function(e){
-    var b=e.target.closest('.rc-type'); if(!b) return;
-    rcType=b.getAttribute('data-t');
-    document.querySelectorAll('.rc-type').forEach(function(x){ x.classList.toggle('on',x===b); });
-    renderRecap();
-  });
-  document.getElementById('rcYears').addEventListener('click',function(e){
-    var b=e.target.closest('.rc-year'); if(b) renderRecap(b.getAttribute('data-y'));
-  });
+  document.getElementById('rcTypeSel').addEventListener('change',function(){ rcType=this.value; renderRecap(); });
+  document.getElementById('rcYearSel').addEventListener('change',function(){ renderRecap(this.value); });
   window.addEventListener('resize',function(){ if(document.getElementById('pane-recap').classList.contains('active')){ fitScale(); } });
 
   // ── 存成圖片（1080×1920）──
@@ -3132,10 +3144,10 @@ render();
         var oldT=el.style.transform; el.style.transform='none';
         var canvas; try{ canvas=await html2canvas(el,{useCORS:true,backgroundColor:null,scale:2,logging:false,width:540,height:960}); } finally { el.style.transform=oldT; }
         var blob=await new Promise(function(r){ canvas.toBlob(r,'image/png'); });
-        files.push(new File([blob], RC_T[rcType]+'回顧-'+rcYear+'-'+(i===1?'總結':'月曆')+'.png',{type:'image/png'}));
+        files.push(new File([blob], RC_T[rcType]+'回顧-'+(rcYear==='all'?'歷年':rcYear)+'-'+(i===1?'總結':'月曆')+'.png',{type:'image/png'}));
       }
       if(navigator.canShare && navigator.canShare({files:files}) && /iPhone|iPad|Android/i.test(navigator.userAgent)){
-        await navigator.share({files:files, title:rcYear+' '+RC_T[rcType]+'回顧'});
+        await navigator.share({files:files, title:(rcYear==='all'?'歷年':rcYear)+' '+RC_T[rcType]+'回顧'});
       } else {
         files.forEach(function(f,i){
           setTimeout(function(){
