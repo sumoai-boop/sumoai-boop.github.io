@@ -495,14 +495,14 @@
     "name2": "",
     "type": "滷味",
     "meal": "",
-    "price": 195,
-    "visits": 1,
+    "price": 220,
+    "visits": 2,
     "gscore": 0,
     "addr": "220新北市板橋區重慶里國慶路166號",
     "note": "",
     "maps": "",
-    "date": "2026-11-22",
-    "score": 3.6,
+    "date": "2026-12-13",
+    "score": 3.4,
     "visitLog": [
       {
         "date": "2026-11-22",
@@ -513,11 +513,19 @@
         "imgs": [
           "https://i.ibb.co/Jjzs6Lfs/5f1d13167025.jpg"
         ]
+      },
+      {
+        "date": "2026-12-13",
+        "meal": "晚餐",
+        "price": 245,
+        "menu": "",
+        "score": 3.2
       }
     ],
     "imgs": [],
     "img": "",
-    "createdAt": 1795493484330
+    "createdAt": 1795493484330,
+    "updatedAt": 1797179957528
   },
   {
     "id": "1794756211279",
