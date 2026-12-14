@@ -1710,7 +1710,9 @@
           "note": "",
           "end": "13:15",
           "amount": 39000,
-          "cur": "KRW"
+          "cur": "KRW",
+          "map": "https://www.google.com/maps/place/%E6%96%B0%E6%9D%91%E5%A5%B6%E6%B2%B9%E7%87%89%E6%8E%92%E9%AA%A8/data=!3m1!4b1!4m4!3m3!1s0x357c989459a703ef:0xcf6b740f1ea9aa98!16s%2Fg%2F11bymw1sjd!20s8Q98HW4P%2BV6F!5m1!1e1?entry=ttu&g_ep=EgoyMDI2MTIwOS4wIKXMDSoASAFQAw%3D%3D",
+          "u": 1797240930523
         },
         {
           "id": "mruq4dh4vui3z",
