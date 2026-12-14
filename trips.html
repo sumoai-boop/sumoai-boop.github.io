@@ -610,6 +610,16 @@ button.pp-in{font:inherit;color:inherit;width:100%;cursor:pointer;}
 .rv-ic svg{width:16px;height:16px;}
 .rv-amt{margin-left:auto;font-family:var(--f-num);font-weight:700;font-size:23px;line-height:1.1;letter-spacing:.01em;color:var(--local);white-space:nowrap;font-variant-numeric:tabular-nums;}
 .rv-amt.twd{color:var(--twd);}
+.rv-map{flex:none;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:#E8F0FE;color:#1A73E8;text-decoration:none;}
+.rv-map:hover{background:#D2E3FC;}.rv-map:focus-visible{outline:2px solid #1A73E8;outline-offset:2px;}
+.rv-map svg{width:18px;height:18px;}
+.rv-dh .rv-map{margin-left:8px;}
+.rv-tt + .rv-map{margin-left:auto;}
+.dt-map{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:#E8F0FE;color:#1A73E8;font-weight:700;text-decoration:none;font-size:14px;white-space:nowrap;}
+.dt-map.ghost{background:transparent;border:1px solid var(--rule-soft);color:var(--ink);font-weight:600;}
+.dt-map svg{width:16px;height:16px;}
+.map-in{display:flex;gap:8px;}.map-in input{flex:1;min-width:0;}
+.map-in button{flex:none;padding:0 12px;border-radius:10px;border:1px solid var(--rule-soft);background:#fff;color:#1A73E8;font-weight:700;cursor:pointer;white-space:nowrap;}
 .rv-amt small{font-size:13px;margin-left:3px;font-weight:600;opacity:.85;}
 .rv-note{margin-top:8px;padding-top:8px;border-top:1px solid var(--rule-soft);color:var(--ink-2);font-size:13.5px;line-height:1.6;white-space:pre-line;}
 .rv-gap{display:flex;align-items:center;gap:8px;padding:8px 0 8px 4px;font-size:12.5px;color:var(--ink-3);}
@@ -890,6 +900,7 @@ button.pp-in{font:inherit;color:inherit;width:100%;cursor:pointer;}
         <input type="number" id="logAmount" aria-label="金額" placeholder="金額（選填）" inputmode="decimal" style="width:128px;">
         <select id="logCur" style="width:96px;" aria-label="幣別"></select>
         <input type="text" id="logNote" aria-label="備註" placeholder="備註（選填）" style="flex:1;min-width:110px;">
+        <input type="url" id="logMap" aria-label="Google 地圖連結" placeholder="Google 地圖連結（選填）" inputmode="url" style="flex:1;min-width:150px;">
         <button class="btn-add" onclick="addEntry()">記錄</button>
         <button class="sheet-close" type="button" onclick="toggleLogSheet(false)" aria-label="收起">✕</button>
       </div>
@@ -1610,7 +1621,7 @@ function rvDay(t,d,compact){
     var phs=photoStripHTML(x);
     path+='<div class="rv-stop'+(phs?' has-ph':'')+'" id="rv-'+x.id+'" data-s="'+o.s+'" data-e="'+o.e+'" data-d="'+d+'" style="'+rvSty(x)+'" onclick="openEntryDetail(\''+x.id+'\',this)"><span class="rv-pin"><b>'+n+'</b></span><span class="rv-live"></span>'
       +(phs?'<div class="rv-main">':'')
-      +(rvFlight(x,o)||('<div class="rv-hd">'+rvIc(x)+'<div class="rv-tt"><div class="rv-t">'+rvRange(o)+'</div><h4>'+esc(x.title)+'</h4></div>'+rvAmt(x)+'</div>'
+      +(rvFlight(x,o)||('<div class="rv-hd">'+rvIc(x)+'<div class="rv-tt"><div class="rv-t">'+rvRange(o)+'</div><h4>'+esc(x.title)+'</h4></div>'+rvAmt(x)+mapBtnHTML(x)+'</div>'
       +(x.note&&!compact?'<div class="rv-note">'+esc(x.note)+'</div>':'')))+(phs?'</div>'+phs:'')+'</div>';
     prev=Math.max(prev||0,o.e);
   }
@@ -1622,7 +1633,7 @@ function rvDay(t,d,compact){
       path+='<div class="rv-district" style="'+rvSty(o.x)+'">'
         +'<div class="rv-dh" onclick="openEntryDetail(\''+o.x.id+'\',this)"><span class="rv-dpin">'+RV_ICON['行程']+'</span>'
         +'<div class="rv-dtt"><div class="rv-dk">區域</div><h3>'+esc(o.x.title)+'</h3><div class="rv-dm"><span>'+rvRange(o)+'</span><span>'+o.kids.length+' 站</span></div></div>'
-        +(zsum>0?'<div class="rv-dsum"><small>區域小計</small>NT$'+num(zsum)+'</div>':'')+'</div>'
+        +(zsum>0?'<div class="rv-dsum"><small>區域小計</small>NT$'+num(zsum)+'</div>':'')+mapBtnHTML(o.x)+'</div>'
         +(o.x.note&&!compact?'<div class="rv-dnote">'+esc(o.x.note)+'</div>':'');
       o.kids.forEach(function(k,ki){stop(k,ki===0);});
       path+='</div>';
@@ -2076,6 +2087,7 @@ function addEntry(){
     type:type,
     title:title||type,
     note:document.getElementById('logNote').value.trim(),
+    map:cleanMap(document.getElementById('logMap').value),
     end:document.getElementById('logEnd').value||'',
     amount:amt>0?amt:0,
     cur:document.getElementById('logCur').value||(t.currency||'TWD')
@@ -2085,6 +2097,7 @@ function addEntry(){
   document.getElementById('logTitle').value='';
   document.getElementById('logAmount').value='';
   document.getElementById('logNote').value='';
+  document.getElementById('logMap').value='';
   if(endVal)document.getElementById('logTime').value=endVal; // 下一筆開始接續上一筆結束
   document.getElementById('logEnd').value='';
   syncEndOptions('logTime','logEnd');
@@ -2194,6 +2207,7 @@ function renderDetail(){
       +'<label>幣別</label><select id="edCur">'+optsHTML(curOpts,x.cur||curOpts[0])+'</select>'
       +'<label>金額</label><input type="number" id="edAmount" inputmode="decimal" placeholder="選填" value="'+(+x.amount>0?x.amount:'')+'">'
       +'<label>備註</label><textarea id="edNote" rows="3">'+esc(x.note||'')+'</textarea>'
+      +'<label>地圖</label><div class="map-in"><input type="url" id="edMap" inputmode="url" placeholder="貼上 Google 地圖連結" value="'+esc(x.map||'')+'"><button type="button" onclick="openMapSearch(\'edTitle\')">用標題搜尋</button></div>'
       +'</div>';
     actions.innerHTML='<button class="btn-cancel" onclick="cancelEdit()">取消</button>'
       +'<button class="btn-add" onclick="saveDetail()">儲存</button>';
@@ -2207,6 +2221,10 @@ function renderDetail(){
       rows+='<div class="dt-row"><span class="dt-key">金額</span><span class="dt-val dt-amt'+(x.cur==='TWD'?' cur-twd':'')+'">'+amtInner+'</span></div>';
     }
     rows+='<div class="dt-row"><span class="dt-key">備註</span><span class="dt-val">'+(x.note?esc(x.note):'<span style="color:var(--hint)">（無）</span>')+'</span></div>';
+    var mh=mapHref(x);
+    rows+='<div class="dt-row"><span class="dt-key">地圖</span><span class="dt-val">'+(mh
+      ?'<a class="dt-map" href="'+esc(mh)+'" target="_blank" rel="noopener">'+MAP_PIN+'在 Google 地圖開啟</a>'
+      :'<a class="dt-map ghost" href="'+esc(mapSearchHref(x.title))+'" target="_blank" rel="noopener">'+MAP_PIN+'用標題搜尋</a>')+'</span></div>';
     rows+=photoSectionHTML(x);
     body.innerHTML='<div class="dt-head"><span class="dt-badge" style="background:'+ty.bg+';color:'+ty.c+';">'+esc(x.type)+'</span></div>'
       +'<div class="dt-title">'+esc(x.title)+'</div>'+rows;
@@ -2232,11 +2250,13 @@ function saveDetail(){
   x.cur=document.getElementById('edCur').value||(t.currency||'TWD');
   x.amount=amt>0?amt:0;
   x.note=document.getElementById('edNote').value.trim();
+  x.map=cleanMap(document.getElementById('edMap').value);
+  if(!x.map)delete x.map;
   markDirty();renderLog();renderHeader();
   _detailEdit=false;renderDetail();
 }
 document.addEventListener('keydown',function(e){
-  if(e.key==='Enter'&&e.target&&['logTitle','logAmount','logNote'].indexOf(e.target.id)>=0&&!e.isComposing){e.preventDefault();addEntry();return;}
+  if(e.key==='Enter'&&e.target&&['logTitle','logAmount','logNote','logMap'].indexOf(e.target.id)>=0&&!e.isComposing){e.preventDefault();addEntry();return;}
   var pb=document.getElementById('photoBox');
   if(pb&&pb.classList.contains('open')){
     if(e.key==='Escape'){closePhoto();return;}
@@ -2877,6 +2897,13 @@ var _phLocal={};             // 剛上傳、雲端還沒準備好時先用本機
 var _phUploading={};         // entryId -> 上傳中的數量
 var _ph={list:[],i:0,entryId:null};
 function photoURL(ph){return _phLocal[ph.p]||('https://raw.githubusercontent.com/'+GH_OWNER+'/'+GH_REPO+'/'+GH_BRANCH+'/'+ph.p.split('/').map(encodeURIComponent).join('/'));}
+var MAP_PIN='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>';
+// 地圖連結：貼上的分享文字裡若含網址就只留網址；沒有網址就當成地名，用 Google 地圖搜尋
+function cleanMap(v){v=(v||'').trim();var m=v.match(/https?:\/\/\S+/i);return m?m[0]:v;}
+function mapHref(x){var m=cleanMap(x&&x.map);if(!m)return '';if(/^https?:\/\//i.test(m))return m;return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(m);}
+function mapSearchHref(title){var t=curTrip();var q=(title||'').trim();if(t&&(t.cityEn||t.city))q+=' '+(t.cityEn||t.city);return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q.trim());}
+function mapBtnHTML(x){var h=mapHref(x);if(!h)return '';return '<a class="rv-map" href="'+esc(h)+'" target="_blank" rel="noopener" title="在 Google 地圖開啟" aria-label="在 Google 地圖開啟 '+esc(x.title||'')+'" onclick="event.stopPropagation()">'+MAP_PIN+'</a>';}
+function openMapSearch(id){var el=document.getElementById(id);window.open(mapSearchHref(el?el.value:''),'_blank','noopener');}
 function photoSectionHTML(x){
   var ps=x.photos||[],up=_phUploading[x.id]||0;
   var th=ps.map(function(ph,i){
