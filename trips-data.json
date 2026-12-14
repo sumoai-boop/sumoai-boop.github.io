@@ -2037,7 +2037,9 @@
           "note": "",
           "end": "14:30",
           "amount": 0,
-          "cur": "KRW"
+          "cur": "KRW",
+          "map": "https://www.google.com/maps/place/Olive+Young+N+Seongsu/data=!4m4!3m3!1s0x357ca50040e78cd7:0x50c280acba10524f!16s%2Fg%2F11wnd_ww55!20s8Q99G3V3%2BJRV!5m1!1e1?entry=ttu&g_ep=EgoyMDI2MTIwOS4wIKXMDSoASAFQAw%3D%3D",
+          "u": 1797241181903
         },
         {
           "id": "mrur35wr77xg8",
