@@ -1765,7 +1765,9 @@
           "note": "陪公主拍照",
           "end": "17:00",
           "amount": 0,
-          "cur": "KRW"
+          "cur": "KRW",
+          "map": "https://www.google.com/maps/place/Studio+Photobi/data=!3m1!4b1!4m4!3m3!1s0x357c98c3b63cb6ff:0xb4698a1784655a46!16s%2Fg%2F11xm35gtr!20s8Q98HW4G%2B287!5m1!1e1?entry=ttu&g_ep=EgoyMDI2MTIwOS4wIKXMDSoASAFQAw%3D%3D",
+          "u": 1797240655799
         },
         {
           "id": "mruqcfhou53g6",
