@@ -1891,7 +1891,9 @@
           "note": "",
           "end": "14:15",
           "amount": 12900,
-          "cur": "KRW"
+          "cur": "KRW",
+          "map": "https://www.google.com/maps/place/Artbox+Sinchon/data=!4m4!3m3!1s0x357c98940b162d71:0x68776bd73f752325!16s%2Fg%2F1tkv7pwj!20s8Q98HW5Q%2B749!5m1!1e1?entry=ttu&g_ep=EgoyMDI2MTIwOS4wIKXMDSoASAFQAw%3D%3D",
+          "u": 1797240968156
         },
         {
           "id": "mruqpk0bqqvzk",
