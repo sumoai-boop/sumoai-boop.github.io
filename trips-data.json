@@ -1673,7 +1673,9 @@
           "note": "",
           "end": "23:30",
           "amount": 12900,
-          "cur": "KRW"
+          "cur": "KRW",
+          "map": "https://www.google.com/maps/place/CU+%EB%89%B4%EC%84%B1%EC%88%98%ED%94%84%EB%A6%AC%EB%AF%B8%EC%96%B4%EC%A0%90/data=!4m4!3m3!1s0x357ca5006993ea7b:0xecad6598abb473c4!16s%2Fg%2F11z76wsywx!20s8Q99G2XV%2B766!5m1!1e1?entry=ttu&g_ep=EgoyMDI2MTIwOS4wIKXMDSoASAFQAw%3D%3D",
+          "u": 1797240611855
         },
         {
           "id": "mrupzf2upxyuz",
