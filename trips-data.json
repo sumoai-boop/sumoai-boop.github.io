@@ -1954,7 +1954,9 @@
           "note": "",
           "end": "19:15",
           "amount": 260000,
-          "cur": "KRW"
+          "cur": "KRW",
+          "map": "https://www.google.com/maps/place/MUSINSA+STANDARD+%E6%98%8E%E6%B4%9E%E5%BA%97/data=!4m4!3m3!1s0x357ca319c90209f5:0x57a1ba335c67977f!16s%2Fg%2F11vr6g8z1c!20s8Q98HX8M%2B24P!5m1!1e1?entry=ttu&g_ep=EgoyMDI2MTIwOS4wIKXMDSoASAFQAw%3D%3D",
+          "u": 1797241101654
         },
         {
           "id": "mruqviymzro74",
