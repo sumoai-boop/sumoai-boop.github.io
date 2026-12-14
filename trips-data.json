@@ -1813,7 +1813,9 @@
           "note": "",
           "end": "20:00",
           "amount": 15900,
-          "cur": "KRW"
+          "cur": "KRW",
+          "map": "https://www.google.com/maps/place/Point+of+View/data=!4m4!3m3!1s0x357ca59d10eb03a3:0x74bbf62b9b13bd0c!16s%2Fg%2F11gyc44bw6!20s8Q99G3V2%2B9G9!5m1!1e1?entry=ttu&g_ep=EgoyMDI2MTIwOS4wIKXMDSoASAFQAw%3D%3D",
+          "u": 1797240747233
         },
         {
           "id": "mruqhwuvnywkf",
