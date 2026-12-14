@@ -2061,7 +2061,9 @@
           "note": "",
           "end": "13:15",
           "amount": 0,
-          "cur": "KRW"
+          "cur": "KRW",
+          "map": "https://www.google.com/maps/place/29cm.home/data=!4m4!3m3!1s0x357ca5007403b1a7:0xb802d9fa603a852b!16s%2Fg%2F11yfbhx2h2!20s8Q99G3V4%2B28C!5m1!1e1?entry=ttu&g_ep=EgoyMDI2MTIwOS4wIKXMDSoASAFQAw%3D%3D",
+          "u": 1797241196399
         },
         {
           "id": "mrur5fs4z6zid",
