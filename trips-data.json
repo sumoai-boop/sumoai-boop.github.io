@@ -1638,7 +1638,9 @@
           "note": "",
           "end": "22:45",
           "amount": 61000,
-          "cur": "KRW"
+          "cur": "KRW",
+          "map": "https://www.google.com/maps/place/Ggupdang+Seongsu/data=!4m4!3m3!1s0x357ca55613346689:0xe0e21f5e02b1a231!16s%2Fg%2F11k95prw4c!20s8Q99G3V5%2B72M!5m1!1e1?entry=ttu&g_ep=EgoyMDI2MTIwOS4wIKXMDSoASAFQAw%3D%3D",
+          "u": 1797240570646
         },
         {
           "id": "mrupt1dm4sk9u",
