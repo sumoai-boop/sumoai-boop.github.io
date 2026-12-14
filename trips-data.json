@@ -1904,7 +1904,9 @@
           "note": "",
           "end": "15:00",
           "amount": 16500,
-          "cur": "KRW"
+          "cur": "KRW",
+          "map": "https://www.google.com/maps/place/No+Brand+Seodaemun+Sinchon/data=!4m8!1m2!2m1!1sNo+Brand!3m4!1s0x357c99b115fb89cd:0x1bd3c1674e27a229!15sCghObyBCcmFuZCIDiAEBWgoiCG5vIGJyYW5kkgELc3VwZXJtYXJrZXTgAQA!16s%2Fg%2F11gnp98fh3!20s8Q98HW5Q%2B69P!5m1!1e1?entry=ttu&g_ep=EgoyMDI2MTIwOS4wIKXMDSoASAFQAw%3D%3D",
+          "u": 1797241001053
         },
         {
           "id": "mruqrpyssl33z",
