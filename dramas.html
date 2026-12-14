@@ -6,7 +6,7 @@
 <title>追劇 — Sumoai's Reel</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=LXGW+WenKai+TC:wght@700&display=swap" rel="stylesheet">
 <style>
   /* ═══ 觀影手帳：tokens ═══ */
   :root{
@@ -21,7 +21,7 @@
     --faint:#9A9FAD;
     --line:#E5E7EC;
     --soft:#F5F6F8;
-    --f-ui:'Noto Sans TC',system-ui,-apple-system,'PingFang TC',sans-serif;
+    --f-ui:system-ui,-apple-system,'PingFang TC','Microsoft JhengHei','Noto Sans TC',sans-serif;   /* 用電腦內建字型，不下載中文黑體 */
     --f-hand:'LXGW WenKai TC','Noto Serif TC',serif;
     --f-num:'Barlow Condensed','Noto Sans TC',sans-serif;
   }
@@ -2918,6 +2918,7 @@ render();
   (function(){
     var saved = null;
     try{ saved = localStorage.getItem('_dramasTab'); }catch(e){}
+    if(saved==='recap') saved='calendar';   // 年度回顧要抓幾百張海報，不在開頁時自動打開
     if(saved && document.getElementById('pane-'+saved)){
       var btn = document.querySelector('.tab-btn[data-tab="'+saved+'"]');
       if(btn) btn.click();
@@ -3029,7 +3030,7 @@ render();
     function cls(m){ return m.personal===10?' ten':''; }
     function podCol(m, r){
       if(!m) return '<div class="rc-pod r'+r+' empty"></div>';
-      return '<div class="rc-pod r'+r+'">'+poster(m, r===1?'w342':'w185', m.personal===10?' gold':'').replace('<span class="fb">','<span class="rc-rank">'+r+'</span><span class="fb">')+
+      return '<div class="rc-pod r'+r+'">'+poster(m, r===1?'w342':'w154', m.personal===10?' gold':'').replace('<span class="fb">','<span class="rc-rank">'+r+'</span><span class="fb">')+
         '<div class="t">'+esc(m.title)+'</div><div class="sc'+cls(m)+'">'+scoreTxt(m)+'</div></div>';
     }
     var podium = t.length
@@ -3060,6 +3061,17 @@ render();
       '<div class="rc-strips'+(s.all?' yrs':'')+'">'+rows+'</div>'+
       '<div class="rc-foot"><span>'+T+'共 '+s.total+' 部</span><span>sumoai-boop.github.io</span></div>';
   }
+  // 海報一次只下載 2 張，避免一口氣吃滿頻寬（影響同時在看的 Netflix）
+  var _rcQ=[], _rcBusy=0;
+  function rcImgQueue(job){ _rcQ.push(job); _rcPump(); }
+  function _rcPump(){
+    while(_rcBusy<2 && _rcQ.length){
+      var job=_rcQ.shift(), fin=false; _rcBusy++;
+      var done=function(){ if(fin) return; fin=true; _rcBusy--; setTimeout(_rcPump,40); };
+      setTimeout(done,8000);   // 保險：卡住的圖 8 秒後放行
+      job(done);
+    }
+  }
   function fillPosters(root, token){
     var items=[].slice.call(root.querySelectorAll('.rc-p[data-k]'));
     var map={}; DATA.forEach(function(m){ map[m.title+'|'+m.date]=m; });
@@ -3068,11 +3080,15 @@ render();
       el.onclick=function(){ if(typeof openPoster==='function') openPoster(m); };
       tmdbMatch(m).then(function(r){
         if(token!==rcToken || !r || !r.poster_path) return;
-        var img=new Image(); img.crossOrigin='anonymous'; img.decoding='async'; img.alt='';
+        rcImgQueue(function(done){
+        if(token!==rcToken){ done(); return; }
+        var img=new Image(); img.crossOrigin='anonymous'; img.decoding='async'; img.alt=''; img.setAttribute('fetchpriority','low');
+        img.addEventListener('load',done); img.addEventListener('error',function(){ if(!img.crossOrigin) done(); });
         img.onload=function(){ var fb=el.querySelector('.fb'); if(fb) fb.remove(); };
         img.onerror=function(){ if(img.crossOrigin){ img.removeAttribute('crossorigin'); img.crossOrigin=null; var u=img.src; img.src=''; img.src=u; } else img.remove(); };
         img.src='https://image.tmdb.org/t/p/'+el.getAttribute('data-size')+r.poster_path;
         el.insertBefore(img, el.firstChild);
+        });
       });
     });
   }
