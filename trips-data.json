@@ -1980,7 +1980,9 @@
           "note": "",
           "end": "22:15",
           "amount": 110000,
-          "cur": "KRW"
+          "cur": "KRW",
+          "map": "https://www.google.com/maps/place/hetras+Myeongdong/data=!4m4!3m3!1s0x357ca30072d5e31d:0x727d2606fad6834!16s%2Fg%2F11x6xnhxdx!20s8Q98HX7M%2B4MR!5m1!1e1?entry=ttu&g_ep=EgoyMDI2MTIwOS4wIKXMDSoASAFQAw%3D%3D",
+          "u": 1797241140726
         },
         {
           "id": "mruqxov3racdm",
