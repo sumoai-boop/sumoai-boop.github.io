@@ -1828,7 +1828,9 @@
           "note": "",
           "end": "20:30",
           "amount": 108000,
-          "cur": "KRW"
+          "cur": "KRW",
+          "map": "https://www.google.com/maps/place/MARITH%C3%89+FRAN%C3%87OIS+GIRBAUD+-+Seongsu/data=!3m1!4b1!4m4!3m3!1s0x357ca50058966f57:0x51bd65fc62215af5!16s%2Fg%2F11x7bjmjx0!20s8Q99G3V2%2BCHC!5m1!1e1?entry=ttu&g_ep=EgoyMDI2MTIwOS4wIKXMDSoASAFQAw%3D%3D",
+          "u": 1797240835730
         },
         {
           "id": "mruqixc05nsui",
