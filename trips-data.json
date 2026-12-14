@@ -1732,7 +1732,9 @@
           "note": "",
           "end": "14:15",
           "amount": 44000,
-          "cur": "KRW"
+          "cur": "KRW",
+          "map": "https://www.google.com/maps/place/%EC%A0%9C%EC%9D%B4%EC%8A%A4%ED%94%BC%EC%9E%90(jayspizza)/data=!3m1!4b1!4m4!3m3!1s0x357c997d157ff61f:0x277ed9488ec02eeb!16s%2Fg%2F11y60bldgq!20s8Q98HW59%2B565!5m1!1e1?entry=ttu&g_ep=EgoyMDI2MTIwOS4wIKXMDSoASAFQAw%3D%3D",
+          "u": 1797240671136
         },
         {
           "id": "mruq5yihoeezo",
