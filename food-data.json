@@ -1,5 +1,36 @@
 [
   {
+    "id": "1797253892177",
+    "name": "本家韓式燒肉 敦南店",
+    "name1": "本家韓式燒肉",
+    "name2": "敦南店",
+    "type": "韓式",
+    "meal": "",
+    "price": 2629,
+    "visits": 1,
+    "gscore": 4.7,
+    "addr": "106臺北市大安區建安里市民大道四段102號",
+    "note": "",
+    "maps": "https://www.google.com.tw/maps/place/%E6%9C%AC%E5%AE%B6%E9%9F%93%E5%BC%8F%E7%87%92%E8%82%89+%E6%95%A6%E5%8D%97%E5%BA%97/@25.0444678,121.5473986,17z/data=!3m1!5s0x3442abdb36c3dd57:0x31070c64b44f2f5c!4m14!1m7!3m6!1s0x3442ab0779763169:0x584a72379db46e23!2z5pys5a626Z-T5byP54eS6IKJIOaVpuWNl-W6lw!8m2!3d25.044463!4d121.5499789!16s%2Fg%2F11s9g6zd8p!3m5!1s0x3442ab0779763169:0x584a72379db46e23!8m2!3d25.044463!4d121.5499789!16s%2Fg%2F11s9g6zd8p?entry=ttu&g_ep=EgoyMDI2MTIwOS4wIKXMDSoASAFQAw%3D%3D",
+    "date": "2026-12-14",
+    "score": 4.2,
+    "visitLog": [
+      {
+        "date": "2026-12-14",
+        "meal": "晚餐",
+        "price": 2629,
+        "menu": "",
+        "score": 4.2,
+        "imgs": [
+          "https://i.ibb.co/YB3jnsp5/777c25cec369.jpg"
+        ]
+      }
+    ],
+    "imgs": [],
+    "img": "",
+    "createdAt": 1797253892177
+  },
+  {
     "id": "1796818053718",
     "name": "丸林魯肉飯",
     "name1": "丸林魯肉飯",
