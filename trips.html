@@ -701,9 +701,9 @@ button.pp-in{font:inherit;color:inherit;width:100%;cursor:pointer;}
   .rv-hero{padding:20px 20px;}
   .rv-big{font-size:54px;}
   .rv-big small{font-size:20px;}
-  .rv-stat{gap:12px 26px;}
-  .rv-stat div{font-size:14px;}
-  .rv-stat b{font-size:28px;}
+  .rv-stat{gap:12px 18px;}
+  .rv-stat div{font-size:13px;}
+  .rv-stat b{font-size:26px;}
   .rv-path{padding-left:50px;}
   .rv-path::before{left:17px;}
   .rv-pin{left:-48px;width:30px;height:30px;}
@@ -1305,7 +1305,7 @@ function renderLog(){
     :calMode==='week'
     ?'<span class="ds-day">'+fmtMD(wk[0])+' – '+fmtMD(wk[6])+'</span>'+(sub>0?'<span class="ds-sum">本週 NT$ '+num(sub)+'</span>':'')
     :(items.length?'<span class="ds-day">'+fmtMD(itSelectedDate)+' '+weekdayZh(itSelectedDate)+'</span>'
-      +(sub>0?'<span class="ds-sum">當日 NT$ '+num(sub)+'</span>':''):'');
+      :'');
   document.getElementById('segWeek').className=calMode==='week'?'on':'';
   document.getElementById('segRoute').className=calMode==='route'?'on':'';
   document.getElementById('rvScope').style.display=calMode==='route'?'':'none';
@@ -1646,7 +1646,11 @@ function rvDay(t,d,compact){
   // 全天項目（住宿、網卡…）放進橘色方塊右側
   var allday=untimed.length?'<div class="rv-hall"><div class="rv-hall-k">全天</div>'+untimed.map(function(e){return '<div class="rv-hday" onclick="openEntryDetail(\''+e.id+'\',this)">'+rvIc(e)+'<div><b>'+esc(e.title)+'</b>'+(e.note?'<span>'+esc(e.note)+'</span>':'')+'</div></div>';}).join('')+'</div>':'';
   var hero='<div class="rv-hero'+(untimed.length?' has-all':'')+'"><div class="rv-hmain"><div class="rv-k">DAY '+String(idx+1).padStart(2,'0')+'</div><div class="rv-big">'+fmtMD(d)+'<small>'+weekdayZh(d)+'</small></div>'
-    +'<div class="rv-stat"><div><b>'+n+'</b>站</div><div><b>'+(first?minHHMM(first.s%1440):'—')+'</b>出發</div><div><b>'+(last?minHHMM(prev%1440):'—')+'</b>結束</div><div><b>'+(sum?num(sum):'0')+'</b>NT$</div></div>'
+    +'<div class="rv-stat"><div><b>'+n+'</b>站</div>'
+    +'<div><b>'+all.filter(function(e){return e.type==='景點';}).length+'</b>景點</div>'
+    +'<div><b>'+all.filter(function(e){return e.type==='餐飲';}).length+'</b>餐飲</div>'
+    +(t.currency&&t.currency!=='TWD'?'<div><b>'+num(all.reduce(function(s,e){return s+((e.cur||t.currency)===t.currency?(+e.amount||0):0);},0))+'</b>'+esc(t.currency)+'</div>':'')
+    +'<div><b>'+(sum?num(sum):'0')+'</b>NT$</div></div>'
     +'</div>'+allday+'</div>';
   // 不再顯示當天花費圖；只剩「全天」項目（例如住宿），沒有就整欄拿掉，路線佔滿寬度
   var side='';
