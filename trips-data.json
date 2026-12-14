@@ -2015,7 +2015,9 @@
           "note": "",
           "end": "12:45",
           "amount": 27900,
-          "cur": "KRW"
+          "cur": "KRW",
+          "map": "https://www.google.com/maps/place/NYUNYU+House+Seongsu+station/data=!4m4!3m3!1s0x357ca5003b529b4f:0x423ab8532a5afd5d!16s%2Fg%2F11ygj93lsr!20s8Q99G3V4%2B9JC!5m1!1e1?entry=ttu&g_ep=EgoyMDI2MTIwOS4wIKXMDSoASAFQAw%3D%3D",
+          "u": 1797241210175
         },
         {
           "id": "mrur0wm2ulxcz",
