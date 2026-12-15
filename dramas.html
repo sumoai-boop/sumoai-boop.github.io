@@ -318,6 +318,12 @@
   #arExportLabel{font-size:12px;font-weight:700;color:var(--mute);}
   #arJsonOutput{background:var(--ink);border-radius:8px;color:#D8F3DC;font-size:12px;font-family:ui-monospace,Menlo,monospace;padding:10px 12px;line-height:1.7;white-space:pre-wrap;word-break:break-all;max-height:140px;overflow-y:auto;}
   .ar-copy-btn{align-self:flex-end;background:#fff;border:1px solid var(--line);border-radius:8px;color:var(--ink);font-size:13px;padding:6px 14px;cursor:pointer;}
+  .ar-label-row{display:flex;align-items:center;justify-content:space-between;gap:6px;}
+  .ar-mini{background:none;border:1px solid var(--line);border-radius:6px;padding:2px 7px;font-size:11px;color:var(--ink);cursor:pointer;text-decoration:none;white-space:nowrap;line-height:1.5;min-height:0!important;}
+  .ar-mini:hover{border-color:var(--ink);}
+  .ar-mini:disabled{opacity:.5;cursor:default;}
+  .ar-hint{font-size:11px;color:var(--mute);min-height:14px;line-height:1.4;}
+  .ar-hint.err{color:var(--velvet);}
   .ar-success{color:#178A4A;font-size:14px;text-align:center;display:none;}
   .ar-success.show{display:block;}
 
@@ -735,6 +741,7 @@ body::before { background: transparent !important; }
   <div class="filters">
     <input class="filter-input" id="searchInput" placeholder="搜尋片名／演員／導演...">
     <button class="filter-reset" id="resetBtn" title="重置所有篩選">↺ 重置</button>
+    <button class="filter-reset" id="imdbFillBtn" title="自動抓 IMDb 分數，填進空白的記錄">補齊 IMDb</button>
     <select class="filter-select" id="langSelect">
       <option value="">全部國家</option>
     </select>
@@ -2053,11 +2060,12 @@ render();
 
       <div class="ar-score-row">
         <div class="ar-field">
-          <label class="ar-label">IMDB</label>
+          <label class="ar-label ar-label-row">IMDB <button type="button" class="ar-mini" id="arImdbBtn">自動抓</button></label>
           <input class="ar-input" id="ar_imdb" type="number" step="0.1" min="0" max="10" placeholder="7.5">
+          <div class="ar-hint" id="arImdbHint"></div>
         </div>
         <div class="ar-field">
-          <label class="ar-label">豆瓣</label>
+          <label class="ar-label ar-label-row">豆瓣 <a class="ar-mini" id="arDoubanLink" href="https://movie.douban.com/" target="_blank" rel="noopener">去豆瓣查</a></label>
           <input class="ar-input" id="ar_douban" type="number" step="0.1" min="0" max="10" placeholder="7.5">
         </div>
         <div class="ar-field">
@@ -2274,6 +2282,7 @@ render();
   };
 
   var _dramaPushing = false;
+  window.pushToGitHub = pushToGitHub;   // 讓補齊 IMDb 等功能共用
   async function pushToGitHub(newRecord){
     if(_dramaPushing){ showToast('⏳ 推送中，請稍候...', false); return false; }
     _dramaPushing = true;
@@ -3186,5 +3195,153 @@ render();
 })();
 </script>
 
+
+<script>
+// ══ IMDb 評分自動抓取：TMDB 找到作品 → 取 IMDb 編號 → OMDb 查評分（需免費金鑰，只存在這台瀏覽器）══
+(function(){
+  var KEY='sumoai_omdb_key';
+  var DEFAULT_KEY='a956f3b6';   // Aaron 的 OMDb 免費金鑰（跟 TMDB 金鑰一樣寫在頁面裡）
+  function getKey(){ try{ return localStorage.getItem(KEY)||DEFAULT_KEY; }catch(e){ return DEFAULT_KEY; } }
+  function askKey(){
+    return new Promise(function(ok){
+      var el=document.createElement('div');
+      el.className='cb-modal open'; el.style.zIndex='20000';
+      el.innerHTML='<div class="cb-box"><h2>設定 IMDb 評分金鑰</h2>'+
+        '<p style="font-size:14px;line-height:1.8;color:var(--ink-2)">IMDb 沒有開放免費查詢，要透過 OMDb 這個服務代查（免費，每天 1000 次）。</p>'+
+        '<ol style="font-size:14px;line-height:1.9;color:var(--ink-2);padding-left:20px;margin:8px 0 4px">'+
+        '<li>打開 <a href="https://www.omdbapi.com/apikey.aspx" target="_blank" rel="noopener" style="color:var(--velvet)">omdbapi.com/apikey.aspx</a></li>'+
+        '<li>選 FREE，填 Email 送出</li><li>到信箱按啟用連結，複製信裡的金鑰（8 碼）</li></ol>'+
+        '<label class="cb-lbl">OMDb 金鑰</label><input class="cb-input" id="_omdbIn" placeholder="例：a1b2c3d4">'+
+        '<div class="cb-err" id="_omdbErr"></div>'+
+        '<div class="cb-actions"><button class="cb-btn" id="_omdbNo">取消</button><button class="cb-btn primary" id="_omdbOk">儲存金鑰</button></div></div>';
+      document.body.appendChild(el);
+      function close(v){ el.remove(); ok(v); }
+      el.querySelector('#_omdbNo').onclick=function(){ close(''); };
+      el.querySelector('#_omdbOk').onclick=async function(){
+        var k=el.querySelector('#_omdbIn').value.trim(), err=el.querySelector('#_omdbErr');
+        if(!k){ err.textContent='請貼上金鑰'; return; }
+        err.textContent='確認中…';
+        try{
+          var r=await fetch('https://www.omdbapi.com/?i=tt0111161&apikey='+encodeURIComponent(k)).then(function(x){return x.json();});
+          if(r.Response==='False'){ err.textContent='金鑰無效：'+(r.Error||'')+'（剛申請的要先到信箱按啟用）'; return; }
+          try{ localStorage.setItem(KEY,k); }catch(e){}
+          close(k);
+        }catch(e){ err.textContent='連不到 OMDb，稍後再試'; }
+      };
+    });
+  }
+  async function imdbIdFor(m){
+    var r=await tmdbMatch(m);
+    if(!r) return {err:'TMDB 找不到這部，請確認片名和年份'};
+    var ex=await tmdbFetch('https://api.themoviedb.org/3/'+r.mt+'/'+r.id+'/external_ids?api_key='+TMDB);
+    if(!ex||!ex.imdb_id) return {err:'TMDB 上沒有這部的 IMDb 編號'};
+    return {id:ex.imdb_id};
+  }
+  window.fetchImdbRating=async function(m, interactive){
+    var key=getKey();
+    if(!key){ if(!interactive) return {err:'nokey'}; key=await askKey(); if(!key) return {err:'未設定金鑰'}; }
+    var x=await imdbIdFor(m); if(x.err) return x;
+    var o=await fetch('https://www.omdbapi.com/?i='+x.id+'&apikey='+encodeURIComponent(key)).then(function(r){return r.json();});
+    if(o.Response==='False'){
+      if(/key/i.test(o.Error||'')){ try{ localStorage.removeItem(KEY); }catch(e){} return {err:'金鑰失效，請重新設定'}; }
+      return {err:o.Error||'查不到'};
+    }
+    var v=parseFloat(o.imdbRating);
+    if(!(v>0)) return {err:'IMDb 還沒有評分', id:x.id};
+    return {rating:v, id:x.id, votes:o.imdbVotes};
+  };
+  // ── 新增／編輯表單 ──
+  var $=function(id){ return document.getElementById(id); };
+  function formRecord(){
+    return {title:$('ar_title').value.trim(), orig:$('ar_orig').value.trim(), year:parseInt($('ar_year').value)||0,
+            type:$('ar_type').value, lang:$('ar_lang').value.trim()};
+  }
+  var busy=false, lastKey='';
+  async function run(interactive){
+    var m=formRecord(), hint=$('arImdbHint'), btn=$('arImdbBtn');
+    if(!m.title){ if(interactive){ hint.className='ar-hint err'; hint.textContent='先填中文片名'; } return; }
+    if(busy) return; busy=true; btn.disabled=true;
+    hint.className='ar-hint'; hint.textContent='抓取中…';
+    try{
+      var r=await fetchImdbRating(m, interactive);
+      if(r.rating){
+        $('ar_imdb').value=r.rating.toFixed(1);
+        hint.className='ar-hint'; hint.textContent='已抓到 IMDb '+r.rating.toFixed(1)+(r.votes&&r.votes!=='N/A'?'（'+r.votes+' 人評）':'');
+      } else if(r.err==='nokey'){
+        hint.className='ar-hint'; hint.textContent='按「自動抓」設定一次金鑰後，之後會自動填';
+      } else { hint.className='ar-hint err'; hint.textContent=r.err; }
+    }catch(e){ hint.className='ar-hint err'; hint.textContent='抓取失敗，請稍後再試'; }
+    busy=false; btn.disabled=false;
+  }
+  $('arImdbBtn').addEventListener('click',function(){ run(true); });
+  // 片名、原文名、年份、種類填好後，IMDb 欄位是空的就自動抓
+  function auto(){
+    var m=formRecord(), k=m.title+'|'+m.orig+'|'+m.year+'|'+m.type;
+    if(!m.title||!m.year||$('ar_imdb').value||k===lastKey) return;
+    lastKey=k; run(false);
+  }
+  ['ar_title','ar_orig','ar_year'].forEach(function(id){ $(id).addEventListener('change',auto); });
+  $('ar_type').addEventListener('change',auto);
+  // 豆瓣：沒有可用的公開查詢，提供一鍵開啟豆瓣搜尋
+  function upDouban(){
+    var q=$('ar_orig').value.trim()||$('ar_title').value.trim();
+    $('arDoubanLink').href=q?'https://search.douban.com/movie/subject_search?search_text='+encodeURIComponent(q):'https://movie.douban.com/';
+  }
+  ['ar_title','ar_orig'].forEach(function(id){ $(id).addEventListener('input',upDouban); });
+  // 打開表單時清掉提示
+  var mo=new MutationObserver(function(){ if($('addModal').classList.contains('open')){ $('arImdbHint').textContent=''; lastKey=''; upDouban(); } });
+  mo.observe($('addModal'),{attributes:true,attributeFilter:['class']});
+})();
+</script>
+
+<script>
+// ══ 一次補齊舊記錄空白的 IMDb ══
+(function(){
+  var btn=document.getElementById('imdbFillBtn'); if(!btn) return;
+  function empties(){ return DATA.filter(function(m){ return m && m.title && !(parseFloat(m.imdb)>0); }); }
+  function setLabel(){ var n=empties().length; btn.textContent=n?('補齊 IMDb（'+n+'）'):'IMDb 已補齊'; btn.disabled=!n; }
+  setTimeout(setLabel,1500);
+  btn.addEventListener('click',function(){
+    var list=empties(); if(!list.length) return;
+    var el=document.createElement('div'); el.className='cb-modal open'; el.style.zIndex='20000';
+    el.innerHTML='<div class="cb-box"><h2>補齊 IMDb 評分</h2>'+
+      '<p style="font-size:14px;line-height:1.8;color:var(--ink-2)">有 <b>'+list.length+'</b> 筆記錄的 IMDb 是空白的，會一筆一筆去查，查得到就填進去，最後一次存到 GitHub。韓綜等節目 IMDb 常常沒有分數，會跳過。</p>'+
+      '<div id="_ifProg" style="font-size:13px;color:var(--mute);margin:10px 0 4px;min-height:18px"></div>'+
+      '<div style="height:6px;background:var(--soft);border-radius:3px;overflow:hidden"><div id="_ifBar" style="height:100%;width:0;background:var(--velvet);transition:width .2s"></div></div>'+
+      '<div id="_ifLog" style="font-size:12px;color:var(--mute);max-height:180px;overflow-y:auto;margin-top:10px;line-height:1.7"></div>'+
+      '<div class="cb-actions"><button class="cb-btn" id="_ifClose">取消</button><button class="cb-btn primary" id="_ifGo">開始補齊</button></div></div>';
+    document.body.appendChild(el);
+    var stop=false, running=false;
+    el.querySelector('#_ifClose').onclick=function(){ stop=true; if(!running) el.remove(); };
+    el.querySelector('#_ifGo').onclick=async function(){
+      var go=this; go.disabled=true; running=true; el.querySelector('#_ifClose').textContent='停止';
+      var prog=el.querySelector('#_ifProg'), bar=el.querySelector('#_ifBar'), log=el.querySelector('#_ifLog');
+      var ok=0, miss=0;
+      for(var i=0;i<list.length && !stop;i++){
+        var m=list[i];
+        prog.textContent='查詢中 '+(i+1)+' / '+list.length+'：'+m.title;
+        try{
+          var r=await fetchImdbRating(m,false);
+          if(r.rating){ m.imdb=r.rating; ok++; log.insertAdjacentHTML('afterbegin','<div>✓ '+m.title+'　'+r.rating.toFixed(1)+'</div>'); }
+          else { miss++; log.insertAdjacentHTML('afterbegin','<div style="opacity:.6">– '+m.title+'：'+(r.err||'查不到')+'</div>'); if(/金鑰/.test(r.err||'')) break; }
+        }catch(e){ miss++; }
+        bar.style.width=((i+1)/list.length*100)+'%';
+        await new Promise(function(res){ setTimeout(res,250); });
+      }
+      if(ok){
+        markDramasDirty(); render();
+        prog.textContent='補到 '+ok+' 筆，'+miss+' 筆沒有分數。存到 GitHub 中…';
+        var saved=false;
+        try{ saved = window.pushToGitHub ? await window.pushToGitHub(null) : false; }catch(e){}
+        prog.textContent='補到 '+ok+' 筆，'+miss+' 筆沒有分數。'+(saved?'已存到 GitHub。':'先存在這台裝置，下次打開會自動補傳。');
+      } else {
+        prog.textContent='這次沒有補到新的分數（'+miss+' 筆都查不到）。';
+      }
+      running=false; el.querySelector('#_ifClose').textContent='關閉'; el.querySelector('#_ifClose').onclick=function(){ el.remove(); };
+      setLabel();
+    };
+  });
+})();
+</script>
 </body>
 </html>
