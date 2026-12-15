@@ -752,7 +752,7 @@ body::before { background: transparent !important; }
   <div class="filters">
     <input class="filter-input" id="searchInput" placeholder="搜尋片名／演員／導演...">
     <button class="filter-reset" id="resetBtn" title="重置所有篩選">↺ 重置</button>
-    <button class="filter-reset" id="imdbFillBtn" title="自動抓 IMDb、TMDB、爛番茄、Metacritic 分數，填進空白的記錄">補齊評分</button>
+    <button class="filter-reset" id="imdbFillBtn" title="自動抓 IMDb、TMDB、爛番茄分數，填進空白的記錄">補齊評分</button>
     <select class="filter-select" id="langSelect">
       <option value="">全部國家</option>
     </select>
@@ -787,7 +787,6 @@ body::before { background: transparent !important; }
         <th id="thDouban" class="th-sortable">豆瓣<span class="sort-arrow"></span></th>
         <th id="thTmdb" class="th-sortable" title="TMDB 使用者評分">TMDB<span class="sort-arrow"></span></th>
         <th id="thRt" class="th-sortable" title="爛番茄影評人新鮮度">爛番茄<span class="sort-arrow"></span></th>
-        <th id="thMc" class="th-sortable" title="Metacritic 專業影評綜合分數">MC<span class="sort-arrow"></span></th>
         <th id="thScore" class="th-sortable">評分<span class="sort-arrow"></span></th>
         <th id="thRev" class="th-sortable">票房<span class="sort-arrow"></span></th>
         <th>發行</th><th>觀看地點</th><th></th>
@@ -834,7 +833,6 @@ body::before { background: transparent !important; }
         <div class="pm-score-item"><div class="pm-score-lbl">豆瓣</div><div class="pm-score-val" id="pmDouban">—</div></div>
         <div class="pm-score-item"><div class="pm-score-lbl">TMDB</div><div class="pm-score-val" id="pmTmdb">—</div></div>
         <div class="pm-score-item"><div class="pm-score-lbl">爛番茄</div><div class="pm-score-val" id="pmRt">—</div></div>
-        <div class="pm-score-item"><div class="pm-score-lbl">Metacritic</div><div class="pm-score-val" id="pmMc">—</div></div>
       </div>
       <div class="pm-overview" id="pmOverview"></div>
       <div class="pm-eps-wrap" id="pmEpsWrap">
@@ -1421,7 +1419,6 @@ function render(){
       <td class="num-cell">${doubanBadge(m.douban)}</td>
       <td class="num-cell">${tmdbBadge(m.tmdb)}</td>
       <td class="num-cell">${rtBadge(m.rt)}</td>
-      <td class="num-cell">${mcBadge(m.mc)}</td>
       <td><span class="score-badge ${sc(m.personal)}">${st(m.personal)}</span></td>
       <td class="rev-cell" title="點一下重新抓取票房" data-rev-title="${(m.title||'').replace(/"/g,'&quot;')}" style="text-align:center;white-space:nowrap">${revBadge(m)}</td>
       <td style="text-align:center;min-width:64px;line-height:1">${toDistLogo(m.dist)}</td>
@@ -1605,7 +1602,6 @@ async function openPoster(m){
   document.getElementById('pmDouban').textContent=m.douban>0?m.douban:'—';
   document.getElementById('pmTmdb').textContent=(m.tmdb>0)?m.tmdb.toFixed(1):'—';
   document.getElementById('pmRt').textContent=(m.rt>=0&&m.rt!==null)?m.rt+'%':'—';
-  document.getElementById('pmMc').textContent=(m.mc>=0&&m.mc!==null)?m.mc:'—';
   // 影評
   // 分集評分
   var epsWrap = document.getElementById('pmEpsWrap');
@@ -1760,7 +1756,6 @@ const SORT_COLS = {
   thDouban:{asc:'douban-asc',desc:'douban-desc'},
   thTmdb:  {asc:'tmdb-asc',  desc:'tmdb-desc'},
   thRt:    {asc:'rt-asc',    desc:'rt-desc'},
-  thMc:    {asc:'mc-asc',    desc:'mc-desc'},
   thScore: {asc:'personal-asc',desc:'personal-desc'},
   thRev:   {asc:'rev-asc',   desc:'rev-desc'}
 };
@@ -2112,10 +2107,6 @@ render();
         <div class="ar-field">
           <label class="ar-label">爛番茄 %</label>
           <input class="ar-input" id="ar_rt" type="number" step="1" min="0" max="100" placeholder="自動">
-        </div>
-        <div class="ar-field">
-          <label class="ar-label">Metacritic</label>
-          <input class="ar-input" id="ar_mc" type="number" step="1" min="0" max="100" placeholder="自動">
         </div>
         <div class="ar-field">
           <label class="ar-label">TMDB</label>
@@ -2550,10 +2541,10 @@ render();
     r.douban  = doubV ? parseFloat(doubV) : 0;
     (function(){
       var et=window._editTarget||{};
-      var rtV=document.getElementById('ar_rt').value, mcV=document.getElementById('ar_mc').value;
+      var rtV=document.getElementById('ar_rt').value;
       var fx=window._arFetched||{};
       if(rtV!=='') r.rt=parseInt(rtV); else if(fx.checked) r.rt=null; else if('rt' in et) r.rt=et.rt;
-      if(mcV!=='') r.mc=parseInt(mcV); else if(fx.checked) r.mc=null; else if('mc' in et) r.mc=et.mc;
+      if('mc' in et) r.mc=et.mc;   // MC 已不顯示，舊資料保留
       var tmV=document.getElementById('ar_tmdb').value;
       if(tmV!=='') r.tmdb=parseFloat(tmV); else if(fx.checked) r.tmdb=null; else if('tmdb' in et) r.tmdb=et.tmdb;
       if(fx.imdbId) r.imdbId=fx.imdbId; else if(et.imdbId) r.imdbId=et.imdbId;
@@ -2603,7 +2594,6 @@ render();
     document.getElementById('ar_imdb').value    = '';
     document.getElementById('ar_douban').value  = '';
     document.getElementById('ar_rt').value      = '';
-    document.getElementById('ar_mc').value      = '';
     document.getElementById('ar_tmdb').value    = '';
     document.getElementById('ar_personal').value = '';
     document.getElementById('ar_dist').value    = '';
@@ -2643,7 +2633,6 @@ render();
     document.getElementById('ar_imdb').value    = m.imdb || '';
     document.getElementById('ar_douban').value  = m.douban || '';
     document.getElementById('ar_rt').value      = (m.rt>=0&&m.rt!==null)?m.rt:'';
-    document.getElementById('ar_mc').value      = (m.mc>=0&&m.mc!==null)?m.mc:'';
     document.getElementById('ar_tmdb').value    = (m.tmdb>0)?m.tmdb:'';
     document.getElementById('ar_personal').value= m.personal || '';
     document.getElementById('ar_dist').value    = m.dist || '';
@@ -3349,9 +3338,8 @@ render();
         window._arFetched={checked:true, imdbId:r.id};
         if(r.rating) $('ar_imdb').value=r.rating.toFixed(1);
         if(r.rt!==null) $('ar_rt').value=r.rt;
-        if(r.mc!==null) $('ar_mc').value=r.mc;
         if(r.tmdb) $('ar_tmdb').value=r.tmdb;
-        var got=[]; if(r.rating) got.push('IMDb '+r.rating.toFixed(1)); if(r.rt!==null) got.push('爛番茄 '+r.rt+'%'); if(r.mc!==null) got.push('MC '+r.mc); if(r.tmdb) got.push('TMDB '+r.tmdb.toFixed(1));
+        var got=[]; if(r.rating) got.push('IMDb '+r.rating.toFixed(1)); if(r.rt!==null) got.push('爛番茄 '+r.rt+'%'); if(r.tmdb) got.push('TMDB '+r.tmdb.toFixed(1));
         hint.className='ar-hint'; hint.textContent=got.length?'已抓到 '+got.join('、'):'IMDb 上還沒有分數';
       } else if(r.tmdbOk && r.tmdb){
         $('ar_tmdb').value=r.tmdb; hint.className='ar-hint'; hint.textContent='IMDb 查不到，已抓到 TMDB '+r.tmdb.toFixed(1);
@@ -3387,7 +3375,7 @@ render();
 (function(){
   var btn=document.getElementById('imdbFillBtn'); if(!btn) return;
   // 要查的：IMDb 空白，或還沒查過爛番茄／Metacritic 的（查過但沒有分數會記成 null，不再重查）
-  function needOmdb(m){ return !(parseFloat(m.imdb)>0) || m.rt===undefined || m.mc===undefined; }
+  function needOmdb(m){ return !(parseFloat(m.imdb)>0) || m.rt===undefined; }
   function empties(){ return DATA.filter(function(m){ return m && m.title && (needOmdb(m) || m.tmdb===undefined); }); }
   function setLabel(){ var n=empties().length; btn.textContent=n?('補齊評分（'+n+'）'):'評分已補齊'; btn.disabled=!n; }
   setTimeout(setLabel,1500);
@@ -3395,7 +3383,7 @@ render();
     var list=empties(); if(!list.length) return;
     var el=document.createElement('div'); el.className='cb-modal open'; el.style.zIndex='20000';
     el.innerHTML='<div class="cb-box"><h2>補齊評分</h2>'+
-      '<p style="font-size:14px;line-height:1.8;color:var(--ink-2)">有 <b>'+list.length+'</b> 筆記錄缺 IMDb、TMDB、爛番茄或 Metacritic 分數，會一筆一筆去查，查得到就填進去，最後一次存到 GitHub。已經有的 IMDb 分數不會被改掉。<br>OMDb 每天最多查 1000 次，筆數多的話可以分兩天跑；中途停止，已查到的也會保存。</p>'+
+      '<p style="font-size:14px;line-height:1.8;color:var(--ink-2)">有 <b>'+list.length+'</b> 筆記錄缺 IMDb、TMDB 或爛番茄分數，會一筆一筆去查，查得到就填進去，最後一次存到 GitHub。已經有的 IMDb 分數不會被改掉。<br>OMDb 每天最多查 1000 次，筆數多的話可以分兩天跑；中途停止，已查到的也會保存。</p>'+
       '<div id="_ifProg" style="font-size:13px;color:var(--mute);margin:10px 0 4px;min-height:18px"></div>'+
       '<div style="height:6px;background:var(--soft);border-radius:3px;overflow:hidden"><div id="_ifBar" style="height:100%;width:0;background:var(--velvet);transition:width .2s"></div></div>'+
       '<div id="_ifLog" style="font-size:12px;color:var(--mute);max-height:180px;overflow-y:auto;margin-top:10px;line-height:1.7"></div>'+
@@ -3428,7 +3416,7 @@ render();
           if(r.ok){
             if(r.rating && !(parseFloat(m.imdb)>0)) m.imdb=r.rating;
             m.rt=r.rt; m.mc=r.mc; if(r.id) m.imdbId=r.id;
-            var got=[]; if(r.rating) got.push('IMDb '+r.rating.toFixed(1)); if(r.rt!==null) got.push('🍅 '+r.rt+'%'); if(r.mc!==null) got.push('MC '+r.mc); if(r.tmdb) got.push('TMDB '+r.tmdb.toFixed(1));
+            var got=[]; if(r.rating) got.push('IMDb '+r.rating.toFixed(1)); if(r.rt!==null) got.push('🍅 '+r.rt+'%'); if(r.tmdb) got.push('TMDB '+r.tmdb.toFixed(1));
             if(got.length) ok++; else miss++;
             log.insertAdjacentHTML('afterbegin','<div'+(got.length?'':' style="opacity:.6"')+'>'+(got.length?'✓ ':'– ')+m.title+'　'+(got.join('、')||'沒有分數')+'</div>');
           } else {
