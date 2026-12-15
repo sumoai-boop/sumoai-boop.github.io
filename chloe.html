@@ -228,6 +228,22 @@ button,a,select,.cal-cell,.cal-up-item{-webkit-tap-highlight-color:transparent;t
 .exm-v{font-weight:700;font-variant-numeric:tabular-nums;text-align:right;}
 .exm-total{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:14px;color:var(--ink-2);}
 .exm-total b{font-family:var(--f-round);font-weight:400;font-size:24px;color:var(--ink);font-variant-numeric:tabular-nums;}
+
+/* ---------- 行事曆：文字標籤 ---------- */
+.cal-chips{display:flex;flex-direction:column;gap:4px;margin-top:6px;min-width:0;}
+.cal-chip{display:block;max-width:100%;padding:3px 9px;border-radius:999px;font-family:var(--f-round);font-size:13.5px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 1.5px 0 rgba(61,11,34,.12);}
+.cal-chip.anniv{background:var(--cherry);color:#fff;}
+.cal-chip.fut{background:#fff !important;color:var(--mint) !important;box-shadow:inset 0 0 0 1.5px var(--mint);}
+.cal-chip-more{font-family:var(--f-round);font-size:12.5px;color:var(--ink-2);padding-left:6px;}
+.cal-legend .cal-chip{display:inline-block;font-size:12.5px;padding:1px 10px;}
+.cal-lg-fut i{border-radius:999px !important;width:22px !important;}
+@media(max-width:640px){
+  .cal-cell{align-items:stretch !important;padding:3px 2px 4px !important;}
+  .cal-cell .cal-num{align-self:center;}
+  .cal-chips{gap:2px;margin-top:2px;}
+  .cal-chip{font-size:9.5px;line-height:1.2;padding:2px 2px;border-radius:5px;text-align:center;box-shadow:none;letter-spacing:-.03em;white-space:normal;text-overflow:clip;word-break:break-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
+  .cal-chip-more{font-size:9.5px;padding:0;text-align:center;}
+}
 /* ---------- calendar ---------- */
 .cal-upcoming{margin-bottom:24px;}
 .cal-upcoming:empty{display:none;}
@@ -1758,11 +1774,11 @@ function renderCalendar(){
   // ---- 即將到來 ----
   var up=[];
   (expenses||[]).forEach(function(e){
-    if(e.date&&e.date>today)up.push({date:e.date,desc:calIcon(e).i+' '+e.desc,meta:(e.note?e.note+' · ':'')+(e.cat||'')+' · '+fmtMoney(e.amount),anniv:false});
+    if(e.date&&e.date>today)up.push({date:e.date,desc:e.desc,meta:(e.note?e.note+' · ':'')+(e.cat||'')+' · '+fmtMoney(e.amount),anniv:false});
   });
   // 下一個紀念日／生日（一年內）
   var bd=calParseYMD(data&&data.birthday);
-  [[met,'💕 交往紀念日',true],[bd,'🎂 Chloe 生日',false]].forEach(function(x){
+  [[met,'交往紀念日',true],[bd,'Chloe 生日',false]].forEach(function(x){
     var o=x[0];if(!o)return;
     var y=now.getFullYear(), ds=y+'-'+calPad(o.m)+'-'+calPad(o.d);
     if(ds<today){y++;ds=y+'-'+calPad(o.m)+'-'+calPad(o.d);}
@@ -1802,7 +1818,7 @@ function renderCalendar(){
   setHTML('calStats',
     '<div class="cal-stat"><div class="cs-l">約會天數</div><div class="cs-v">'+mDays+' 天</div></div>'+
     '<div class="cal-stat"><div class="cs-l">本月花費</div><div class="cs-v">'+fmtMoney(Math.round(mTotal))+'</div></div>'+
-    '<div class="cal-stat"><div class="cs-l">最常</div><div class="cs-v">'+(topN?(CAL_EMOJI[topCat]||'')+' '+topCat:'—')+'</div></div>'+
+    '<div class="cal-stat"><div class="cs-l">最常</div><div class="cs-v">'+(topN?topCat:'—')+'</div></div>'+
     '<div class="cal-stat"><div class="cs-l">最高單日</div><div class="cs-v">'+(maxDay?(+maxDay.slice(8))+'日 '+fmtMoney(Math.round(maxAmt)):'—')+'</div></div>');
 
   // ---- 月曆格子 ----
@@ -1824,32 +1840,27 @@ function renderCalendar(){
     var future=ds>today;
     if(future&&evs.length)cls+=' future';
     var an=calAnniv(dt.getFullYear(),dt.getMonth()+1,dt.getDate());
-    // 同一種圖示合併，顯示 ×n
-    var groups=[],gi={};
-    an.forEach(function(a){groups.push({i:a.icon,l:a.text,n:1,bg:'#fce7f3',tips:[a.text],anniv:true});});
+    // 文字標籤：紀念日在前，再依記錄順序
+    var chips=[];
+    an.forEach(function(a){chips.push({t:a.short==='生日'?'Chloe 生日':'交往'+a.short,cls:'anniv',tip:a.text});});
     evs.forEach(function(ev){
-      var ic=calIcon(ev);
-      var key=ic.i;
-      if(gi[key]===undefined){gi[key]=groups.length;groups.push({i:ic.i,l:ic.l,n:0,bg:CAL_BG[ev.cat]||'#f1f5f9',tips:[]});}
-      var g=groups[gi[key]];g.n++;g.tips.push(ev.desc+(ev.note?'｜'+ev.note:''));
-      legendUsed[ic.i]=ic.l;
+      chips.push({t:ev.desc||ev.cat,cls:'ecat-'+calEsc(ev.cat),tip:ev.desc+(ev.note?'｜'+ev.note:'')+'｜'+fmtMoney(ev.amount)});
+      legendUsed[ev.cat]=1;
     });
-    an.forEach(function(a){legendUsed[a.icon]=a.icon==='💕'?'紀念日':'生日';});
-    var MAXI=window.innerWidth<760?3:6;
-    var stick=groups.slice(0,MAXI).map(function(g,k){
-      var rot=((dt.getDate()*7+k*13)%9)-4; // 小小的隨機傾斜，像貼紙
-      return '<span class="cal-stk'+(g.anniv?' anniv':'')+'" style="background:'+g.bg+';transform:rotate('+rot+'deg)" title="'+calEsc(g.tips.join('\n'))+'">'+g.i+(g.n>1?'<b class="cal-stk-n">'+g.n+'</b>':'')+'</span>';
+    var MAXI=window.innerWidth<640?2:3;
+    var stick=chips.slice(0,MAXI).map(function(g){
+      return '<span class="cal-chip '+g.cls+(future&&g.cls!=='anniv'?' fut':'')+'" title="'+calEsc(g.tip)+'">'+calEsc(g.t)+'</span>';
     }).join('');
-    if(groups.length>MAXI)stick+='<span class="cal-stk more">+'+(groups.length-MAXI)+'</span>';
+    if(chips.length>MAXI)stick+='<span class="cal-chip-more">+'+(chips.length-MAXI)+' 筆</span>';
     html+='<div class="'+cls+'" role="button" tabindex="0" aria-label="'+(dt.getMonth()+1)+' 月 '+dt.getDate()+' 日'+(evs.length?'，'+evs.length+' 筆記錄':'')+'" onclick="calPick(\''+ds+'\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();calPick(\''+ds+'\');}">'+
       '<span class="cal-num">'+dt.getDate()+'</span>'+
-      (groups.length?'<div class="cal-stks">'+stick+'</div>':'')+
+      (chips.length?'<div class="cal-chips">'+stick+'</div>':'')+
       '</div>';
   }
   setHTML('calGrid',html);
   var lk=Object.keys(legendUsed);
   setHTML('calLegend',lk.length?
-    '<span class="cal-lg-t">本月圖示</span>'+lk.map(function(k){return '<span class="cal-lg">'+k+' '+calEsc(legendUsed[k])+'</span>';}).join('')+
+    '<span class="cal-lg-t">本月分類</span>'+lk.map(function(k){return '<span class="cal-chip ecat-'+calEsc(k)+'">'+calEsc(k)+'</span>';}).join('')+
     '<span class="cal-lg cal-lg-fut"><i></i>虛線＝即將到來</span>'
     :'<span class="cal-lg-t">這個月還沒有記錄</span>');
 
