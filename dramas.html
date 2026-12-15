@@ -318,6 +318,8 @@
   #arExportLabel{font-size:12px;font-weight:700;color:var(--mute);}
   #arJsonOutput{background:var(--ink);border-radius:8px;color:#D8F3DC;font-size:12px;font-family:ui-monospace,Menlo,monospace;padding:10px 12px;line-height:1.7;white-space:pre-wrap;word-break:break-all;max-height:140px;overflow-y:auto;}
   .ar-copy-btn{align-self:flex-end;background:#fff;border:1px solid var(--line);border-radius:8px;color:var(--ink);font-size:13px;padding:6px 14px;cursor:pointer;}
+  .imdb-b{display:inline-block;min-width:38px;padding:2px 6px;border-radius:5px;background:#F5C518;color:#000;font-family:var(--f-num);font-weight:700;font-size:16px;text-align:center;}
+  .db-b{display:inline-block;min-width:38px;padding:1px 5px;border-radius:5px;background:#fff;border:1.5px solid #007722;color:#007722;font-family:var(--f-num);font-weight:700;font-size:16px;text-align:center;}
   .rt-b{font-family:var(--f-num);font-weight:700;font-size:18px;}
   .rt-b::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:1px;}
   .rt-b.fresh::before{background:#E0301E;}
@@ -876,6 +878,8 @@ function requireToken(cb){ var t=getGHToken(); if(t){ cb(t); return; } showToken
 
 const DATA=(function(){try{return JSON.parse(localStorage.getItem('_dramasData')||'[]')}catch{return[]}})();
 // ── 本機改動保護：任何新增/編輯/刪除先存本機並標記「未上傳」，上傳成功才清除 ──
+function imdbBadge(v){ v=parseFloat(v); if(!(v>0)) return ''; return '<span class="imdb-b">'+v.toFixed(1)+'</span>'; }
+function doubanBadge(v){ v=parseFloat(v); if(!(v>0)) return ''; return '<span class="db-b">'+v.toFixed(1)+'</span>'; }
 function rtBadge(v){ if(!(v>=0&&v!==null&&v!==undefined)) return ''; return '<span class="rt-b '+(v>=60?'fresh':'rotten')+'">'+v+'%</span>'; }
 function mcBadge(v){ if(!(v>=0&&v!==null&&v!==undefined)) return ''; return '<span class="mc-b '+(v>=61?'good':v>=40?'mid':'bad')+'">'+v+'</span>'; }
 function _dHash(str){ var h=5381; for(var i=0;i<str.length;i++){ h=((h<<5)+h+str.charCodeAt(i))|0; } return String(h>>>0)+':'+str.length; }
@@ -1407,8 +1411,8 @@ function render(){
         <div class="orig-cell">${m.orig!=='nan'?m.orig:''}</div>
       </td>
       <td class="num-cell">${m.year>0?m.year:''}</td>
-      <td class="num-cell">${st(m.imdb)}</td>
-      <td class="num-cell">${st(m.douban)}</td>
+      <td class="num-cell">${imdbBadge(m.imdb)}</td>
+      <td class="num-cell">${doubanBadge(m.douban)}</td>
       <td class="num-cell">${rtBadge(m.rt)}</td>
       <td class="num-cell">${mcBadge(m.mc)}</td>
       <td><span class="score-badge ${sc(m.personal)}">${st(m.personal)}</span></td>
