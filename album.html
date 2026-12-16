@@ -207,7 +207,7 @@ main{padding:18px 0 60px}
 .row .l{margin-right:auto}
 .ck{display:flex!important;align-items:center;gap:8px;color:var(--ink)!important}
 .ck input{width:20px;height:20px;accent-color:var(--accent)}
-.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;z-index:50;font-size:14px;max-width:90vw}
+.toast{z-index:120!important;position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;z-index:50;font-size:14px;max-width:90vw}
 </style>
 <div class="mask hidden" id="edMask">
  <form class="dlg" id="edForm">
@@ -233,13 +233,17 @@ main{padding:18px 0 60px}
 <div class="mask hidden" id="mnMask">
  <div class="dlg"><h3>備份</h3>
   <p style="margin:0 0 6px;color:var(--muted)" id="mnUse"></p>
-  <p style="margin:0;color:var(--muted);font-size:14px">匯出會產生一個 .json 檔，裡面有所有人和照片。換裝置時在新裝置上「匯入」就能還原。</p>
+  <p style="margin:0;color:var(--muted);font-size:14px">匯出會產生一個 .zip 檔，裡面有所有人、照片和影片。換裝置時在新裝置上「匯入」就能還原（舊的 .json 備份也能匯入）。</p>
   <div class="row">
    <button class="btn l" id="mnClose">關閉</button>
    <button class="btn" id="mnPw">更改密碼</button>
-   <label class="btn">匯入<input type="file" id="imp" accept=".json,application/json" hidden></label>
+   <label class="btn">匯入<input type="file" id="imp" accept=".zip,.json,application/zip,application/json" hidden></label>
    <button class="btn pri" id="exp">匯出備份</button>
   </div></div>
+</div>
+<div class="mask hidden" id="dlMask" style="z-index:115">
+ <div class="dlg"><h3 id="dlT">檔案已準備好</h3><p id="dlM" style="margin:0;color:var(--muted);word-break:break-all"></p>
+  <div class="row"><button class="btn" id="dlX">取消</button><button class="btn pri" id="dlGo">儲存檔案</button></div></div>
 </div>
 <div class="toast hidden" id="toast"></div>
 
@@ -352,27 +356,52 @@ async function addFiles(files){
 // ---- zip download (store-only zip, no library) ----
 const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
 const crc32=u=>{let c=~0;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return ~c>>>0};
-function makeZip(files){
+async function makeZip(files,prog){ // files: [{name, blob}] — stored (no compression), media stays as Blob
  const enc=new TextEncoder(),parts=[],cen=[];let off=0;
  const d=new Date(),tm=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1),dt=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate();
- for(const f of files){const n=enc.encode(f.name),c=crc32(f.data),sz=f.data.length;
+ for(let i=0;i<files.length;i++){const f=files[i],n=enc.encode(f.name),c=crc32(new Uint8Array(await f.blob.arrayBuffer())),sz=f.blob.size;
+  if(prog)prog(i+1,files.length);
   const h=new DataView(new ArrayBuffer(30));
   h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x800,true);h.setUint16(10,tm,true);h.setUint16(12,dt,true);h.setUint32(14,c,true);h.setUint32(18,sz,true);h.setUint32(22,sz,true);h.setUint16(26,n.length,true);
-  parts.push(h,n,f.data);
+  parts.push(h,n,f.blob);
   const e=new DataView(new ArrayBuffer(46));
   e.setUint32(0,0x02014b50,true);e.setUint16(4,20,true);e.setUint16(6,20,true);e.setUint16(8,0x800,true);e.setUint16(12,tm,true);e.setUint16(14,dt,true);e.setUint32(16,c,true);e.setUint32(20,sz,true);e.setUint32(24,sz,true);e.setUint16(28,n.length,true);e.setUint32(42,off,true);
-  cen.push(e,n);off+=30+n.length+sz}
+  cen.push(e,n);off+=30+n.length+sz;
+  if(off>0xFFFFFFFF)throw new Error('檔案總大小超過 4GB，請分批刪減影片後再匯出')}
  const cs=cen.reduce((s,x)=>s+x.byteLength,0),z=new DataView(new ArrayBuffer(22));
  z.setUint32(0,0x06054b50,true);z.setUint16(8,files.length,true);z.setUint16(10,files.length,true);z.setUint32(12,cs,true);z.setUint32(16,off,true);
  return new Blob([...parts,...cen,z],{type:'application/zip'})}
+async function readZip(file){
+ const tail=new DataView(await file.slice(Math.max(0,file.size-65557)).arrayBuffer());
+ let p=-1;for(let i=tail.byteLength-22;i>=0;i--)if(tail.getUint32(i,true)===0x06054b50){p=i;break}
+ if(p<0)throw new Error('zip 檔損壞');
+ const cnt=tail.getUint16(p+10,true),cs=tail.getUint32(p+12,true),co=tail.getUint32(p+16,true);
+ const cd=new DataView(await file.slice(co,co+cs).arrayBuffer()),dec=new TextDecoder(),out={};let q=0;
+ for(let i=0;i<cnt;i++){const m=cd.getUint16(q+10,true),sz=cd.getUint32(q+20,true),nl=cd.getUint16(q+28,true),el=cd.getUint16(q+30,true),cl=cd.getUint16(q+32,true),lo=cd.getUint32(q+42,true);
+  const name=dec.decode(new Uint8Array(cd.buffer,q+46,nl));
+  if(m!==0)throw new Error('這個 zip 被重新壓縮過，請用原本匯出的檔案');
+  const lh=new DataView(await file.slice(lo,lo+30).arrayBuffer()),ds=lo+30+lh.getUint16(26,true)+lh.getUint16(28,true);
+  out[name]=file.slice(ds,ds+sz);q+=46+nl+el+cl}
+ return out}
 const safe=s=>String(s).replace(/[\\/:*?"<>|]/g,'_').trim()||'未命名';
-function saveBlob(blob,name){const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
+const mb=n=>n>=1073741824?(n/1073741824).toFixed(2)+' GB':(n/1048576).toFixed(1)+' MB';
+const ymd=()=>{const d=new Date();return `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`};
+const isMobile=()=>/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+async function saveFile(blob,name){
+ const f=new File([blob],name,{type:blob.type||'application/octet-stream'});
+ if(isMobile()&&navigator.canShare&&navigator.share){try{if(navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e&&e.name==='AbortError')return}}
+ const a=document.createElement('a'),u=URL.createObjectURL(f);a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),120000);
+ toast(`已開始下載 ${name}`)}
+let pend=null;
+function offerSave(blob,name,title){pend={blob,name};$('mnMask').classList.add('hidden');$('dlT').textContent=title;$('dlM').textContent=`${name}（${mb(blob.size)}）`;$('dlMask').classList.remove('hidden');$('toast').classList.add('hidden')}
+$('dlGo').onclick=async()=>{const p=pend;pend=null;$('dlMask').classList.add('hidden');if(p)try{await saveFile(p.blob,p.name)}catch(e){toast('儲存失敗：'+(e.message||e))}};
+$('dlX').onclick=()=>{pend=null;$('dlMask').classList.add('hidden')};
 async function downloadAll(){
  const l=phOf(cur.id);if(!l.length){toast('這裡還沒有照片');return}
- toast(`打包 ${l.length} 張中…`);const nm=safe(cur.name);let fi=0,oi=0;
- const files=[];for(const x of l){const num=String(x.fav?++fi:++oi).padStart(3,'0');
-  files.push({name:`${nm}-${x.fav?'最愛-':''}${num}.${extOf(x)}`,data:new Uint8Array(await x.blob.arrayBuffer())})}
- saveBlob(makeZip(files),`${nm}.zip`);toast(`已下載 ${nm}.zip（${l.length} 張）`)}
+ try{const nm=safe(cur.name);let fi=0,oi=0;
+  const files=l.map(x=>{const num=String(x.fav?++fi:++oi).padStart(3,'0');return{name:`${nm}-${x.fav?'最愛-':''}${num}.${extOf(x)}`,blob:x.blob}});
+  const zip=await makeZip(files,(i,n)=>toast(`打包中… ${i}/${n}`));
+  offerSave(zip,`${nm}.zip`,`${l.length} 個檔案已打包好`)}catch(e){toast('打包失敗：'+(e.message||e))}}
 
 // ---- lightbox ----
 function openLb(i){lbList=tabList();lbI=i;$('lbs').innerHTML=lbList.map(x=>isV(x)?`<div><video src="${url(x)}" controls playsinline preload="metadata"${x.thumb?` poster="${turl(x)}"`:''}></video></div>`:`<div><img src="${url(x)}" alt=""></div>`).join('');$('lb').classList.remove('bare','hidden');playing=i;playCur();requestAnimationFrame(()=>go(i,'instant'))}
@@ -393,15 +422,31 @@ const closeEd=()=>$('edMask').classList.add('hidden');
 const toData=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
 function fromData(d){const[h,s]=d.split(',');const bin=atob(s),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:(h.match(/:(.*?);/)||[])[1]||'image/jpeg'})}
 async function exportAll(){
- toast('打包中…');const ps=[];for(const p of photos)ps.push({id:p.id,personId:p.personId,w:p.w,h:p.h,added:p.added,fav:!!p.fav,kind:p.kind,mime:p.mime,dur:p.dur,thumb:p.thumb?await toData(p.thumb):null,data:await toData(p.blob)});
- const blob=new Blob([JSON.stringify({app:'glam-album',v:1,people,photos:ps})],{type:'application/json'});
- const d=new Date(),n=`收藏冊備份-${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.json`;
- const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=n;document.body.append(a);a.click();a.remove();toast('已匯出 '+n)}
+ if(!people.length){toast('還沒有資料可以匯出');return}
+ try{const files=[],meta=[];
+  for(const p of photos){const m={id:p.id,personId:p.personId,w:p.w,h:p.h,added:p.added,fav:!!p.fav,kind:p.kind,mime:p.mime,dur:p.dur,file:`media/${p.id}.${extOf(p)}`};
+   files.push({name:m.file,blob:p.blob});
+   if(p.thumb){m.thumbFile=`media/${p.id}-thumb.jpg`;files.push({name:m.thumbFile,blob:p.thumb})}
+   meta.push(m)}
+  files.unshift({name:'backup.json',blob:new Blob([JSON.stringify({app:'glam-album',v:2,people,photos:meta})],{type:'application/json'})});
+  const zip=await makeZip(files,(i,n)=>toast(`打包備份中… ${i}/${n}`));
+  offerSave(zip,`收藏冊備份-${ymd()}.zip`,'備份已準備好')}
+ catch(e){toast('匯出失敗：'+(e.message||e))}}
 async function importAll(f){
- try{const j=JSON.parse(await f.text());if(j.app!=='glam-album')throw 0;
-  for(const p of j.people){await put('people',p)}
-  for(const x of j.photos){await put('photos',{id:x.id,personId:x.personId,w:x.w,h:x.h,added:x.added,fav:!!x.fav,kind:x.kind,mime:x.mime,dur:x.dur,thumb:x.thumb?fromData(x.thumb):null,blob:fromData(x.data)})}
-  await load();$('mnMask').classList.add('hidden');toast(`已匯入 ${j.people.length} 位、${j.photos.length} 張`)}catch(e){toast('這個檔案不是收藏冊的備份')}}
+ try{let j,get=()=>null;
+  if(/\.zip$/i.test(f.name)||/zip/.test(f.type)){const z=await readZip(f);if(!z['backup.json'])throw new Error('zip 裡找不到 backup.json');j=JSON.parse(await z['backup.json'].text());get=n=>z[n]||null}
+  else j=JSON.parse(await f.text());
+  if(!j||j.app!=='glam-album')throw 0;
+  for(const p of j.people)await put('people',p);
+  let i=0,miss=0;
+  for(const x of j.photos){i++;if(i%5===0||i===j.photos.length)toast(`匯入中… ${i}/${j.photos.length}`);
+   const r={id:x.id,personId:x.personId,w:x.w,h:x.h,added:x.added,fav:!!x.fav,kind:x.kind,mime:x.mime,dur:x.dur};
+   if(x.file){const b=get(x.file);if(!b){miss++;continue}
+    r.blob=new Blob([b],{type:x.mime||(x.kind==='video'?'video/mp4':'image/jpeg')});const t=x.thumbFile&&get(x.thumbFile);r.thumb=t?new Blob([t],{type:'image/jpeg'}):null}
+   else{r.blob=fromData(x.data);r.thumb=x.thumb?fromData(x.thumb):null}
+   await put('photos',r)}
+  await load();$('mnMask').classList.add('hidden');toast(`已匯入 ${j.people.length} 位、${j.photos.length-miss} 個檔案`+(miss?`（${miss} 個缺檔）`:''))}
+ catch(e){toast(e&&e.message?'匯入失敗：'+e.message:'這個檔案不是收藏冊的備份')}}
 
 async function load(){people=await rq(st('people').getAll());photos=await rq(st('photos').getAll());people.forEach(p=>{p.tags=p.tags||[]});render()}
 
@@ -450,7 +495,7 @@ $('lbs').addEventListener('click',e=>{if(e.target.tagName==='IMG')$('lb').classL
 $('lbs').addEventListener('scroll',()=>{const w=$('lbs').clientWidth;if(w){const n=Math.round($('lbs').scrollLeft/w);if(n!==lbI)pauseAll();lbI=n;lbLabel();clearTimeout(stT);stT=setTimeout(()=>{if(lbI!==playing){playing=lbI;playCur()}},150)}},{passive:true});
 $('lbFav').onclick=async()=>{const f=await togglePhotoFav(lbList[lbI]);lbLabel();toast(f?'已加入最愛':'已取消最愛')};
 $('lbCover').onclick=async()=>{cur.coverId=lbList[lbI].id;await touch(cur);toast('已設為封面')};
-$('lbSave').onclick=()=>{const x=lbList[lbI],a=document.createElement('a');a.href=url(x);a.download=`${safe(cur.name)}-${lbI+1}.${extOf(x)}`;document.body.append(a);a.click();a.remove()};
+$('lbSave').onclick=()=>{const x=lbList[lbI];saveFile(x.blob,`${safe(cur.name)}-${lbI+1}.${extOf(x)}`).catch(e=>toast('儲存失敗：'+(e.message||e)))};
 $('lbDel').onclick=async()=>{if(!await ask('刪除這張照片？','刪了就救不回來（除非你有備份）。'))return;
  const x=lbList[lbI];await del('photos',x.id);photos=photos.filter(p=>p.id!==x.id);
  if(cur.coverId===x.id)cur.coverId=null;await touch(cur);
