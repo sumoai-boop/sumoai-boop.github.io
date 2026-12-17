@@ -59,6 +59,7 @@ h1{font:900 32px/1.05 "Noto Serif TC",serif;margin:0;color:var(--accent)}
 #sort{min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--panel);padding:0 14px}
 .tags{display:flex;gap:6px;overflow-x:auto;padding-bottom:12px;scrollbar-width:none}
 .chip{flex:none;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-size:14px}
+.chip .cn{opacity:.55;font-size:12px;margin-left:2px}
 .chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .note{font-size:13px;color:var(--muted);padding:10px 0 0}
 </style>
@@ -285,9 +286,10 @@ const parseTags=s=>[...new Set((s||'').split(/[,，、\s]+/).map(t=>t.replace(/^
 // ---- render list ----
 function render(){
  const q=$('q').value.trim().toLowerCase();
- const all=[...new Set(people.flatMap(p=>p.tags))].sort();
+ const tc={};people.forEach(p=>p.tags.forEach(t=>tc[t]=(tc[t]||0)+1));
+ const all=Object.keys(tc).sort((a,b)=>tc[b]-tc[a]||a.localeCompare(b,'zh-Hant'));
  if(tagF&&!all.includes(tagF))tagF='';
- $('tags').innerHTML=[`<button class="chip ${!tagF&&!favOnly?'on':''}" data-t="">全部</button>`,`<button class="chip ${favOnly?'on':''}" data-f="1">★ 最愛</button>`,...all.map(t=>`<button class="chip ${t===tagF?'on':''}" data-t="${esc(t)}">#${esc(t)}</button>`)].join('');
+ $('tags').innerHTML=[`<button class="chip ${!tagF&&!favOnly?'on':''}" data-t="">全部</button>`,`<button class="chip ${favOnly?'on':''}" data-f="1">★ 最愛</button>`,...all.map(t=>`<button class="chip ${t===tagF?'on':''}" data-t="${esc(t)}">#${esc(t)} <span class="cn">${tc[t]}</span></button>`)].join('');
  let l=people.filter(p=>(!favOnly||p.fav)&&(!tagF||p.tags.includes(tagF))&&(!q||[p.name,p.handle,p.note,...p.tags].join(' ').toLowerCase().includes(q)));
  const cnt=id=>photos.filter(x=>x.personId===id).length;
  const s=$('sort').value;
