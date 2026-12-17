@@ -198,6 +198,12 @@ input[type="date"],input[type="time"],input[type="number"]{color-scheme:dark;}
 .auto-tag{display:inline-block;font-size:10px;font-weight:600;color:var(--in);background:var(--in-soft);
   padding:1px 6px;border-radius:var(--r-pill);margin-left:4px;vertical-align:1px;letter-spacing:0;}
 #f-detail{border-color:rgba(52,210,123,0.35);}
+/* 上車時間旁的「現在」小按鈕 */
+.btn-now{flex-shrink:0;padding:0 12px;height:38px;background:var(--surface-3);color:var(--ink-2);
+  border:1px solid var(--line-strong);border-radius:var(--r-sm);font-size:13px;font-weight:600;cursor:pointer;}
+.btn-now:hover{color:var(--ink);background:var(--surface-2);}
+/* 桌機上時間欄＋「現在」鈕佔兩格，不然「下午 07:05」會被切掉 */
+@media(min-width:769px){.fg-start{grid-column:span 2;}}
 .btn-ghost{margin-top:var(--s4);padding:11px 18px;background:transparent;color:var(--ink-2);
   border:1px solid var(--line-strong);border-radius:var(--r-sm);font-size:14px;
   font-weight:600;cursor:pointer;}
@@ -731,6 +737,12 @@ input[type="date"],input[type="time"],input[type="number"]{color-scheme:dark;}
       <div class="form-title" id="tripFormTitle" onclick="if(matchMedia('(max-width:768px)').matches)document.getElementById('tripFormSection').classList.toggle('collapsed')">＋ 新增行程明細</div>
       <div class="form-grid" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;">
         <div class="form-group"><label>日期</label><input class="form-input" type="date" id="f-date"></div>
+        <div class="form-group fg-start"><label>上車時間</label>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <input class="form-input" type="time" id="f-start" style="flex:1;min-width:0;">
+            <button type="button" class="btn-now" onclick="setTripStartNow()" title="填入現在時間">現在</button>
+          </div>
+        </div>
         <div class="form-group"><label>分類</label><select class="form-input" id="f-category"><option value="uber">uber</option><option value="55688">55688</option></select></div>
         <div class="form-group"><label>時長</label>
           <div style="display:flex;gap:3px;align-items:center;">
@@ -781,6 +793,7 @@ input[type="date"],input[type="time"],input[type="number"]{color-scheme:dark;}
         <colgroup>
           <col style="width:50px">     <!-- # -->
           <col style="width:100px">    <!-- 日期 -->
+          <col style="width:64px">     <!-- 上車時間 -->
           <col style="width:78px">     <!-- 分類 -->
           <col style="width:72px">     <!-- 時間 -->
           <col style="width:70px">     <!-- 上車區域 -->
@@ -804,6 +817,7 @@ input[type="date"],input[type="time"],input[type="number"]{color-scheme:dark;}
           <tr>
             <th style="text-align:center">#</th>
             <th onclick="sortTrips('d')" style="cursor:pointer;text-align:center">日期 ↕</th>
+            <th onclick="sortTrips('st')" style="cursor:pointer;text-align:center">上車<br>時間 ↕</th>
             <th onclick="sortTrips('cat')" style="cursor:pointer;text-align:center">分類 ↕</th>
             <th onclick="sortTrips('tm')" style="cursor:pointer;text-align:center">時長 ↕</th>
             <th style="text-align:center;border-left:1px solid rgba(0,200,83,0.2)">上車<br>區域</th>
@@ -829,7 +843,7 @@ input[type="date"],input[type="time"],input[type="number"]{color-scheme:dark;}
         </tbody>
         <tfoot id="tripFoot" style="display:none;">
           <tr style="background:rgba(0,200,83,0.15);font-weight:700;border-top:2px solid rgba(0,200,83,0.5);">
-            <td colspan="8" style="padding:14px 16px;color:#FFD700;font-size:16px;letter-spacing:0.15em;text-transform:uppercase;">合計</td>
+            <td colspan="9" style="padding:14px 16px;color:#FFD700;font-size:16px;letter-spacing:0.15em;text-transform:uppercase;">合計</td>
             <td id="foot-km" style="padding:14px 4px;color:#FFD700;font-size:14px;font-weight:800;text-align:center;"></td>
             <td id="foot-fare" style="padding:14px 4px;color:#FFD700;font-size:14px;font-weight:800;text-align:center;"></td>
             <td id="foot-bonus" style="padding:14px 4px;color:#FFD700;font-size:14px;font-weight:800;text-align:center;"></td>
@@ -1497,9 +1511,18 @@ function calcTripAmount(){
   else bind();
 })();
 
+// 「現在」：填入目前時間；日期沒填的話順便填今天
+function setTripStartNow(){
+  var n=new Date(), p=function(x){ return String(x).padStart(2,'0'); };
+  document.getElementById('f-start').value=p(n.getHours())+':'+p(n.getMinutes());
+  var de=document.getElementById('f-date');
+  if(!de.value) de.value=n.getFullYear()+'-'+p(n.getMonth()+1)+'-'+p(n.getDate());
+}
+
 function addTrip(){
   var d=document.getElementById('f-date').value;
   var cat=document.getElementById('f-category').value||'uber';
+  var st=(document.getElementById('f-start').value||'').slice(0,5);   // 上車時間 HH:MM，沒填就是空字串
   var th=parseInt(document.getElementById('f-time-h').value)||0;
   var tmin=parseInt(document.getElementById('f-time-m').value)||0;
   var ts=parseInt(document.getElementById('f-time-s').value)||0;
@@ -1523,7 +1546,7 @@ function addTrip(){
   var trips=getData('uberTrips');
   if(window._editTripId){
     var idx=trips.findIndex(t=>t.id===window._editTripId);
-    if(idx!==-1) trips.splice(idx,1,{d,cat,tm,fd,fr,td:td2,tr:tr2,km,fare,bonus,toll,tip,service,detail,pax,guest,nat,note,id:window._editTripId});
+    if(idx!==-1) trips.splice(idx,1,{d,st,cat,tm,fd,fr,td:td2,tr:tr2,km,fare,bonus,toll,tip,service,detail,pax,guest,nat,note,id:window._editTripId});
     window._editTripId=null;
     document.getElementById('tripFormTitle').textContent='＋ 新增行程明細';
     document.getElementById('tripAddBtn').textContent='新增行程';
@@ -1533,17 +1556,17 @@ function addTrip(){
     document.getElementById('f-nat').value='本國';
     document.getElementById('f-category').value='uber';
     document.getElementById('f-pax').value='1';
-    ['f-time-h','f-time-m','f-time-s'].forEach(function(id){document.getElementById(id).value=''});
+    ['f-time-h','f-time-m','f-time-s','f-start'].forEach(function(id){document.getElementById(id).value=''});
     return;
   }
-  trips.push({d,cat,tm,fd,fr,td:td2,tr:tr2,km,fare,bonus,toll,tip,service,detail,pax,guest,nat,note,id:Date.now()});
+  trips.push({d,st,cat,tm,fd,fr,td:td2,tr:tr2,km,fare,bonus,toll,tip,service,detail,pax,guest,nat,note,id:Date.now()});
   saveAndPush('uberTrips',trips);
   renderTrips();updateStats();
   ['f-from-dist','f-from-road','f-to-dist','f-to-road','f-km','f-fare','f-bonus','f-toll','f-tip','f-service','f-detail','f-note','f-guest'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('f-nat').value='本國';
   document.getElementById('f-category').value='uber';
   document.getElementById('f-pax').value='1';
-  ['f-time-h','f-time-m','f-time-s'].forEach(function(id){document.getElementById(id).value=''});
+  ['f-time-h','f-time-m','f-time-s','f-start'].forEach(function(id){document.getElementById(id).value=''});
 }
 
 function deleteEditingTrip(){
@@ -1559,7 +1582,7 @@ function deleteEditingTrip(){
   document.getElementById('f-nat').value='本國';
   document.getElementById('f-category').value='uber';
   document.getElementById('f-pax').value='1';
-  ['f-time-h','f-time-m','f-time-s'].forEach(function(id){document.getElementById(id).value='';});
+  ['f-time-h','f-time-m','f-time-s','f-start'].forEach(function(id){document.getElementById(id).value='';});
   saveAndPush('uberTrips',trips);renderTrips();updateStats();renderTop5();sortDistrictDropdowns();
 }
 
@@ -1570,6 +1593,7 @@ function editTrip(id){
   // 填入現有資料
   document.getElementById('f-date').value      = t.d||'';
   document.getElementById('f-category').value  = t.cat||'uber';
+  document.getElementById('f-start').value     = t.st||'';
   var tmParts=(t.tm||'').split(':');
   document.getElementById('f-time-h').value = parseInt(tmParts[0])||'';
   document.getElementById('f-time-m').value = parseInt(tmParts[1])||'';
@@ -1632,6 +1656,11 @@ function renderTrips(){
   // 排序
   trips.sort((a,b)=>{
     var va=a[tripSortKey], vb=b[tripSortKey];
+    if(tripSortKey==='st'){
+      if(!va&&vb) return 1; if(va&&!vb) return -1;      // 沒填時間的排最後
+      // 依「日期＋時間」排，才不會把不同天的同一個時間混在一起
+      va=(a.d||'')+' '+(va||''); vb=(b.d||'')+' '+(vb||'');
+    }
     if(va==null) va=''; if(vb==null) vb='';
     var primary;
     if(typeof va==='string'||typeof vb==='string'){
@@ -1682,6 +1711,7 @@ function renderTrips(){
     return `<tr>
       <td style="color:rgba(240,220,160,0.5);font-size:11px">${seqMap[t.id]||''}</td>
       <td>${t.d||''}</td>
+      <td class="num" style="text-align:center;white-space:nowrap;${t.st?'':'color:var(--ink-4);'}">${t.st||'—'}</td>
       <td style="text-align:center;white-space:nowrap"><span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;white-space:nowrap;${(t.cat||'uber')==='55688'?'background:#FFD700;color:#000;':'background:rgba(0,200,83,0.18);color:#00E860;'}">${t.cat||'uber'}</span></td>
       <td style="color:rgba(200,200,200,0.85);font-size:12px;white-space:nowrap;text-align:center">${(function(){if(!t.tm)return '';var p=t.tm.split(':');var h=parseInt(p[0])||0;var m=p[1]||'00';var s=p[2]||'00';return h>0?h+':'+m+':'+s:m+':'+s;})()}</td>
       <td style="border-left:1px solid rgba(0,200,83,0.1);font-size:15px">${t.fd||''}</td>
@@ -1718,8 +1748,8 @@ function renderTrips(){
 function exportCSV(){
   var trips=getData('uberTrips');
   if(!trips.length){alert('尚無資料可匯出');return;}
-  var header='筆數,日期,分類,上車區域,上車地點,下車區域,下車地點,公里數,行程費用,加成費用,過路費,小費,服務費,費用明細,人數,乘客,國籍,備註';
-  var rows=trips.map((t,i)=>[i+1,t.d,t.cat||'uber',t.fd,t.fr,t.td,t.tr,(t.km||0).toFixed(2),t.fare||0,t.bonus||0,t.toll||0,t.tip||0,t.service||0,t.detail||0,t.pax||1,t.guest||'',t.nat||'',t.note||''].join(','));
+  var header='筆數,日期,分類,上車區域,上車地點,下車區域,下車地點,公里數,行程費用,加成費用,過路費,小費,服務費,費用明細,人數,乘客,國籍,備註,上車時間';
+  var rows=trips.map((t,i)=>[i+1,t.d,t.cat||'uber',t.fd,t.fr,t.td,t.tr,(t.km||0).toFixed(2),t.fare||0,t.bonus||0,t.toll||0,t.tip||0,t.service||0,t.detail||0,t.pax||1,t.guest||'',t.nat||'',t.note||'',t.st||''].join(','));
   var csv=header+'\n'+rows.join('\n');
   var a=document.createElement('a');
   a.href='data:text/csv;charset=utf-8,\uFEFF'+encodeURIComponent(csv);
