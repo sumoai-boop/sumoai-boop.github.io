@@ -297,6 +297,17 @@ input[type="date"],input[type="time"],input[type="number"]{color-scheme:dark;}
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .trip-table tr:last-child td{border-bottom:none;}
 .trip-table tbody tr:hover td{background:var(--surface-2);}
+/* 行程列依平台上底色：uber 綠、55688 黃；最左邊再加一條色帶，色弱也分得出來 */
+.trip-table tbody tr.cat-uber td{background:rgba(52,210,123,0.09);}
+.trip-table tbody tr.cat-55688 td{background:rgba(255,204,0,0.12);}
+.trip-table tbody tr.cat-uber:hover td{background:rgba(52,210,123,0.16);}
+.trip-table tbody tr.cat-55688:hover td{background:rgba(255,204,0,0.20);}
+.trip-table tbody tr.cat-uber td:first-child{box-shadow:inset 3px 0 0 #34D27B;}
+.trip-table tbody tr.cat-55688 td:first-child{box-shadow:inset 3px 0 0 #FFCC00;}
+.cat-legend{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-3);}
+.cat-legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-left:6px;}
+.cat-legend .lg-uber{background:rgba(52,210,123,0.35);box-shadow:inset 3px 0 0 #34D27B;}
+.cat-legend .lg-55688{background:rgba(255,204,0,0.40);box-shadow:inset 3px 0 0 #FFCC00;}
 
 /* ── 圖表卡 ── */
 .chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--s4);margin-bottom:var(--s5);min-width:0;}
@@ -783,6 +794,7 @@ input[type="date"],input[type="time"],input[type="number"]{color-scheme:dark;}
     <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;align-items:center;">
       <input class="form-input" id="tripSearch" oninput="debouncedRenderTrips()" placeholder="🔍 搜尋地點、備註、客人..." style="flex:1;min-width:180px;padding:8px 12px;">
       <select class="form-input" id="tripFilterCat" onchange="renderTrips()" style="width:120px;padding:8px 12px;"><option value="">全部分類</option><option value="uber">uber</option><option value="55688">55688</option></select>
+      <span class="cat-legend"><i class="lg-uber"></i>uber<i class="lg-55688"></i>55688</span>
       <input class="form-input" type="date" id="tripFilterDate" onchange="renderTrips()" style="width:150px;padding:8px 12px;">
       <button onclick="clearTripFilter()" style="padding:8px 14px;background:transparent;border:1px solid rgba(255,255,255,0.2);border-radius:8px;color:rgba(240,220,160,0.7);cursor:pointer;font-size:11px;font-family:'Space Mono',monospace;">清除篩選</button>
     </div>
@@ -792,17 +804,16 @@ input[type="date"],input[type="time"],input[type="number"]{color-scheme:dark;}
       <table class="trip-table" id="tripTable" style="width:100%;table-layout:fixed;">
         <colgroup>
           <col style="width:50px">     <!-- # -->
-          <col style="width:100px">    <!-- 日期 -->
+          <col style="width:110px">    <!-- 日期（留點空間，避免字型差一點就變成 2026-12-…）-->
           <col style="width:64px">     <!-- 上車時間 -->
-          <col style="width:78px">     <!-- 分類 -->
           <col style="width:72px">     <!-- 時間 -->
           <col style="width:70px">     <!-- 上車區域 -->
           <col style="width:140px">    <!-- 上車地點 -->
           <col style="width:70px">     <!-- 下車區域 -->
           <col style="width:140px">    <!-- 下車地點 -->
           <col style="width:72px">     <!-- 公里數 -->
-          <col style="width:60px">     <!-- 行程費用 -->
-          <col style="width:60px">     <!-- 加成費用 -->
+          <col style="width:72px">     <!-- 行程費用 -->
+          <col style="width:72px">     <!-- 加成費用 -->
           <col style="width:58px">     <!-- 過路費 -->
           <col style="width:58px">     <!-- 小費 -->
           <col style="width:58px">     <!-- 服務費 -->
@@ -818,7 +829,6 @@ input[type="date"],input[type="time"],input[type="number"]{color-scheme:dark;}
             <th style="text-align:center">#</th>
             <th onclick="sortTrips('d')" style="cursor:pointer;text-align:center">日期 ↕</th>
             <th onclick="sortTrips('st')" style="cursor:pointer;text-align:center">上車<br>時間 ↕</th>
-            <th onclick="sortTrips('cat')" style="cursor:pointer;text-align:center">分類 ↕</th>
             <th onclick="sortTrips('tm')" style="cursor:pointer;text-align:center">時長 ↕</th>
             <th style="text-align:center;border-left:1px solid rgba(0,200,83,0.2)">上車<br>區域</th>
             <th style="text-align:center">上車<br>地點</th>
@@ -843,7 +853,7 @@ input[type="date"],input[type="time"],input[type="number"]{color-scheme:dark;}
         </tbody>
         <tfoot id="tripFoot" style="display:none;">
           <tr style="background:rgba(0,200,83,0.15);font-weight:700;border-top:2px solid rgba(0,200,83,0.5);">
-            <td colspan="9" style="padding:14px 16px;color:#FFD700;font-size:16px;letter-spacing:0.15em;text-transform:uppercase;">合計</td>
+            <td colspan="8" style="padding:14px 16px;color:#FFD700;font-size:16px;letter-spacing:0.15em;text-transform:uppercase;">合計</td>
             <td id="foot-km" style="padding:14px 4px;color:#FFD700;font-size:14px;font-weight:800;text-align:center;"></td>
             <td id="foot-fare" style="padding:14px 4px;color:#FFD700;font-size:14px;font-weight:800;text-align:center;"></td>
             <td id="foot-bonus" style="padding:14px 4px;color:#FFD700;font-size:14px;font-weight:800;text-align:center;"></td>
@@ -1708,11 +1718,10 @@ function renderTrips(){
   tbody.innerHTML=pagedTrips.map((t,i)=>{
     totalKm+=(t.km||0);totalFare+=(t.fare||0);totalBonus+=(t.bonus||0);totalToll+=(t.toll||0);totalTip+=(t.tip||0);
     totalService+=(t.service||0);totalDetail+=(t.detail||0);totalPax+=(t.pax||1);
-    return `<tr>
+    return `<tr class="${(t.cat||'uber')==='55688'?'cat-55688':'cat-uber'}">
       <td style="color:rgba(240,220,160,0.5);font-size:11px">${seqMap[t.id]||''}</td>
       <td>${t.d||''}</td>
       <td class="num" style="text-align:center;white-space:nowrap;${t.st?'':'color:var(--ink-4);'}">${t.st||'—'}</td>
-      <td style="text-align:center;white-space:nowrap"><span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;white-space:nowrap;${(t.cat||'uber')==='55688'?'background:#FFD700;color:#000;':'background:rgba(0,200,83,0.18);color:#00E860;'}">${t.cat||'uber'}</span></td>
       <td style="color:rgba(200,200,200,0.85);font-size:12px;white-space:nowrap;text-align:center">${(function(){if(!t.tm)return '';var p=t.tm.split(':');var h=parseInt(p[0])||0;var m=p[1]||'00';var s=p[2]||'00';return h>0?h+':'+m+':'+s:m+':'+s;})()}</td>
       <td style="border-left:1px solid rgba(0,200,83,0.1);font-size:15px">${t.fd||''}</td>
       <td style="color:#fff;font-size:15px;font-weight:600">${t.fr||''}</td>
