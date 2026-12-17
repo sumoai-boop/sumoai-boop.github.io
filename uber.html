@@ -1250,22 +1250,38 @@ function addTomb(key,id){
   (t[key]=t[key]||{})[id]=Date.now();
   localStorage.setItem('uberDeleted', JSON.stringify(t));
 }
-// 聯集兩份陣列（同 id 取較新的一筆），並排除已刪除的
+// 聯集兩份陣列，並排除已刪除的。
+// 同一筆（同 id）兩邊都有時：
+//   · 看修改時間 mt（每次新增／編輯存檔時蓋上的時間戳），新的那份贏。
+//     舊版是「一律以本機為準」：在公司電腦補上的上車時間，回到家裡那台一載入就被家裡的舊版本蓋掉。
+//   · 兩邊都沒有 mt（改版前就存在的記錄）：以本機為準，但本機空著、雲端有值的欄位從雲端補進來，
+//     這樣另一台補填的欄位（例如上車時間）不會再遺失。
+function _emptyVal(v){ return v===undefined || v===null || v===''; }
 function mergeById(local, remote, key, tombs){
   var map={}, tomb=(tombs&&tombs[key])||{};
-  function put(arr, isLocal){
-    (arr||[]).forEach(function(x){
-      if(!x || x.id===undefined) return;
-      if(tomb[x.id]) return;                       // 已刪除 → 不還原
-      var ex=map[x.id];
-      if(!ex){ map[x.id]=x; return; }
-      // 同 id：以本機為準（使用者剛編輯過的那台）
-      if(isLocal) map[x.id]=x;
-    });
-  }
-  put(remote,false);
-  put(local,true);
+  (remote||[]).forEach(function(x){
+    if(!x || x.id===undefined || tomb[x.id]) return;   // 已刪除 → 不還原
+    map[x.id]=x;
+  });
+  (local||[]).forEach(function(x){
+    if(!x || x.id===undefined || tomb[x.id]) return;
+    var r=map[x.id];
+    if(!r){ map[x.id]=x; return; }
+    var lm=x.mt||0, rm=r.mt||0;
+    if(lm>rm){ map[x.id]=x; return; }
+    if(rm>lm){ return; }                                  // 雲端比較新 → 保留雲端
+    var m={}; Object.keys(x).forEach(function(k){ m[k]=x[k]; });
+    Object.keys(r).forEach(function(k){ if(_emptyVal(m[k]) && !_emptyVal(r[k])) m[k]=r[k]; });
+    map[x.id]=m;
+  });
   return Object.keys(map).map(function(k){ return map[k]; });
+}
+// 兩份陣列內容是否一樣（不管順序）
+function _sameRecords(a, b){
+  if((a||[]).length!==(b||[]).length) return false;
+  var idx={}; (b||[]).forEach(function(x){ if(x&&x.id!==undefined) idx[x.id]=JSON.stringify(x); });
+  for(var i=0;i<a.length;i++){ var x=a[i]; if(!x||idx[x.id]!==JSON.stringify(x)) return false; }
+  return true;
 }
 function mergeAllData(json){
   var tombs=getTombs();
@@ -1275,7 +1291,9 @@ function mergeAllData(json){
     var k=s[0];
     var local=getData(k), remote=json[k]||[];
     var merged=mergeById(local, remote, k, tombs);
-    report[k]={local:local.length, remote:remote.length, merged:merged.length};
+    report[k]={local:local.length, remote:remote.length, merged:merged.length,
+               // 跟雲端不一樣 → 要推上去；跟本機不一樣 → 畫面要重畫
+               needPush:!_sameRecords(merged, remote), pulled:!_sameRecords(merged, local)};
     localStorage.setItem(k, JSON.stringify(merged));
   });
   invalidateCache();
@@ -1345,7 +1363,7 @@ function loadFromGitHub(){
         // 合併雲端與本機（不再直接覆蓋，避免另一台的資料消失）
         var _mrep = mergeAllData(json);
         // 只要合併結果和雲端不一致就要補推：多了要上傳，少了（有刪除）也要讓雲端跟上
-        var _added = Object.keys(_mrep).filter(function(k){ return _mrep[k].merged!==_mrep[k].remote; });
+        var _added = Object.keys(_mrep).filter(function(k){ return _mrep[k].needPush; });
         if(_added.length){
           window._needPushAfterMerge = true;
         }
@@ -1441,22 +1459,41 @@ async function pushToGitHub(){
   markDirty(true);
   try{
     var token=getToken();if(!token)return;
-    var trips=getData('uberTrips'),weekly=getData('uberWeekly'),monthly=getData('uberMonthly'),salary=getData('uberSalary');
     var api='https://api.github.com/repos/'+GH_OWNER+'/'+GH_REPO+'/contents/'+GH_DATA_PATH;
     var hdrs={'Authorization':'token '+token,'Accept':'application/vnd.github.v3+json','Content-Type':'application/json'};
     showToast('⏳ 連線 GitHub...',false);
-    // 用快取的 SHA，避免連續推送衝突
-    var sha=localStorage.getItem('gh_json_sha');
-    if(!sha){
-      var r=await fetch(api+'?ref='+GH_BRANCH,{headers:hdrs});
-      if(!r.ok){
-        if(r.status===401){localStorage.removeItem(GH_TOKEN_KEY);showToast('❌ Token 無效',true);}
-        else showToast('❌ 連線失敗('+r.status+')',true);
-        return;
-      }
-      var fi=await r.json();
-      sha=fi.sha;
+    for(var attempt=0; attempt<3; attempt++){
+    // 推送前一定先抓雲端「現在」的版本合併進來，再整份推上去。
+    // 舊版直接拿本機資料覆蓋雲端：另一台剛推上去的修改（例如公司電腦補的上車時間）會被這台的舊資料蓋掉。
+    var r=await fetch(api+'?ref='+GH_BRANCH+'&t='+Date.now(),{headers:hdrs});
+    if(!r.ok){
+      if(r.status===401){localStorage.removeItem(GH_TOKEN_KEY);showToast('❌ Token 無效',true);}
+      else showToast('❌ 連線失敗('+r.status+')',true);
+      return;
     }
+    var fi=await r.json();
+    var sha=fi.sha;
+    var raw;
+    if(fi.content){
+      raw=decodeURIComponent(escape(atob(fi.content.split('\n').join(''))));
+    } else {
+      var br=await fetch('https://api.github.com/repos/'+GH_OWNER+'/'+GH_REPO+'/git/blobs/'+fi.sha,{headers:hdrs});
+      if(!br.ok){ showToast('❌ 讀取雲端失敗('+br.status+')',true); return; }
+      var blob=await br.json();
+      raw=decodeURIComponent(escape(atob(blob.content.split('\n').join(''))));
+    }
+    var remote=JSON.parse(raw);
+    if(remote.uberDeleted){
+      var lt=getTombs();
+      Object.keys(remote.uberDeleted).forEach(function(k){ lt[k]=Object.assign({}, remote.uberDeleted[k], lt[k]||{}); });
+      try{ localStorage.setItem('uberDeleted', JSON.stringify(lt)); }catch(e){}
+    }
+    var rep=mergeAllData(remote);
+    // 雲端帶進來新東西 → 畫面重畫，使用者才看得到另一台的修改
+    if(Object.keys(rep).some(function(k){ return rep[k].pulled; }) && typeof renderAll==='function'){
+      try{ renderAll(); }catch(e){}
+    }
+    var trips=getData('uberTrips'),weekly=getData('uberWeekly'),monthly=getData('uberMonthly'),salary=getData('uberSalary');
     // uberRoadGeom（道路線形）是從地圖服務抓來的快取，不是使用者資料 → 只留本機、不上傳，
     // 雲端檔案才能長期維持輕量；本機快取也不再被修剪，熱區地圖抓過一次就不會被砍掉重抓。
     var rgeo={};
@@ -1468,6 +1505,8 @@ async function pushToGitHub(){
     var encoded=btoa(unescape(encodeURIComponent(JSON.stringify(newData))));   // 改用緊湊格式，省掉縮排空白（約可省 65% 大小）
     showToast('⏳ 推送中...',false);
     var pr=await fetch(api,{method:'PUT',headers:hdrs,body:JSON.stringify({message:'更新Uber記錄',content:encoded,sha:sha,branch:GH_BRANCH})});
+    // 409／422：抓完到推送之間，另一台剛好也推了 → 重新抓、重新合併、再推一次
+    if((pr.status===409||pr.status===422) && attempt<2){ continue; }
     if(!pr.ok){
       var e2=await pr.json();
       localStorage.removeItem('gh_json_sha'); // 清除快取，下次重抓
@@ -1484,12 +1523,31 @@ async function pushToGitHub(){
       markDirty(false);
       showToast('✦ 已儲存至 GitHub',false);
     }
+    break;
+    }
   }finally{
     _pushing=false;
     if(_pushAgain){ _pushAgain=false; setTimeout(pushToGitHub, 400); }
   }
 }
+// 每次存檔時，跟上次存在本機的版本逐筆比對，新增或內容有變的記錄蓋上 mt（修改時間）。
+// 合併時就靠它判斷兩台電腦的同一筆記錄誰比較新。
+var MT_KEYS={uberTrips:1,uberWeekly:1,uberMonthly:1,uberSalary:1};
+function stampModified(key, data){
+  if(!MT_KEYS[key] || !Array.isArray(data)) return;
+  var prev={};
+  try{ JSON.parse(localStorage.getItem(key)||'[]').forEach(function(x){
+    if(x&&x.id!==undefined){ var c={}; Object.keys(x).forEach(function(k){ if(k!=='mt') c[k]=x[k]; }); prev[x.id]=JSON.stringify(c); }
+  }); }catch(e){}
+  var now=Date.now();
+  data.forEach(function(x){
+    if(!x||x.id===undefined) return;
+    var c={}; Object.keys(x).forEach(function(k){ if(k!=='mt') c[k]=x[k]; });
+    if(prev[x.id]!==JSON.stringify(c)) x.mt=now;
+  });
+}
 async function saveAndPush(key,data){
+  stampModified(key,data);
   saveData(key,data);
   if(!_syncReady){ _pendingPush=true; return; }   // 尚未載入完成 → 不推送
   await pushToGitHub();
