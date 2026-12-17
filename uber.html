@@ -114,7 +114,7 @@ button:active{transform:scale(.97);}
 
 /* ── 版面 ── */
 .page-content{
-  position:relative;z-index:10;max-width:1280px;margin:0 auto;
+  position:relative;z-index:10;max-width:1760px;margin:0 auto;   /* 原本 1280，放寬讓行程表一次看得到全部欄位 */
   padding:calc(28px + var(--s5)) var(--s5) calc(var(--s7) + var(--navh));
 }
 
@@ -288,7 +288,8 @@ input[type="date"],input[type="time"],input[type="number"]{color-scheme:dark;}
 
 /* ── 表格 ── */
 .trip-table-wrap{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow);}
-.trip-table{width:100%;border-collapse:collapse;}
+/* 其他欄位固定寬合計 1432px，備註至少留 130px；比這窄才橫向捲動 */
+.trip-table{width:100%;border-collapse:collapse;min-width:1562px;}
 .trip-table th{font-size:12px;letter-spacing:0;color:var(--ink-3);padding:11px 8px;
   border-bottom:1px solid var(--line);background:var(--surface-2);text-align:center;font-weight:600;font-family:var(--sans);}
 .trip-table th[onclick]{cursor:pointer;}
@@ -821,7 +822,7 @@ input[type="date"],input[type="time"],input[type="number"]{color-scheme:dark;}
           <col style="width:44px">     <!-- 人數 -->
           <col style="width:90px">     <!-- 乘客 -->
           <col style="width:56px">     <!-- 國籍 -->
-          <col style="width:210px">    <!-- 備註 -->
+          <col>                        <!-- 備註：不固定，吃掉剩下的寬度 -->
           <col style="width:64px">     <!-- 操作 -->
         </colgroup>
         <thead>
