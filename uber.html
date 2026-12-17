@@ -161,6 +161,9 @@ button:active{transform:scale(.97);}
 #s-avg-month-income em,#s-avg-fare em{color:var(--ink)!important;text-shadow:none!important;}
 #s-total-exp em{color:var(--out)!important;text-shadow:none!important;}
 #s-net-card em{color:var(--in)!important;text-shadow:none!important;}
+#s-peak-hour em.num{color:var(--accent)!important;text-shadow:none!important;}
+.stat-sub{font-size:11px;color:var(--ink-4);margin-top:6px;font-family:var(--sans);font-weight:400;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 
 /* ── 區塊標題 ── */
 .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s2);
@@ -707,7 +710,8 @@ input[type="date"],input[type="time"],input[type="number"]{color-scheme:dark;}
         <div class="stat-label">總時數</div>
         <div class="stat-val" id="s-total-hours"><em class="num">0</em> <em class="unit">hr</em></div>
       </div>
-      <div class="stat-card" style="grid-column:span 2;"><div class="stat-label">總淨利</div><div class="stat-val" id="s-net-card"><span class="stat-unit">$</span><em>0</em></div></div>
+      <div class="stat-card" id="s-peak-card"><div class="stat-label">最多單的時間</div><div class="stat-val" id="s-peak-hour"><em class="num">—</em></div><div class="stat-sub" id="s-peak-sub">還沒有上車時間記錄</div></div>
+      <div class="stat-card"><div class="stat-label">總淨利</div><div class="stat-val" id="s-net-card"><span class="stat-unit">$</span><em>0</em></div></div>
     </div>
 
     <!-- TOP5 區域 -->
@@ -2700,6 +2704,35 @@ function updateStats(){
   document.getElementById('s-total-income').innerHTML='<span class="stat-unit">$</span><em>'+fmt(totalIncome)+'</em>';
   document.getElementById('s-avg-pax').innerHTML='<em class="num">'+avgPax2+'</em> <em class="unit">人</em>';
   document.getElementById('s-total-exp').innerHTML='<span class="stat-unit">$</span><em>'+fmt(totalExp)+'</em>';
+  updatePeakHour();
+}
+
+// 最多單的時間：把每趟的「上車時間」歸到整點（18:21 算 18 點），看哪個小時接最多單。
+// 舊行程沒有上車時間，不算進來；底下小字會寫是用幾趟算的，資料少時心裡有數。
+function updatePeakHour(){
+  var el=document.getElementById('s-peak-hour'), sub=document.getElementById('s-peak-sub'), card=document.getElementById('s-peak-card');
+  if(!el) return;
+  var cnt={}, n=0;
+  getData('uberTrips').forEach(function(t){
+    if(!t.st) return;
+    var h=parseInt(String(t.st).slice(0,2),10);
+    if(isNaN(h)||h<0||h>23) return;
+    cnt[h]=(cnt[h]||0)+1; n++;
+  });
+  if(!n){
+    el.innerHTML='<em class="num">—</em>';
+    if(sub) sub.textContent='還沒有上車時間記錄';
+    if(card) card.title='';
+    return;
+  }
+  var p=function(h){ return String(h).padStart(2,'0'); };
+  // 次數多的排前面，一樣多就照時間早晚
+  var hs=Object.keys(cnt).map(Number).sort(function(a,b){ return (cnt[b]-cnt[a])||(a-b); });
+  var top=hs[0], ties=hs.filter(function(h){ return cnt[h]===cnt[top]; });
+  el.innerHTML='<em class="num">'+top+'</em> <em class="unit">點</em>';
+  if(sub) sub.textContent=p(top)+':00–'+p(top)+':59 · '+cnt[top]+' 趟／共 '+n+' 趟'
+    +(ties.length>1?'（與 '+ties.slice(1).map(function(h){ return h+' 點'; }).join('、')+'並列）':'');
+  if(card) card.title='前三名：'+hs.slice(0,3).map(function(h){ return p(h)+':00 '+cnt[h]+' 趟'; }).join('、');
 }
 // 縣市分區資料
 const DISTRICTS = {
