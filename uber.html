@@ -316,6 +316,28 @@ input[type="date"],input[type="time"],input[type="number"]{color-scheme:dark;}
 /* ── 圖表卡 ── */
 .chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--s4);margin-bottom:var(--s5);min-width:0;}
 .chart-card{padding:var(--s5);min-width:0;overflow-x:hidden;overflow-y:visible;}
+/* 期間收支這排：寬螢幕三張並排，窄一點兩張一排，手機一張一排（手機規則在後面會蓋掉這行） */
+.ov-pies{grid-template-columns:repeat(auto-fit,minmax(min(460px,100%),1fr));}
+.ov-pies canvas{width:240px;height:auto;}
+.ov-pies .chart-card > div[style*="gap:34px"]{gap:24px!important;}
+/* ── 時鐘圖：24 小時一圈，0 點在正上方、順時針；扇形越長代表那個小時平均越多單 ── */
+.clk-note{font-size:12px;color:var(--ink-3);margin:-8px 0 6px;}
+.clk-wrap{flex:1;display:flex;align-items:center;justify-content:center;min-height:240px;}
+.clk-wrap svg{width:100%;max-width:300px;height:auto;overflow:visible;}
+.clk-wrap .clk-h{cursor:pointer;}
+.clk-wrap .clk-h .trk{fill:rgba(255,255,255,0.045);}
+.clk-wrap .clk-h:hover .trk,.clk-wrap .clk-h.on .trk{fill:rgba(255,255,255,0.10);}
+.clk-wrap .clk-h .bar{fill:var(--accent);opacity:.78;}
+.clk-wrap .clk-h.peak .bar{opacity:1;}
+.clk-wrap .clk-h.on .bar{opacity:1;fill:#7DBBFF;}
+.clk-wrap path{stroke:var(--surface);stroke-width:1.5;}
+.clk-wrap .lab{fill:var(--ink-3);font-size:11px;font-family:var(--mono);text-anchor:middle;dominant-baseline:middle;}
+.clk-wrap .lab.major{fill:var(--ink-2);font-size:12px;font-weight:700;}
+.clk-wrap .ctr1{fill:var(--ink);font-size:22px;font-weight:700;font-family:var(--mono);text-anchor:middle;}
+.clk-wrap .ctr2{fill:var(--ink-3);font-size:11px;text-anchor:middle;}
+.clk-info{text-align:center;font-size:13px;color:#ffffff;margin-top:8px;min-height:18px;font-family:var(--sans);}
+.clk-info b{font-family:var(--mono);color:var(--accent);}
+.clk-empty{color:var(--ink-3);font-size:13px;text-align:center;padding:40px 10px;}
 .chart-card:hover{border-color:var(--line-strong);}
 .chart-title{font-size:15px;letter-spacing:0;text-transform:none;color:var(--ink);margin-bottom:var(--s4);font-weight:700;}
 
@@ -663,7 +685,7 @@ input[type="date"],input[type="time"],input[type="number"]{color-scheme:dark;}
       <div id="ovPieHead" class="sec-title">期間收支</div>
       <div id="ovNet" class="sec-note"></div>
     </div>
-    <div class="chart-grid" style="margin-bottom:26px;">
+    <div class="chart-grid ov-pies" style="margin-bottom:26px;">
       <div class="chart-card" style="display:flex;flex-direction:column;">
         <div id="ovExpTitle" class="chart-title">本月支出</div>
         <div style="display:flex;align-items:center;justify-content:center;gap:34px;flex:1;flex-wrap:wrap;">
@@ -677,6 +699,12 @@ input[type="date"],input[type="time"],input[type="number"]{color-scheme:dark;}
           <canvas id="ovIncPie" width="300" height="300" style="flex-shrink:0;"></canvas>
           <div id="ovIncLegend" style="min-width:190px;"></div>
         </div>
+      </div>
+      <div class="chart-card" style="display:flex;flex-direction:column;">
+        <div id="ovClockTitle" class="chart-title">各時段平均單量</div>
+        <div id="ovClockNote" class="clk-note"></div>
+        <div id="ovClock" class="clk-wrap"></div>
+        <div id="ovClockInfo" class="clk-info"></div>
       </div>
     </div>
 
@@ -3245,6 +3273,72 @@ function renderOverviewPies(){
     var n=paid-expTotal;
     net.innerHTML='淨收入 <b style="color:'+(n>=0?'var(--in)':'var(--out)')+';font-size:18px;font-family:var(--mono);">$'+fmt(n)+'</b>';
   }
+  renderOverviewClock();
+}
+// ── 時鐘圖：期間內每個小時的平均單量 ──
+// 平均單量＝那個小時的總趟數 ÷ 有記錄上車時間的天數（例：18 點總共 7 趟、記了 5 天 → 平均 1.4 單）。
+// 只算有填「上車時間」的行程；舊行程沒有時間，不算進來。期間跟上方的期間選擇器連動。
+function renderOverviewClock(){
+  var box=document.getElementById('ovClock'), info=document.getElementById('ovClockInfo'),
+      note=document.getElementById('ovClockNote'), ttl=document.getElementById('ovClockTitle');
+  if(!box) return;
+  var p=periodSlice();
+  if(ttl) ttl.textContent=p.range.label+' 各時段平均單量';
+  var cnt=[], days={}, n=0, h;
+  for(h=0;h<24;h++) cnt.push(0);
+  p.trips.forEach(function(t){
+    if(!t.st) return;
+    var hh=parseInt(String(t.st).slice(0,2),10);
+    if(isNaN(hh)||hh<0||hh>23) return;
+    cnt[hh]++; n++; if(t.d) days[t.d]=1;
+  });
+  var nd=Object.keys(days).length;
+  if(!n){
+    box.innerHTML='<div class="clk-empty">這段期間還沒有填上車時間的行程<br>新增行程時填上「上車時間」，這裡就會出現</div>';
+    if(note) note.textContent=''; if(info) info.innerHTML='';
+    return;
+  }
+  if(note) note.textContent='只算有填上車時間的 '+n+' 趟，共 '+nd+' 天';
+  var avg=cnt.map(function(c){ return c/nd; });
+  var max=Math.max.apply(null,avg), peak=avg.indexOf(max);
+  var cx=160, cy=160, r0=52, R=122, RL=141;   // r0 留中間寫字的空間
+  var pt=function(r,deg){ var a=deg*Math.PI/180; return [(cx+r*Math.sin(a)).toFixed(2),(cy-r*Math.cos(a)).toFixed(2)]; };
+  var sector=function(ri,ro,a0,a1){
+    var p1=pt(ri,a0),p2=pt(ro,a0),p3=pt(ro,a1),p4=pt(ri,a1);
+    return 'M'+p1+' L'+p2+' A'+ro+' '+ro+' 0 0 1 '+p3+' L'+p4+' A'+ri+' '+ri+' 0 0 0 '+p1+' Z';
+  };
+  var p2=function(x){ return String(x).padStart(2,'0'); };
+  var svg='<svg viewBox="0 0 320 320" role="img" aria-label="各小時平均單量時鐘圖">';
+  for(h=0;h<24;h++){
+    var a0=h*15, a1=a0+15, len=max>0?avg[h]/max:0;
+    var desc=p2(h)+':00–'+p2(h)+':59 平均 '+avg[h].toFixed(1)+' 單／天（共 '+cnt[h]+' 趟）';
+    svg+='<g class="clk-h'+(h===peak?' peak on':'')+'" data-h="'+h+'"><title>'+desc+'</title>'
+       +'<path class="trk" d="'+sector(r0,R,a0,a1)+'"></path>'
+       +(cnt[h]?'<path class="bar" d="'+sector(r0,r0+(R-r0)*len,a0,a1)+'"></path>':'')
+       +'</g>';
+  }
+  // 時刻標籤：每 3 小時一個，0、6、12、18 加粗
+  for(h=0;h<24;h+=3){
+    var lp=pt(RL,h*15+7.5);
+    svg+='<text class="lab'+(h%6===0?' major':'')+'" x="'+lp[0]+'" y="'+lp[1]+'">'+h+'</text>';
+  }
+  svg+='<text class="ctr1" id="ovClockC1" x="'+cx+'" y="'+(cy+2)+'">'+peak+' 點</text>'
+     +'<text class="ctr2" id="ovClockC2" x="'+cx+'" y="'+(cy+20)+'">最多單</text></svg>';
+  box.innerHTML=svg;
+  var show=function(hh){
+    if(info) info.innerHTML=p2(hh)+':00–'+p2(hh)+':59　平均 <b>'+avg[hh].toFixed(1)+'</b> 單／天　·　共 '+cnt[hh]+' 趟';
+    var c1=document.getElementById('ovClockC1'), c2=document.getElementById('ovClockC2');
+    if(c1) c1.textContent=hh+' 點';
+    if(c2) c2.textContent=(hh===peak?'最多單 · ':'')+'平均 '+avg[hh].toFixed(1);
+    box.querySelectorAll('.clk-h').forEach(function(g){ g.classList.toggle('on', +g.getAttribute('data-h')===hh); });
+  };
+  box.querySelectorAll('.clk-h').forEach(function(g){
+    var hh=+g.getAttribute('data-h');
+    g.addEventListener('mouseenter',function(){ show(hh); });
+    g.addEventListener('click',function(){ show(hh); });        // 手機用點的
+  });
+  box.querySelector('svg').addEventListener('mouseleave',function(){ show(peak); });
+  show(peak);
 }
 // ── 本業收入 ──
 const SALARY_COLOR={'本薪':'#3987e5','獎金':'#d95926','業外收入':'#199e70'};
