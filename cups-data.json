@@ -1,0 +1,19 @@
+[
+ {
+  "id": "c001",
+  "name": "台灣插畫金屬杯",
+  "brand": "可口可樂 × 麥當勞",
+  "by": "Eszter Chen",
+  "from": "",
+  "date": "",
+  "price": null,
+  "cm": null,
+  "note": "",
+  "img": "cup-001-front.webp",
+  "ar": 0.609,
+  "tex": "cup-001.jpg",
+  "rb": 0.739,
+  "h": 3.236,
+  "front": 0.668
+ }
+]
