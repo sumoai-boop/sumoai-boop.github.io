@@ -15,5 +15,23 @@
   "rb": 0.739,
   "h": 3.236,
   "front": 0.668
+ },
+ {
+  "id": "c002",
+  "name": "挖掘者 電影紙杯",
+  "brand": "電影杯",
+  "by": "",
+  "from": "",
+  "date": "",
+  "price": null,
+  "cm": null,
+  "note": "",
+  "img": "cup-002-front.webp",
+  "ar": 0.566,
+  "tex": "cup-002.jpg",
+  "mat": "paper",
+  "rb": 0.745,
+  "h": 3.61,
+  "front": 0.6
  }
 ]

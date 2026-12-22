@@ -445,7 +445,7 @@ function renderShows(){main.className='';
   if(view==='cover')h='<div class="wall">'+g[1].map(function(x){var f=info(x);return '<button data-show="'+esc(x.title)+'"><span class="ps">'+(pic2(x,f,'w342')||'<span class="nopic">'+esc(x.title)+'</span>')+'</span>'+(+x.personal?'<em>'+(+x.personal).toFixed(1)+'</em>':'')+'<b>'+esc(x.title)+'</b><small>'+esc((x.dist||'')+(f.known&&!f.done?'　看到第 '+f.last+' 集':''))+'</small></button>'}).join('')+'</div>';
   else h=rows(g[0],g[1],box,function(x){return x.title===sOpen},scard);
   return '<section class="shelf"><h2>'+esc(g[0])+'<i>'+g[1].length+'</i></h2>'+h+'</section>'}).join('')}
-/* ── 杯櫃：cups-data.json。有 tex 的是 3D 杯，rb 是杯底／杯口半徑比、h 是杯高（杯口半徑為 1）、front 是正面在圖上的位置 ── */
+/* ── 杯櫃：cups-data.json。有 tex 的是 3D 杯，mat:'paper' 是紙杯（白杯緣），rb 是杯底／杯口半徑比、h 是杯高（杯口半徑為 1）、front 是正面在圖上的位置 ── */
 var CF='cups-data.json',CL='sumoai_cups_last',cups=null,cErr='',cEdit=null,cPic=null,cFresh={},cCur=null;
 function loadCups(){cErr='';cups=null;if(tab==='cup')render();
  function g(u){return fetch(u+CF+'?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error(r.status===404?'網站上還沒有 cups-data.json，請先上傳。':'讀取失敗（'+r.status+'）');return r.json()})}
@@ -482,16 +482,16 @@ function viewer(){
   function p(w,h,x,y,z,v){var m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(v,v*.98,v*.94),side:THREE.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);E.add(m)}
   p(9,9,0,9.5,0,1.7);p(4,12,-9,2,4,3);p(3,10,9,2,3,1.7);p(10,3,0,-6,8,.25);var g=new THREE.PMREMGenerator(R);S.environment=g.fromScene(E,.03).texture;g.dispose()})();
  var L=new THREE.DirectionalLight(0xfff3e2,.5);L.position.set(-3,6,6);S.add(L);
- var std=function(o){return new THREE.MeshStandardMaterial(o)},metal=std({color:0xbfc1c5,metalness:1,roughness:.2,side:THREE.DoubleSide}),inner=std({color:0xa9adb1,metalness:.95,roughness:.46,side:THREE.DoubleSide});
+ var std=function(o){return new THREE.MeshStandardMaterial(o)},metal=std({color:0xbfc1c5,metalness:1,roughness:.2,side:THREE.DoubleSide}),inner=std({color:0xa9adb1,metalness:.95,roughness:.46,side:THREE.DoubleSide}),pRim=std({color:0xfaf8f2,roughness:.5,envMapIntensity:.75,side:THREE.DoubleSide}),pIn=std({color:0xf0eadb,roughness:.75,envMapIntensity:.6,side:THREE.DoubleSide});
  var W=document.createElement('canvas');W.width=W.height=512;(function(c){c.fillStyle='#A87548';c.fillRect(0,0,512,512);for(var i=0;i<260;i++){c.strokeStyle=(i%3?'rgba(70,36,12,':'rgba(255,214,160,')+(.04+Math.random()*.1)+')';c.lineWidth=.6+Math.random()*2.4;var y=Math.random()*512;c.beginPath();c.moveTo(0,y);c.bezierCurveTo(170,y+8*Math.random(),340,y-8*Math.random(),512,y+4);c.stroke()}
   var g=c.createRadialGradient(256,256,90,256,256,205);g.addColorStop(0,'rgba(20,8,0,.85)');g.addColorStop(.42,'rgba(20,8,0,.6)');g.addColorStop(1,'rgba(20,8,0,0)');c.fillStyle=g;c.fillRect(0,0,512,512)})(W.getContext('2d'));
  var wt=new THREE.CanvasTexture(W);wt.encoding=THREE.sRGBEncoding;var ws=std({color:0x6e4526,roughness:.6,envMapIntensity:.7}),wp=std({map:wt,roughness:.6,envMapIntensity:.8});
  function lathe(a,m){return new THREE.Mesh(new THREE.LatheGeometry(a.map(function(p){return new THREE.Vector2(p[0],p[1])}),128),m)}
- function build(x){var h=hh=+x.h||2.5,b=+x.rb||.8,t=.02,f=.13,g=new THREE.Group();function w(y){return b+(1-b)*y/h-t}
+ function build(x){var pp=x.mat==='paper',h=hh=+x.h||2.5,b=+x.rb||.8,t=.02,f=.13,g=new THREE.Group();function w(y){return b+(1-b)*y/h-t}
   var body=new THREE.Mesh(new THREE.CylinderGeometry(1,b,h,160,1,true),std({map:tex,roughness:.42,metalness:0}));body.position.y=h/2;g.add(body);
-  var rim=new THREE.Mesh(new THREE.TorusGeometry(1.012,.05,20,160),metal);rim.rotation.x=Math.PI/2;rim.position.y=h+.022;g.add(rim);
-  g.add(lathe([[w(h),h+.03],[w(h*.66),h*.66],[w(h*.33),h*.33],[w(f+.12),f+.12],[w(f)-.035,f+.03],[w(f)-.09,f],[w(f)-.13,f+.025],[w(f)-.17,f+.03],[w(f)-.21,f],[0,f-.01]],inner));
-  g.add(lathe([[b,0],[b-.012,-.012],[b-.05,-.01],[b-.075,.05],[0,.06]],metal));
+  var rim=new THREE.Mesh(new THREE.TorusGeometry(pp?1.03:1.012,pp?.042:.05,20,160),pp?pRim:metal);rim.rotation.x=Math.PI/2;rim.position.y=h+.022;g.add(rim);
+  if(pp)g.add(lathe([[w(h),h+.03],[w(h*.6),h*.6],[w(.17),.17],[w(.15)-.004,.15],[w(.15)-.02,.158],[0,.158]],pIn));else g.add(lathe([[w(h),h+.03],[w(h*.66),h*.66],[w(h*.33),h*.33],[w(f+.12),f+.12],[w(f)-.035,f+.03],[w(f)-.09,f],[w(f)-.13,f+.025],[w(f)-.17,f+.03],[w(f)-.21,f],[0,f-.01]],inner));
+  g.add(lathe([[b,0],[b-.012,-.012],[b-.05,-.01],[b-.075,.05],[0,.06]],pp?pRim:metal));
   var pl=new THREE.Mesh(new THREE.CylinderGeometry(b*2.03,b*2.08,.2,128),[ws,wp,ws]);pl.position.y=-.115;g.add(pl);return g}
  function drop(){if(G){S.remove(G);G.traverse(function(o){if(o.geometry)o.geometry.dispose()});G=null}if(tex){tex.dispose();tex=null}}
  function setAuto(v){auto=v;var b=$('cupAuto');if(b)b.setAttribute('aria-pressed',v)}
