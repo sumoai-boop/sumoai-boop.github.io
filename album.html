@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>收藏冊</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#faf3f1,#140f11);--panel:light-dark(#ffffff,#1e171a);--line:light-dark(#ecdcd8,#33272b);--ink:light-dark(#241a1d,#f5ebe8);--muted:light-dark(#86737a,#a3929a);--accent:light-dark(#c2455e,#f08ba0);--on:light-dark(#fff,#1a0d11);--danger:#d9534f;--r:16px}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip;min-height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button,input,textarea,select{font:inherit;color:inherit}
+input,textarea,select{font-size:16px}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn{min-height:44px;padding:0 18px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-weight:500;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn.pri{background:var(--accent);color:var(--on);border-color:var(--accent)}
+.btn.danger{color:var(--danger)}
+.hidden{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#lock{position:fixed;inset:0;z-index:100;background:var(--bg);display:grid;place-items:center;padding:24px}
+#lock form{width:min(360px,100%);text-align:center}
+#lock h1{margin:0 0 6px}
+#lock p{color:var(--muted);margin:0 0 18px;font-size:15px}
+#lock input{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--panel);padding:0 16px;margin-bottom:10px;text-align:center;letter-spacing:.1em}
+#lock .btn{width:100%;justify-content:center;margin-top:4px}
+#lkErr{color:var(--danger);min-height:22px;font-size:14px;margin:8px 0 0}
+#lkForgot{margin-top:18px;color:var(--muted);font-size:14px;text-decoration:underline;min-height:44px}
+</style>
+<div id="lock">
+ <form id="lkForm" autocomplete="off">
+  <h1>收藏冊</h1>
+  <p id="lkMsg">請輸入密碼</p>
+  <input type="password" id="lkOld" placeholder="目前的密碼" class="hidden">
+  <input type="password" id="lkPw" placeholder="密碼" autocomplete="current-password">
+  <input type="password" id="lkPw2" placeholder="再輸入一次" class="hidden">
+  <button type="submit" class="btn pri" id="lkGo">解鎖</button>
+  <div id="lkErr"></div>
+  <button type="button" id="lkForgot">忘記密碼</button>
+  <button type="button" id="lkCancel" class="hidden" style="display:block;margin:0 auto;min-height:44px;color:var(--muted)">取消</button>
+ </form>
+</div>
+
+<style>
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.top{display:flex;align-items:center;gap:12px;padding:14px 0 10px;flex-wrap:wrap}
+h1{font:900 32px/1.05 "Noto Serif TC",serif;margin:0;color:var(--accent)}
+.count{color:var(--muted);font-size:14px}
+.top .sp{flex:1}
+.bar{display:flex;gap:8px;padding-bottom:12px;flex-wrap:wrap;align-items:center}
+#q{flex:1 1 220px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--panel);padding:0 18px}
+#sort{min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--panel);padding:0 14px}
+.tags{display:flex;gap:6px;overflow-x:auto;padding-bottom:12px;scrollbar-width:none}
+.chip{flex:none;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-size:14px}
+.chip .cn{opacity:.55;font-size:12px;margin-left:2px}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{font-size:13px;color:var(--muted);padding:10px 0 0}
+</style>
+<header>
+ <div class="wrap">
+  <div class="top">
+   <h1>收藏冊</h1><span class="count" id="count"></span>
+   <span class="sp"></span>
+   <button class="btn" id="lockBtn" aria-label="上鎖">鎖定</button>
+   <button class="btn" id="menuBtn" aria-label="備份選單">備份</button>
+   <button class="btn pri" id="addBtn">＋ 新增</button>
+  </div>
+  <div class="bar">
+   <input id="q" type="search" placeholder="搜尋名字、帳號、標籤、備註" autocomplete="off">
+   <select id="sort" aria-label="排序">
+    <option value="upd">最近更新</option>
+    <option value="name">名字</option>
+    <option value="cnt">照片最多</option>
+   </select>
+  </div>
+  <div class="tags" id="tags"></div>
+ </div>
+</header>
+
+<style>
+main{padding:18px 0 60px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,168px),1fr));gap:14px}
+.card{position:relative;background:var(--panel);border-radius:var(--r);overflow:hidden;border:1px solid var(--line);text-align:left;padding:0;display:block;width:100%;transition:transform .15s}
+.card:hover{transform:translateY(-2px)}
+.cov{aspect-ratio:4/5;width:100%;object-fit:cover;display:block;background:var(--line)}
+.ph{aspect-ratio:4/5;display:grid;place-items:center;font:900 54px "Noto Serif TC",serif;color:#fff}
+.meta{padding:10px 12px 12px}
+.nm{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hd{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;padding:2px 9px;border-radius:999px}
+.fav{position:absolute;top:6px;right:8px;color:#ffd166;font-size:22px;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.empty{text-align:center;padding:70px 16px;color:var(--muted)}
+.empty b{display:block;font:900 26px "Noto Serif TC",serif;color:var(--ink);margin-bottom:8px}
+</style>
+<main class="wrap">
+ <div class="grid" id="grid"></div>
+ <div class="empty hidden" id="empty"><b>還沒有收藏</b>按右上角「＋ 新增」建立第一位，再把照片丟進去。</div>
+ <p class="note">照片只存在這台裝置的這個瀏覽器裡，不會上傳到任何地方。換手機、清除瀏覽資料前，記得先用「備份」匯出。</p>
+</main>
+
+<style>
+.view{position:fixed;inset:0;z-index:10;background:var(--bg);overflow-y:auto;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.vh{position:sticky;top:0;z-index:2;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.vh .wrap{display:flex;align-items:center;gap:8px;padding-top:10px;padding-bottom:10px;flex-wrap:wrap}
+.vh h2{font:900 26px/1.1 "Noto Serif TC",serif;margin:0;flex:1 1 120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.info{padding:16px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.info a{color:var(--accent);font-weight:700;text-decoration:none}
+.tg{font-size:13px;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--accent) 15%,transparent);color:var(--accent)}
+.memo{white-space:pre-wrap;color:var(--muted);margin:0 0 14px}
+.drop{display:block;border:2px dashed var(--line);border-radius:var(--r);padding:22px;text-align:center;color:var(--muted);margin-bottom:16px;cursor:pointer}
+.drop.over{border-color:var(--accent);color:var(--accent)}
+.drop b{color:var(--ink)}
+.photos{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding-bottom:130px}
+.photos button{display:block;width:100%;padding:0;margin:0;border-radius:8px;overflow:hidden;position:relative}
+.photos img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block}
+.photos .vd{white-space:nowrap;position:absolute;bottom:4px;right:4px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;padding:1px 6px;border-radius:999px}
+.photos .nv{aspect-ratio:4/5;display:grid;place-items:center;background:#000;color:#fff;font-size:34px}
+.photos .hf{position:absolute;top:3px;right:3px;width:clamp(24px,28%,36px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.45);color:#fff;font-size:clamp(13px,2vw,18px);line-height:1}
+.photos .hf.on{background:var(--accent);color:var(--on)}
+.sec{grid-column:1/-1;font:700 18px/1.2 "Noto Serif TC",serif;color:var(--ink);margin:4px 0 12px}
+.trow{display:flex;gap:8px;align-items:center;margin:0 0 14px}
+.trow .tabs{flex:1}
+#selBtn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.photos.sel .hf{display:none}
+.photos .ck2{display:none;position:absolute;top:4px;right:4px;width:clamp(20px,26%,28px);aspect-ratio:1;font-size:13px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.3);color:#fff;font-weight:700;place-items:center}
+.photos.sel .ck2{display:grid}
+.photos.sel button.picked .ck2{background:var(--accent);border-color:var(--accent);color:var(--on)}
+.photos.sel button.picked img,.photos.sel button.picked .nv{opacity:.6}
+.act{position:fixed;left:0;right:0;bottom:0;z-index:12;background:var(--panel);border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.act span{margin-right:auto;font-weight:700}
+.act .btn:disabled{opacity:.4;cursor:default}
+.tabs{display:flex;gap:4px;margin:0;padding:4px;border-radius:999px;background:var(--panel);border:1px solid var(--line)}
+.tab{flex:1;min-height:44px;border-radius:999px;font-weight:700;color:var(--muted)}
+.tab.on{background:var(--accent);color:var(--on)}
+.none{color:var(--muted);text-align:center;padding:30px 0}
+.photos .cv{position:absolute;bottom:4px;left:4px;background:var(--accent);color:var(--on);font-size:10px;padding:0 6px;border-radius:999px}
+</style>
+<section class="view hidden" id="view" aria-label="個人頁">
+ <div class="vh"><div class="wrap">
+  <button class="btn" id="back" aria-label="返回">‹ 返回</button>
+  <h2 id="vName"></h2>
+  <button class="btn" id="vFav" aria-label="最愛">☆</button>
+  <button class="btn" id="vDl">⬇ 全部下載</button>
+  <button class="btn" id="vEdit">編輯</button>
+ </div></div>
+ <div class="wrap">
+  <div class="info" id="vInfo"></div>
+  <p class="memo" id="vMemo"></p>
+  <div class="trow"><div class="tabs" role="tablist"><button class="tab" id="tabP" role="tab" data-k="p"></button><button class="tab" id="tabV" role="tab" data-k="v"></button></div><button class="btn" id="selBtn">選擇</button></div>
+  <label class="drop" id="drop"><b>上傳照片或影片</b>　點這裡選檔案，或直接拖進來（可多選）
+   <input type="file" id="file" accept="image/*,video/*" multiple hidden>
+  </label>
+  <div class="photos" id="photos"></div>
+ </div>
+</section>
+<div class="act hidden" id="act">
+ <span id="actN">已選 0 個</span>
+ <button class="btn" id="actAll">全選</button>
+ <button class="btn" id="actFav">♥ 加入最愛</button>
+ <button class="btn" id="actUnfav">取消最愛</button>
+ <button class="btn danger" id="actDel">刪除</button>
+ <button class="btn pri" id="actX">完成</button>
+</div>
+
+<style>
+.lb{position:fixed;inset:0;z-index:30;background:#000;color:#fff}
+.lbt{position:absolute;top:0;left:0;right:0;z-index:2;display:flex;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 24px;align-items:center;flex-wrap:wrap;background:linear-gradient(rgba(0,0,0,.7),transparent);transition:opacity .2s}
+.lb.bare .lbt,.lb.bare .lbn{opacity:0;pointer-events:none}
+.lbt .btn{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.15);color:#fff}
+.lbt span{flex:1;font-size:14px;opacity:.7}
+.lbs{position:absolute;inset:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.lbs>div{flex:0 0 100%;height:100%;scroll-snap-align:center;scroll-snap-stop:always}
+.lbs img,.lbs video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
+.lbn{position:absolute;z-index:2;transition:opacity .2s;top:50%;transform:translateY(-50%);width:48px;height:64px;font-size:34px;color:#fff;background:rgba(255,255,255,.08);border-radius:10px}
+#lbPrev{left:8px}#lbNext{right:8px}
+@media(hover:none){.lbn{display:none}}
+</style>
+<div class="lb hidden" id="lb">
+ <div class="lbt">
+  <button class="btn" id="lbClose">✕ 關閉</button><span id="lbIdx"></span>
+  <button class="btn" id="lbFav">♡ 最愛</button>
+  <button class="btn" id="lbCover">設為封面</button>
+  <button class="btn" id="lbSave">存到裝置</button>
+  <button class="btn danger" id="lbDel">刪除</button>
+ </div>
+ <div class="lbs" id="lbs"></div>
+ <button class="lbn" id="lbPrev" aria-label="上一張">‹</button>
+ <button class="lbn" id="lbNext" aria-label="下一張">›</button>
+</div>
+
+<style>
+.mask{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.5);display:grid;place-items:end center}
+@media(min-width:600px){.mask{place-items:center}}
+.dlg{background:var(--panel);width:min(520px,100%);border-radius:20px 20px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom));max-height:92dvh;overflow-y:auto}
+@media(min-width:600px){.dlg{border-radius:20px}}
+.dlg h3{margin:0 0 14px;font:900 22px "Noto Serif TC",serif}
+.dlg label{display:block;font-size:14px;color:var(--muted);margin:12px 0 4px}
+.dlg input[type=text],.dlg textarea{width:100%;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:10px 14px}
+.dlg textarea{min-height:90px;resize:vertical}
+.row{display:flex;gap:8px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}
+.row .l{margin-right:auto}
+.ck{display:flex!important;align-items:center;gap:8px;color:var(--ink)!important}
+.ck input{width:20px;height:20px;accent-color:var(--accent)}
+.toast{z-index:120!important;position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;z-index:50;font-size:14px;max-width:90vw}
+</style>
+<div class="mask hidden" id="edMask">
+ <form class="dlg" id="edForm">
+  <h3 id="edTitle">新增</h3>
+  <label for="fName">名字 / 暱稱</label><input type="text" id="fName" required>
+  <label for="fHandle">IG 帳號（可貼上帳號或網址）</label><input type="text" id="fHandle" placeholder="例如 @username" autocomplete="off" autocapitalize="off">
+  <label for="fTags">標籤（用逗號或空白分隔）</label><input type="text" id="fTags" placeholder="例如 甜美 健身 旅遊">
+  <label for="fNote">備註</label><textarea id="fNote"></textarea>
+  <label class="ck"><input type="checkbox" id="fFav"> 加入最愛</label>
+  <div class="row">
+   <button type="button" class="btn danger l hidden" id="edDel">刪除</button>
+   <button type="button" class="btn" id="edCancel">取消</button>
+   <button type="submit" class="btn pri">儲存</button>
+  </div>
+ </form>
+</div>
+
+<div class="mask hidden" id="cfMask" style="z-index:110">
+ <div class="dlg"><h3 id="cfT"></h3><p id="cfM" style="margin:0;color:var(--muted)"></p>
+  <div class="row"><button class="btn" id="cfNo">取消</button><button class="btn pri" id="cfYes">確定</button></div></div>
+</div>
+
+<div class="mask hidden" id="mnMask">
+ <div class="dlg"><h3>備份</h3>
+  <p style="margin:0 0 6px;color:var(--muted)" id="mnUse"></p>
+  <p style="margin:0;color:var(--muted);font-size:14px">匯出會產生一個 .zip 檔，裡面有所有人、照片和影片。換裝置時在新裝置上「匯入」就能還原（舊的 .json 備份也能匯入）。</p>
+  <div class="row">
+   <button class="btn l" id="mnClose">關閉</button>
+   <button class="btn" id="mnPw">更改密碼</button>
+   <label class="btn">匯入<input type="file" id="imp" accept=".zip,.json,application/zip,application/json" hidden></label>
+   <button class="btn pri" id="exp">匯出備份</button>
+  </div></div>
+</div>
+<div class="mask hidden" id="dlMask" style="z-index:115">
+ <div class="dlg"><h3 id="dlT">檔案已準備好</h3><p id="dlM" style="margin:0;color:var(--muted);word-break:break-all"></p>
+  <div class="row"><button class="btn" id="dlX">取消</button><button class="btn pri" id="dlGo">儲存檔案</button></div></div>
+</div>
+<div class="toast hidden" id="toast"></div>
+
+<script>
+{
+const $=s=>document.getElementById(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+let db,people=[],photos=[],cur=null,tagF='',favOnly=false,lbList=[],lbI=0;
+const urls=new Map();
+const url=p=>{if(!urls.has(p.id))urls.set(p.id,URL.createObjectURL(p.blob));return urls.get(p.id)};
+const isV=p=>p.kind==='video';
+const turl=p=>{if(!isV(p))return url(p);if(!p.thumb)return '';const k='t'+p.id;if(!urls.has(k))urls.set(k,URL.createObjectURL(p.thumb));return urls.get(k)};
+const extOf=p=>!isV(p)?'jpg':/quicktime/.test(p.mime)?'mov':/webm/.test(p.mime)?'webm':'mp4';
+const fmtD=d=>d&&isFinite(d)?`${Math.floor(d/60)}:${String(Math.round(d%60)).padStart(2,'0')}`:'';
+const lab=l=>{const v=l.filter(isV).length;return v?`${l.length-v} 張・${v} 部影片`:`${l.length} 張`};
+
+function toast(m){const t=$('toast');t.textContent=m;t.classList.remove('hidden');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.add('hidden'),2600)}
+function ask(t,m){return new Promise(r=>{$('cfT').textContent=t;$('cfM').textContent=m;$('cfMask').classList.remove('hidden');
+ const done=v=>{$('cfMask').classList.add('hidden');$('cfYes').onclick=$('cfNo').onclick=null;r(v)};
+ $('cfYes').onclick=()=>done(true);$('cfNo').onclick=()=>done(false)})}
+
+// ---- IndexedDB ----
+function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open('glam-album',1);
+ r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('people',{keyPath:'id'});d.createObjectStore('photos',{keyPath:'id'}).createIndex('personId','personId')};
+ r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+const rq=r=>new Promise((res,rej)=>{r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const st=(s,m='readonly')=>db.transaction(s,m).objectStore(s);
+const put=(s,v)=>rq(st(s,'readwrite').put(v));
+const del=(s,k)=>rq(st(s,'readwrite').delete(k));
+
+// ---- helpers ----
+const hue=s=>{let h=0;for(const c of s)h=(h*31+c.codePointAt(0))%360;return h};
+const phOf=id=>photos.filter(p=>p.personId===id).sort((a,b)=>(isV(a)-isV(b))||(!!b.fav-!!a.fav)||(b.added-a.added));
+function coverOf(p){const l=phOf(p.id);return l.find(x=>x.id===p.coverId)||l[0]}
+function parseHandle(s){s=(s||'').trim();const m=s.match(/instagram\.com\/([A-Za-z0-9._]+)/);if(m)s=m[1];return s.replace(/^@/,'').replace(/[^A-Za-z0-9._]/g,'')}
+const parseTags=s=>[...new Set((s||'').split(/[,，、\s]+/).map(t=>t.replace(/^#/,'').trim()).filter(Boolean))];
+
+// ---- render list ----
+function render(){
+ const q=$('q').value.trim().toLowerCase();
+ const tc={};people.forEach(p=>p.tags.forEach(t=>tc[t]=(tc[t]||0)+1));
+ const all=Object.keys(tc).sort((a,b)=>tc[b]-tc[a]||a.localeCompare(b,'zh-Hant'));
+ if(tagF&&!all.includes(tagF))tagF='';
+ $('tags').innerHTML=[`<button class="chip ${!tagF&&!favOnly?'on':''}" data-t="">全部</button>`,`<button class="chip ${favOnly?'on':''}" data-f="1">★ 最愛</button>`,...all.map(t=>`<button class="chip ${t===tagF?'on':''}" data-t="${esc(t)}">#${esc(t)} <span class="cn">${tc[t]}</span></button>`)].join('');
+ let l=people.filter(p=>(!favOnly||p.fav)&&(!tagF||p.tags.includes(tagF))&&(!q||[p.name,p.handle,p.note,...p.tags].join(' ').toLowerCase().includes(q)));
+ const cnt=id=>photos.filter(x=>x.personId===id).length;
+ const s=$('sort').value;
+ const by=s==='name'?(a,b)=>a.name.localeCompare(b.name,'zh-Hant'):s==='cnt'?(a,b)=>cnt(b.id)-cnt(a.id):(a,b)=>b.updated-a.updated;
+ l.sort((a,b)=>(!!b.fav-!!a.fav)||by(a,b));
+ $('count').textContent=`${people.length} 位・${lab(photos)}`;
+ $('grid').innerHTML=l.map(p=>{const c=coverOf(p),h=hue(p.name);
+  const cu=c&&turl(c);
+  return `<button class="card" data-id="${esc(p.id)}">${cu?`<img class="cov" src="${cu}" alt="">`:`<div class="ph" style="background:linear-gradient(150deg,hsl(${h} 60% 62%),hsl(${(h+40)%360} 55% 42%))">${esc([...p.name][0]||'?')}</div>`}
+  <span class="pc">${lab(photos.filter(x=>x.personId===p.id))}</span>${p.fav?'<span class="fav">★</span>':''}
+  <div class="meta"><div class="nm">${esc(p.name)}</div><div class="hd">${p.handle?'@'+esc(p.handle):'&nbsp;'}</div></div></button>`}).join('');
+ $('empty').classList.toggle('hidden',l.length>0);
+ if(!people.length)$('empty').innerHTML='<b>還沒有收藏</b>按右上角「＋ 新增」建立第一位，再把照片丟進去。';
+ else if(!l.length)$('empty').innerHTML='<b>找不到</b>換個關鍵字或標籤試試。';
+}
+
+// ---- person view ----
+let tab='p';
+const tabList=()=>phOf(cur.id).filter(x=>tab==='v'?isV(x):!isV(x));
+function openView(id){cur=people.find(p=>p.id===id);if(!cur)return;{const l=phOf(id);tab=!l.some(x=>!isV(x))&&l.some(isV)?'v':'p'}renderView();$('view').classList.remove('hidden');$('view').scrollTop=0;document.body.style.overflow='hidden'}
+let sel=null;
+function setSel(on){sel=on?new Set():null;renderView()}
+function updAct(){if(!sel){$('act').classList.add('hidden');return}const n=sel.size,all=tabList().length;$('act').classList.remove('hidden');$('actN').textContent=`已選 ${n} 個`;$('actAll').textContent=n&&n===all?'全不選':'全選';['actFav','actUnfav','actDel'].forEach(k=>$(k).disabled=!n)}
+function closeView(){sel=null;updAct();cur=null;$('view').classList.add('hidden');document.body.style.overflow='';render()}
+function renderView(){
+ const p=cur;$('vName').textContent=p.name;$('vFav').textContent=p.fav?'★':'☆';
+ $('vInfo').innerHTML=(p.handle?`<a href="https://www.instagram.com/${esc(p.handle)}/" target="_blank" rel="noopener">開啟 IG @${esc(p.handle)} ↗</a>`:'')+p.tags.map(t=>`<span class="tg">#${esc(t)}</span>`).join('');
+ $('vMemo').textContent=p.note||'';
+ const l=phOf(p.id),cv=coverOf(p);
+ const ps=l.filter(x=>!isV(x)),vs=l.filter(isV),fc=a=>{const n=a.filter(x=>x.fav).length;return n?` ♥${n}`:''};
+ $('tabP').textContent=`照片 ${ps.length}${fc(ps)}`;$('tabV').textContent=`影片 ${vs.length}${fc(vs)}`;
+ $('tabP').classList.toggle('on',tab==='p');$('tabV').classList.toggle('on',tab==='v');
+ $('tabP').setAttribute('aria-selected',tab==='p');$('tabV').setAttribute('aria-selected',tab==='v');
+ const t=tab==='v'?vs:ps;
+ $('photos').classList.toggle('sel',!!sel);$('selBtn').classList.toggle('on',!!sel);$('selBtn').textContent=sel?'取消選擇':'選擇';
+ $('photos').innerHTML=t.length?t.map((x,i)=>`<button data-i="${i}" data-id="${esc(x.id)}"${sel&&sel.has(x.id)?' class="picked"':''}><span class="ck2">✓</span>${turl(x)?`<img src="${turl(x)}" alt="" loading="lazy">`:'<div class="nv">▶</div>'}${isV(x)?`<span class="vd">▶ ${fmtD(x.dur)}</span>`:''}${cv&&cv.id===x.id?'<span class="cv">封面</span>':''}<span class="hf${x.fav?' on':''}" role="button" aria-label="${x.fav?'取消最愛':'加入最愛'}">${x.fav?'♥':'♡'}</span></button>`).join(''):`<div class="sec none">還沒有${tab==='v'?'影片':'照片'}</div>`;
+ updAct();
+}
+async function touch(p){p.updated=Date.now();await put('people',p)}
+
+// ---- upload ----
+function loadImg(f){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(f)})}
+async function shrink(f){
+ let b;try{b=await createImageBitmap(f,{imageOrientation:'from-image'})}catch(e){b=await loadImg(f)}
+ const sc=Math.min(1,1800/Math.max(b.width,b.height)),w=Math.round(b.width*sc),h=Math.round(b.height*sc);
+ const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(b,0,0,w,h);
+ const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.88));if(!blob)throw 0;return{blob,w,h}}
+function videoThumb(f){return new Promise((res,rej)=>{const v=document.createElement('video'),u=URL.createObjectURL(f);let done=false;
+ const end=(ok,val)=>{if(done)return;done=true;URL.revokeObjectURL(u);ok?res(val):rej()};
+ v.muted=true;v.playsInline=true;v.preload='auto';v.onerror=()=>end(false);
+ v.onloadeddata=()=>{v.currentTime=Math.min(1,(v.duration||0)/3)};
+ v.onseeked=()=>{const W=v.videoWidth,H=v.videoHeight;if(!W)return end(false);const sc=Math.min(1,800/Math.max(W,H)),c=document.createElement('canvas');c.width=Math.round(W*sc);c.height=Math.round(H*sc);
+  c.getContext('2d').drawImage(v,0,0,c.width,c.height);c.toBlob(b=>b?end(true,{thumb:b,w:W,h:H,dur:v.duration}):end(false),'image/jpeg',.82)};
+ setTimeout(()=>end(false),15000);v.src=u;v.load()})}
+async function addFiles(files){
+ if(!cur)return;const fs=[...files].filter(f=>/^(image|video)\//.test(f.type)||/\.(heic|heif|mov|mp4|m4v|webm)$/i.test(f.name));if(!fs.length)return;
+ let ok=0,bad=0,nv=0;toast(`處理中… 0/${fs.length}`);
+ for(const f of fs){try{const vid=f.type.startsWith('video/')||/\.(mov|mp4|m4v|webm)$/i.test(f.name);let ph;
+  if(vid){let t={};try{t=await videoThumb(f)}catch(e){}ph={id:uid(),personId:cur.id,kind:'video',mime:f.type||'video/mp4',blob:new Blob([f],{type:f.type||'video/mp4'}),thumb:t.thumb||null,w:t.w,h:t.h,dur:t.dur,added:Date.now()}}
+  else{const{blob,w,h}=await shrink(f);ph={id:uid(),personId:cur.id,blob,w,h,added:Date.now()}}await put('photos',ph);photos.push(ph);ok++;if(isV(ph))nv++;toast(`處理中… ${ok}/${fs.length}`)}catch(e){bad++}}
+ if(ok)tab=nv===ok?'v':nv===0?'p':tab;
+ if(!cur.coverId){const c=phOf(cur.id).at(-1);if(c)cur.coverId=c.id}
+ await touch(cur);renderView();toast(`已加入 ${ok} 個檔案`+(bad?`，${bad} 個無法讀取或空間不足（HEIC 照片請先轉成 JPG）`:''));
+}
+
+// ---- zip download (store-only zip, no library) ----
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=u=>{let c=~0;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return ~c>>>0};
+async function makeZip(files,prog){ // files: [{name, blob}] — stored (no compression), media stays as Blob
+ const enc=new TextEncoder(),parts=[],cen=[];let off=0;
+ const d=new Date(),tm=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1),dt=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate();
+ for(let i=0;i<files.length;i++){const f=files[i],n=enc.encode(f.name),c=crc32(new Uint8Array(await f.blob.arrayBuffer())),sz=f.blob.size;
+  if(prog)prog(i+1,files.length);
+  const h=new DataView(new ArrayBuffer(30));
+  h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x800,true);h.setUint16(10,tm,true);h.setUint16(12,dt,true);h.setUint32(14,c,true);h.setUint32(18,sz,true);h.setUint32(22,sz,true);h.setUint16(26,n.length,true);
+  parts.push(h,n,f.blob);
+  const e=new DataView(new ArrayBuffer(46));
+  e.setUint32(0,0x02014b50,true);e.setUint16(4,20,true);e.setUint16(6,20,true);e.setUint16(8,0x800,true);e.setUint16(12,tm,true);e.setUint16(14,dt,true);e.setUint32(16,c,true);e.setUint32(20,sz,true);e.setUint32(24,sz,true);e.setUint16(28,n.length,true);e.setUint32(42,off,true);
+  cen.push(e,n);off+=30+n.length+sz;
+  if(off>0xFFFFFFFF)throw new Error('檔案總大小超過 4GB，請分批刪減影片後再匯出')}
+ const cs=cen.reduce((s,x)=>s+x.byteLength,0),z=new DataView(new ArrayBuffer(22));
+ z.setUint32(0,0x06054b50,true);z.setUint16(8,files.length,true);z.setUint16(10,files.length,true);z.setUint32(12,cs,true);z.setUint32(16,off,true);
+ return new Blob([...parts,...cen,z],{type:'application/zip'})}
+async function readZip(file){
+ const tail=new DataView(await file.slice(Math.max(0,file.size-65557)).arrayBuffer());
+ let p=-1;for(let i=tail.byteLength-22;i>=0;i--)if(tail.getUint32(i,true)===0x06054b50){p=i;break}
+ if(p<0)throw new Error('zip 檔損壞');
+ const cnt=tail.getUint16(p+10,true),cs=tail.getUint32(p+12,true),co=tail.getUint32(p+16,true);
+ const cd=new DataView(await file.slice(co,co+cs).arrayBuffer()),dec=new TextDecoder(),out={};let q=0;
+ for(let i=0;i<cnt;i++){const m=cd.getUint16(q+10,true),sz=cd.getUint32(q+20,true),nl=cd.getUint16(q+28,true),el=cd.getUint16(q+30,true),cl=cd.getUint16(q+32,true),lo=cd.getUint32(q+42,true);
+  const name=dec.decode(new Uint8Array(cd.buffer,q+46,nl));
+  if(m!==0)throw new Error('這個 zip 被重新壓縮過，請用原本匯出的檔案');
+  const lh=new DataView(await file.slice(lo,lo+30).arrayBuffer()),ds=lo+30+lh.getUint16(26,true)+lh.getUint16(28,true);
+  out[name]=file.slice(ds,ds+sz);q+=46+nl+el+cl}
+ return out}
+const safe=s=>String(s).replace(/[\\/:*?"<>|]/g,'_').trim()||'未命名';
+const mb=n=>n>=1073741824?(n/1073741824).toFixed(2)+' GB':(n/1048576).toFixed(1)+' MB';
+const ymd=()=>{const d=new Date();return `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`};
+const isMobile=()=>/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+async function saveFile(blob,name){
+ const f=new File([blob],name,{type:blob.type||'application/octet-stream'});
+ if(isMobile()&&navigator.canShare&&navigator.share){try{if(navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e&&e.name==='AbortError')return}}
+ const a=document.createElement('a'),u=URL.createObjectURL(f);a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),120000);
+ toast(`已開始下載 ${name}`)}
+let pend=null;
+function offerSave(blob,name,title){pend={blob,name};$('mnMask').classList.add('hidden');$('dlT').textContent=title;$('dlM').textContent=`${name}（${mb(blob.size)}）`;$('dlMask').classList.remove('hidden');$('toast').classList.add('hidden')}
+$('dlGo').onclick=async()=>{const p=pend;pend=null;$('dlMask').classList.add('hidden');if(p)try{await saveFile(p.blob,p.name)}catch(e){toast('儲存失敗：'+(e.message||e))}};
+$('dlX').onclick=()=>{pend=null;$('dlMask').classList.add('hidden')};
+async function downloadAll(){
+ const l=phOf(cur.id);if(!l.length){toast('這裡還沒有照片');return}
+ try{const nm=safe(cur.name);let fi=0,oi=0;
+  const files=l.map(x=>{const num=String(x.fav?++fi:++oi).padStart(3,'0');return{name:`${nm}-${x.fav?'最愛-':''}${num}.${extOf(x)}`,blob:x.blob}});
+  const zip=await makeZip(files,(i,n)=>toast(`打包中… ${i}/${n}`));
+  offerSave(zip,`${nm}.zip`,`${l.length} 個檔案已打包好`)}catch(e){toast('打包失敗：'+(e.message||e))}}
+
+// ---- lightbox ----
+function openLb(i){lbList=tabList();lbI=i;$('lbs').innerHTML=lbList.map(x=>isV(x)?`<div><video src="${url(x)}" controls playsinline preload="metadata"${x.thumb?` poster="${turl(x)}"`:''}></video></div>`:`<div><img src="${url(x)}" alt=""></div>`).join('');$('lb').classList.remove('bare','hidden');playing=i;playCur();requestAnimationFrame(()=>go(i,'instant'))}
+function lbLabel(){$('lbIdx').textContent=`${lbI+1} / ${lbList.length}`;const f=lbList[lbI]?.fav;$('lbFav').textContent=f?'♥ 已最愛':'♡ 最愛'}
+function go(i,b='smooth'){lbI=Math.max(0,Math.min(lbList.length-1,i));$('lbs').children[lbI]?.scrollIntoView({behavior:b,inline:'center',block:'nearest'});lbLabel()}
+const pauseAll=()=>document.querySelectorAll('#lbs video').forEach(v=>v.pause());
+let playing=-1,stT;
+function playCur(){pauseAll();const v=$('lbs').children[lbI]?.querySelector('video');if(!v)return;
+ v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})})}
+function closeLb(){pauseAll();$('lbs').innerHTML='';$('lb').classList.add('hidden');renderView()}
+
+// ---- edit ----
+let editing=null;
+function openEd(p){editing=p;$('edTitle').textContent=p?'編輯':'新增';$('fName').value=p?.name||'';$('fHandle').value=p?.handle?'@'+p.handle:'';$('fTags').value=(p?.tags||[]).join(' ');$('fNote').value=p?.note||'';$('fFav').checked=!!p?.fav;$('edDel').classList.toggle('hidden',!p);$('edMask').classList.remove('hidden');setTimeout(()=>$('fName').focus(),50)}
+const closeEd=()=>$('edMask').classList.add('hidden');
+
+// ---- backup ----
+const toData=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
+function fromData(d){const[h,s]=d.split(',');const bin=atob(s),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:(h.match(/:(.*?);/)||[])[1]||'image/jpeg'})}
+async function exportAll(){
+ if(!people.length){toast('還沒有資料可以匯出');return}
+ try{const files=[],meta=[];
+  for(const p of photos){const m={id:p.id,personId:p.personId,w:p.w,h:p.h,added:p.added,fav:!!p.fav,kind:p.kind,mime:p.mime,dur:p.dur,file:`media/${p.id}.${extOf(p)}`};
+   files.push({name:m.file,blob:p.blob});
+   if(p.thumb){m.thumbFile=`media/${p.id}-thumb.jpg`;files.push({name:m.thumbFile,blob:p.thumb})}
+   meta.push(m)}
+  files.unshift({name:'backup.json',blob:new Blob([JSON.stringify({app:'glam-album',v:2,people,photos:meta})],{type:'application/json'})});
+  const zip=await makeZip(files,(i,n)=>toast(`打包備份中… ${i}/${n}`));
+  offerSave(zip,`收藏冊備份-${ymd()}.zip`,'備份已準備好')}
+ catch(e){toast('匯出失敗：'+(e.message||e))}}
+async function importAll(f){
+ try{let j,get=()=>null;
+  if(/\.zip$/i.test(f.name)||/zip/.test(f.type)){const z=await readZip(f);if(!z['backup.json'])throw new Error('zip 裡找不到 backup.json');j=JSON.parse(await z['backup.json'].text());get=n=>z[n]||null}
+  else j=JSON.parse(await f.text());
+  if(!j||j.app!=='glam-album')throw 0;
+  for(const p of j.people)await put('people',p);
+  let i=0,miss=0;
+  for(const x of j.photos){i++;if(i%5===0||i===j.photos.length)toast(`匯入中… ${i}/${j.photos.length}`);
+   const r={id:x.id,personId:x.personId,w:x.w,h:x.h,added:x.added,fav:!!x.fav,kind:x.kind,mime:x.mime,dur:x.dur};
+   if(x.file){const b=get(x.file);if(!b){miss++;continue}
+    r.blob=new Blob([b],{type:x.mime||(x.kind==='video'?'video/mp4':'image/jpeg')});const t=x.thumbFile&&get(x.thumbFile);r.thumb=t?new Blob([t],{type:'image/jpeg'}):null}
+   else{r.blob=fromData(x.data);r.thumb=x.thumb?fromData(x.thumb):null}
+   await put('photos',r)}
+  await load();$('mnMask').classList.add('hidden');toast(`已匯入 ${j.people.length} 位、${j.photos.length-miss} 個檔案`+(miss?`（${miss} 個缺檔）`:''))}
+ catch(e){toast(e&&e.message?'匯入失敗：'+e.message:'這個檔案不是收藏冊的備份')}}
+
+async function load(){people=await rq(st('people').getAll());photos=await rq(st('photos').getAll());people.forEach(p=>{p.tags=p.tags||[]});render()}
+
+// ---- events ----
+$('q').oninput=render;$('sort').onchange=render;
+$('tags').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;if(b.dataset.f){favOnly=!favOnly;tagF=''}else{tagF=b.dataset.t;favOnly=false}render()};
+$('grid').onclick=e=>{const c=e.target.closest('.card');if(c)openView(c.dataset.id)};
+$('addBtn').onclick=()=>openEd(null);
+$('back').onclick=closeView;
+$('vEdit').onclick=()=>openEd(cur);
+document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('.tab');if(b&&b.dataset.k!==tab){tab=b.dataset.k;if(sel)sel.clear();renderView()}};
+$('selBtn').onclick=()=>setSel(!sel);
+$('actX').onclick=()=>setSel(false);
+$('actAll').onclick=()=>{const l=tabList();if(sel.size===l.length)sel.clear();else l.forEach(x=>sel.add(x.id));renderView()};
+async function bulkFav(v){const l=photos.filter(x=>sel.has(x.id));for(const x of l){x.fav=v;await put('photos',x)}await touch(cur);const n=l.length;setSel(false);toast(v?`已將 ${n} 個加入最愛`:`已將 ${n} 個取消最愛`)}
+$('actFav').onclick=()=>bulkFav(true);
+$('actUnfav').onclick=()=>bulkFav(false);
+$('actDel').onclick=async()=>{const l=photos.filter(x=>sel.has(x.id));if(!l.length)return;
+ if(!await ask(`刪除 ${l.length} 個？`,'刪了就救不回來（除非你有備份）。'))return;
+ for(const x of l){await del('photos',x.id)}const ids=new Set(l.map(x=>x.id));photos=photos.filter(x=>!ids.has(x.id));
+ if(ids.has(cur.coverId))cur.coverId=null;await touch(cur);setSel(false);toast(`已刪除 ${l.length} 個`)};
+$('vDl').onclick=()=>downloadAll().catch(()=>toast('下載失敗，請再試一次'));
+$('vFav').onclick=async()=>{cur.fav=!cur.fav;await put('people',cur);renderView()};
+$('file').onchange=e=>{addFiles(e.target.files);e.target.value=''};
+const dz=$('drop');
+['dragenter','dragover'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.add('over')}));
+['dragleave','drop'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.remove('over')}));
+dz.addEventListener('drop',e=>addFiles(e.dataTransfer.files));
+async function togglePhotoFav(x){x.fav=!x.fav;await put('photos',x);await touch(cur);return x.fav}
+$('photos').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;
+ if(sel){const id=b.dataset.id;sel.has(id)?sel.delete(id):sel.add(id);b.classList.toggle('picked',sel.has(id));updAct();return}
+ if(e.target.closest('.hf')){const f=await togglePhotoFav(tabList()[i]);renderView();toast(f?'已加入最愛':'已取消最愛');return}
+ openLb(i)};
+$('edCancel').onclick=closeEd;
+$('edForm').onsubmit=async e=>{e.preventDefault();const name=$('fName').value.trim();if(!name)return;
+ const p=editing||{id:uid(),created:Date.now(),coverId:null};
+ Object.assign(p,{name,handle:parseHandle($('fHandle').value),tags:parseTags($('fTags').value),note:$('fNote').value.trim(),fav:$('fFav').checked,updated:Date.now()});
+ await put('people',p);if(!editing)people.push(p);closeEd();
+ if(editing&&cur)renderView();else openView(p.id);render()};
+$('edDel').onclick=async()=>{const p=editing;const n=phOf(p.id).length;
+ if(!await ask(`刪除「${p.name}」？`,`連同 ${n} 張照片一起刪除，刪了就救不回來（除非你有備份）。`))return;
+ for(const x of phOf(p.id)){await del('photos',x.id)}await del('people',p.id);
+ photos=photos.filter(x=>x.personId!==p.id);people=people.filter(x=>x.id!==p.id);closeEd();closeView();toast('已刪除')};
+$('lbClose').onclick=closeLb;
+$('lbs').addEventListener('click',e=>{if(e.target.tagName==='IMG')$('lb').classList.toggle('bare')});$('lbPrev').onclick=()=>go(lbI-1);$('lbNext').onclick=()=>go(lbI+1);
+$('lbs').addEventListener('scroll',()=>{const w=$('lbs').clientWidth;if(w){const n=Math.round($('lbs').scrollLeft/w);if(n!==lbI)pauseAll();lbI=n;lbLabel();clearTimeout(stT);stT=setTimeout(()=>{if(lbI!==playing){playing=lbI;playCur()}},150)}},{passive:true});
+$('lbFav').onclick=async()=>{const f=await togglePhotoFav(lbList[lbI]);lbLabel();toast(f?'已加入最愛':'已取消最愛')};
+$('lbCover').onclick=async()=>{cur.coverId=lbList[lbI].id;await touch(cur);toast('已設為封面')};
+$('lbSave').onclick=()=>{const x=lbList[lbI];saveFile(x.blob,`${safe(cur.name)}-${lbI+1}.${extOf(x)}`).catch(e=>toast('儲存失敗：'+(e.message||e)))};
+$('lbDel').onclick=async()=>{if(!await ask('刪除這張照片？','刪了就救不回來（除非你有備份）。'))return;
+ const x=lbList[lbI];await del('photos',x.id);photos=photos.filter(p=>p.id!==x.id);
+ if(cur.coverId===x.id)cur.coverId=null;await touch(cur);
+ if(lbList.length<=1){closeLb();return}openLb(Math.min(lbI,lbList.length-2))};
+document.addEventListener('keydown',e=>{
+ if(!$('lock').classList.contains('hidden'))return;
+ if(!$('lb').classList.contains('hidden')){if(e.key==='ArrowLeft')go(lbI-1);if(e.key==='ArrowRight')go(lbI+1);if(e.key==='Escape')closeLb();return}
+ if(e.key==='Escape'){if(!$('cfMask').classList.contains('hidden'))return;if(!$('edMask').classList.contains('hidden'))closeEd();else if(sel)setSel(false);else if(!$('mnMask').classList.contains('hidden'))$('mnMask').classList.add('hidden');else if(cur)closeView()}});
+$('menuBtn').onclick=async()=>{$('mnUse').textContent=`目前 ${people.length} 位、${photos.length} 個檔案`;
+ try{const e=await navigator.storage.estimate();$('mnUse').textContent+=`，約佔 ${(e.usage/1048576).toFixed(1)} MB`}catch(e){}
+ $('mnMask').classList.remove('hidden')};
+$('mnClose').onclick=()=>$('mnMask').classList.add('hidden');
+$('exp').onclick=exportAll;
+$('imp').onchange=e=>{if(e.target.files[0])importAll(e.target.files[0]);e.target.value=''};
+document.querySelectorAll('.mask').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.add('hidden')}));
+
+let started=false;
+async function start(){if(started)return;started=true;
+ try{db=await openDB();try{await navigator.storage?.persist?.()}catch(e){}await load()}
+ catch(e){$('grid').innerHTML='';$('empty').classList.remove('hidden');$('empty').innerHTML='<b>這個瀏覽器沒辦法存資料</b>請用 Chrome 或 Safari 一般模式開啟（無痕模式不行）。'}}
+
+// ---- password lock (per browser; hash only, never the password itself) ----
+const PWK='glam_album_pw',UNK='glam_album_unlocked',IDLE=5*60*1000;
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+const ss={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}},del:k=>{try{sessionStorage.removeItem(k)}catch(e){}}};
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function derive(pw,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);
+ return hex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(salt),iterations:200000},k,256))}
+const stored=()=>{try{return JSON.parse(ls.get(PWK)||'null')}catch(e){return null}};
+async function savePw(pw){const salt=hex(crypto.getRandomValues(new Uint8Array(16)));ls.set(PWK,JSON.stringify({salt,hash:await derive(pw,salt)}))}
+async function checkPw(pw){const s=stored();return !!s&&await derive(pw,s.salt)===s.hash}
+let lkMode='enter';
+function showLock(mode){lkMode=mode||(stored()?'enter':'set');
+ const set=lkMode==='set',chg=lkMode==='change';
+ $('lkMsg').textContent=set?'第一次使用，請設定密碼（至少 4 個字）':chg?'更改密碼':'請輸入密碼';
+ $('lkOld').classList.toggle('hidden',!chg);$('lkPw2').classList.toggle('hidden',!(set||chg));
+ $('lkPw').placeholder=set||chg?'新密碼':'密碼';$('lkGo').textContent=set?'設定並進入':chg?'儲存新密碼':'解鎖';
+ $('lkForgot').classList.toggle('hidden',lkMode!=='enter');$('lkCancel').classList.toggle('hidden',!chg);
+ ['lkOld','lkPw','lkPw2'].forEach(k=>$(k).value='');$('lkErr').textContent='';
+ if(!chg){pauseAll();$('lb').classList.add('hidden')}
+ $('lock').classList.remove('hidden');setTimeout(()=>$(chg?'lkOld':'lkPw').focus(),50)}
+function unlock(){ss.set(UNK,'1');$('lock').classList.add('hidden');start()}
+function lockNow(){ss.del(UNK);showLock('enter')}
+$('lkForm').onsubmit=async e=>{e.preventDefault();const pw=$('lkPw').value,err=t=>{$('lkErr').textContent=t};
+ if(!crypto?.subtle){err('這個瀏覽器不支援加密功能，請用 Chrome 或 Safari 開啟');return}
+ $('lkGo').disabled=true;
+ try{
+  if(lkMode==='enter'){if(await checkPw(pw))unlock();else{err('密碼不對');$('lkPw').select()}}
+  else{
+   if(lkMode==='change'&&!await checkPw($('lkOld').value)){err('目前的密碼不對');return}
+   if(pw.length<4){err('密碼至少要 4 個字');return}
+   if(pw!==$('lkPw2').value){err('兩次輸入的密碼不一樣');return}
+   await savePw(pw);if(lkMode==='change'){$('lock').classList.add('hidden');toast('密碼已更改')}else unlock()}
+ }finally{$('lkGo').disabled=false}};
+$('lkCancel').onclick=()=>$('lock').classList.add('hidden');
+$('lkForgot').onclick=async()=>{
+ if(!await ask('忘記密碼？','只能清除這個瀏覽器裡所有的收藏（人、照片、影片）再重新設定密碼。有匯出過備份的話，重設後可以用「匯入」還原。'))return;
+ if(!await ask('確定全部清除？','這個動作沒辦法復原。'))return;
+ try{db?.close()}catch(e){}ls.del(PWK);ss.del(UNK);
+ const r=indexedDB.deleteDatabase('glam-album');r.onsuccess=r.onerror=r.onblocked=()=>location.reload()};
+$('lockBtn').onclick=lockNow;
+$('mnPw').onclick=()=>{$('mnMask').classList.add('hidden');showLock('change')};
+let hiddenAt=0;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else if(hiddenAt&&Date.now()-hiddenAt>IDLE&&stored())lockNow()});
+if(stored()&&ss.get(UNK)==='1')unlock();else showLock();
+}
+</script>
+</body>
+</html>

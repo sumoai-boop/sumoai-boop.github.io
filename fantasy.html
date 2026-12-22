@@ -1,0 +1,1993 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#FFFFFF">
+<title>夢幻籃球</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FFFFFF; --card:#FFFFFF; --card2:#F5F6F8; --line:#E8EAEE; --line2:#D6DAE0;
+  --ink:#16181D; --ink2:#5B6270; --ink3:#8A919D;
+  --me:#D9621C; --me2:#C2540F; --op:#3B7BD0; --meSoft:#FFF2E8; --meLine:#F4CDB0;
+  --win:#1F9D5C; --loss:#D9443B; --tie:#8A919D;
+  --shadow:0 1px 2px rgba(16,24,40,.05),0 1px 3px rgba(16,24,40,.04);
+  --sans:'Noto Sans TC',system-ui,-apple-system,sans-serif; --mono:'Barlow Condensed',ui-monospace,monospace; --disp:'Bebas Neue','Oswald',Impact,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);min-height:100vh;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:0 28px 120px}
+.hidden{display:none!important}
+.num{font-family:var(--mono)}
+
+/* header */
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 0 6px}
+.back{font-size:13px;color:var(--ink2);text-decoration:none}
+.back:hover{color:var(--me2)}
+.top-r{display:flex;align-items:center;gap:8px;position:relative}
+.brand{display:flex;align-items:flex-end;gap:14px;margin:12px 0 4px;flex-wrap:wrap}
+.brand h1{font-weight:900;font-size:clamp(32px,5vw,44px);letter-spacing:.06em;line-height:1}
+.brand .kick{font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;color:var(--me2);padding-bottom:6px}
+.lgs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 2px}
+.lg{display:flex;align-items:center;gap:9px;border:1px solid var(--line2);background:var(--card);border-radius:14px;padding:9px 14px 9px 11px;cursor:pointer;text-align:left;transition:border-color .15s,background .15s}
+.lg:hover{border-color:var(--ink3)}
+.lg .ball{width:26px;height:26px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-family:var(--disp);font-size:14px;background:var(--line);color:var(--ink2)}
+.lg .nm{font-weight:700;font-size:14.5px;line-height:1.2}
+.lg .mt{font-family:var(--mono);font-size:10.5px;color:var(--ink3);margin-top:2px;letter-spacing:.04em}
+.lg.on{border-color:var(--me);background:var(--meSoft)}
+.lg.on .ball{background:var(--me);color:#fff}
+.lg.add{border-style:dashed;color:var(--ink2);font-size:13.5px;padding:9px 14px}
+.sub{color:var(--ink2);font-size:13.5px;margin-top:6px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sub a{color:var(--ink2);text-decoration:none;border-bottom:1px dashed var(--line2)}
+.sub a:hover{color:var(--me2);border-color:var(--me2)}
+
+.btn{font-weight:500;font-size:14px;border:1px solid var(--line2);background:var(--card);color:var(--ink);padding:8px 15px;border-radius:999px;cursor:pointer;transition:border-color .15s,background .15s,transform .1s;white-space:nowrap}
+.btn:hover{border-color:var(--ink2)}
+.btn:active{transform:scale(.97)}
+.btn.pri{background:var(--me);border-color:var(--me);color:#fff}
+.btn.pri:hover{background:var(--me2);border-color:var(--me2)}
+.btn.danger{color:var(--loss);border-color:#F2C6C2}
+.btn.danger:hover{background:var(--loss);color:#fff;border-color:var(--loss)}
+.btn.icon{padding:8px 12px;line-height:1}
+.btn.sm{font-size:12.5px;padding:5px 11px}
+
+.sync{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--ink2);border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;cursor:pointer}
+.sync .dot{width:7px;height:7px;border-radius:50%;background:var(--win)}
+.sync.dirty .dot{background:var(--me);animation:pulse 1.2s infinite}
+.sync.busy .dot{background:var(--op);animation:pulse .8s infinite}
+.sync.err .dot{background:var(--loss)}
+.sync.demo .dot{background:var(--ink3)}
+.sync.err{color:#B42318;border-color:#F2C6C2}
+@keyframes pulse{50%{opacity:.35}}
+.menu{position:absolute;right:0;top:calc(100% + 6px);background:var(--card2);border:1px solid var(--line2);border-radius:12px;padding:6px;min-width:210px;display:none;z-index:40;box-shadow:0 12px 34px rgba(16,24,40,.14)}
+.menu.open{display:block}
+.menu button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-radius:8px;font-size:13.5px;cursor:pointer}
+.menu button:hover{background:var(--line)}
+
+.demo-bar{display:none;margin:12px 0 0;background:#FFF6EA;border:1px solid #F5D3A8;color:#8A4B0F;border-radius:12px;padding:10px 14px;font-size:13px;align-items:center;justify-content:space-between;gap:10px}
+.demo-bar.on{display:flex}
+.demo-bar button{background:none;border:1px solid #E2B47F;color:#8A4B0F;border-radius:999px;padding:4px 12px;cursor:pointer;font-size:12.5px}
+
+/* scoreboard */
+.board{margin:20px 0 6px;display:grid;grid-template-columns:1.35fr 1fr 1fr 1fr;gap:12px}
+.sb{box-shadow:var(--shadow);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;position:relative;overflow:hidden}
+.sb .lb{font-size:12px;color:var(--ink2);letter-spacing:.04em}
+.sb .v{font-family:var(--disp);font-size:44px;line-height:1;margin-top:6px;letter-spacing:.02em}
+.sb .v small{font-family:var(--sans);font-size:13px;color:var(--ink2);margin-left:6px;letter-spacing:0}
+.sb .f{font-size:12px;color:var(--ink3);margin-top:6px}
+.sb.hero{background:linear-gradient(135deg,var(--meSoft) 0%,#FFFFFF 75%);border-color:var(--meLine)}
+.sb.hero::after{content:"";position:absolute;right:-30px;bottom:-30px;width:130px;height:130px;border-radius:50%;
+  border:2px solid rgba(217,98,28,.18);box-shadow:inset 0 0 0 26px transparent}
+.sb.hero .v{color:var(--ink);font-size:54px}
+.wlt b{font-weight:400}
+.wlt .w{color:var(--win)} .wlt .l{color:var(--loss)} .wlt .t{color:var(--tie)}
+
+/* tabs */
+.tabs{display:flex;gap:4px;margin:22px 0 14px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{border:0;background:none;padding:10px 16px;font-size:15px;color:var(--ink2);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;font-weight:500}
+.tab:hover{color:var(--ink)}
+.tab.on{color:var(--ink);border-bottom-color:var(--me);font-weight:700}
+.view{display:none;animation:fade .25s ease}
+.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 12px;flex-wrap:wrap}
+.bar h2{font-size:17px;font-weight:700}
+.bar .hint{font-size:12.5px;color:var(--ink3)}
+.card{box-shadow:var(--shadow);background:var(--card);border:1px solid var(--line);border-radius:16px}
+.empty{padding:38px 20px;text-align:center;color:var(--ink2);font-size:14px;line-height:1.8}
+.empty .big{font-size:34px;margin-bottom:6px}
+
+/* draft */
+.slotpick{padding:18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--ink2);margin-bottom:12px}
+.slotpick select{background:var(--card2);border:1px solid var(--line2);border-radius:10px;padding:7px 10px}
+.draftinfo{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12.5px;color:var(--ink2)}
+.chip b{color:var(--ink);font-family:var(--mono);font-weight:700}
+.dlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px}
+.drow{box-shadow:var(--shadow);display:grid;grid-template-columns:62px 1fr auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px 10px 10px;cursor:pointer;transition:border-color .15s,transform .15s}
+.drow:hover{border-color:var(--line2);transform:translateY(-1px)}
+.drow .rd{background:var(--card2);border-radius:10px;text-align:center;padding:6px 0}
+.drow .rd .r{font-family:var(--disp);font-size:24px;line-height:1}
+.drow .rd .o{font-family:var(--mono);font-size:10.5px;color:var(--ink3);margin-top:2px}
+.drow.got .rd{background:var(--meSoft)}
+.drow.got .rd .r{color:var(--me2)}
+.drow .pn{font-weight:700;font-size:15px;line-height:1.3}
+.drow .pm{font-size:12px;color:var(--ink2);margin-top:3px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.drow .add{color:var(--ink3);font-size:14px}
+.drow .gap{font-size:11px;color:var(--ink3);font-family:var(--mono);text-align:right;line-height:1.4}
+.pos{display:inline-block;font-family:var(--mono);font-size:10.5px;font-weight:700;padding:0 6px;border-radius:5px;background:var(--line);color:var(--ink);border:1px solid transparent;line-height:16px}
+/* 位置配色：後衛藍/青、前鋒紫紅/橘、中鋒綠 */
+[data-p="PG"]{--pc:#2563EB;--pcb:#E4EDFE;--pct:#1D4ED8}
+[data-p="SG"]{--pc:#0E9AA7;--pcb:#DDF4F5;--pct:#0B7680}
+[data-p="SF"]{--pc:#C026D3;--pcb:#FAE6FC;--pct:#A21CAF}
+[data-p="PF"]{--pc:#D97706;--pcb:#FDF0DA;--pct:#B45309}
+[data-p="C"] {--pc:#65A30D;--pcb:#EAF5D9;--pct:#4D7C0F}
+.pos[data-p]{background:var(--pcb);color:var(--pct);border-color:color-mix(in srgb,var(--pc) 35%,transparent)}
+.pcard.out .pos[data-p]{filter:grayscale(.7)}
+.rh-pos span[data-p]{background:var(--pcb);color:var(--pct);border-color:color-mix(in srgb,var(--pc) 35%,transparent)}
+.rh-pos span[data-p] b{color:var(--pct)}
+#pPos button[data-p].on{background:var(--pc);border-color:var(--pc);color:#fff}
+#pPos button[data-p]:not(.on){color:var(--pct);border-color:color-mix(in srgb,var(--pc) 40%,transparent)}
+.team{font-family:var(--mono);font-size:11px;color:var(--ink2)}
+
+/* roster */
+.poscount{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.pc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 14px;text-align:center;min-width:64px}
+.pc .k{font-family:var(--mono);font-size:11px;color:var(--ink2)}
+.pc .n{font-family:var(--disp);font-size:26px;line-height:1.1}
+.rhead{position:sticky;top:0;z-index:30;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+  margin:0 -28px 16px;padding:12px 28px;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.rh-l{display:flex;align-items:center;gap:16px;flex-wrap:wrap;min-width:0}
+.rh-n{font-family:var(--disp);font-size:46px;line-height:.9;color:var(--me)}
+.rh-n small{font-family:var(--sans);font-size:13px;color:var(--ink2);margin-left:6px;font-weight:500}
+.rh-pos{display:flex;gap:5px;flex-wrap:wrap}
+.rh-pos span{font-family:var(--mono);font-size:11.5px;background:var(--card2);border:1px solid var(--line);border-radius:7px;padding:3px 7px;color:var(--ink2)}
+.rh-pos b{color:var(--ink);font-weight:700;margin-left:3px}
+.rh-r{display:flex;align-items:center;gap:10px}
+.rh-mv{font-size:12.5px;color:var(--ink2)}
+.rh-mv b{font-family:var(--mono);color:var(--ink)}
+.pcard{position:relative}
+/* 統一球員卡：上=名字+PICK，第一排=位置，第二排=球隊+取得方式 */
+.pc-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.pc-top .pn{padding-right:0!important;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pc-top .pick{flex:none;margin-top:2px}
+.pc-row{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-top:7px;min-height:18px}
+.pc-row+.pc-row{margin-top:6px}
+.pc-row .dim{font-size:11.5px;color:var(--ink3)}
+.pcard.empty-slot{border-style:dashed;box-shadow:none;background:transparent;display:flex;align-items:center;gap:12px;min-height:94px}
+.pcard.empty-slot .r{font-family:var(--disp);font-size:26px;color:var(--ink3);line-height:1}
+.pcard.empty-slot .t{font-size:13.5px;color:var(--ink2)}
+.pcard.empty-slot .t small{display:block;font-family:var(--mono);font-size:11px;color:var(--ink3);margin-top:3px}
+.pcard.empty-slot:hover{border-color:var(--me)}
+.sline{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;margin-top:10px;padding-top:9px;border-top:1px dashed var(--line2)}
+.sline div{text-align:center;min-width:0}
+.sline .k{font-family:var(--mono);font-size:9.5px;color:var(--ink3);letter-spacing:.03em}
+.sline .v{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--ink);line-height:1.3}
+.sline .fp{background:var(--meSoft);border-radius:6px}
+.sline .fp .v{color:var(--me)}
+.smeta{font-size:11px;color:var(--ink3);margin-top:6px;font-family:var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.smeta b{color:var(--ink2);font-weight:700}
+.smeta .up{color:var(--win)} .smeta .dn{color:var(--loss)}
+.nostat{font-size:11.5px;color:var(--ink3);margin-top:10px;padding-top:9px;border-top:1px dashed var(--line2)}
+.sttbl th{cursor:pointer;user-select:none}
+.sttbl th.on{color:var(--me)}
+.sttbl th.on::after{content:" ↓"}
+.sttbl th.on.asc::after{content:" ↑"}
+.sttbl td.hi{color:var(--me);font-weight:700}
+.sttbl tfoot td{border-top:2px solid var(--line2);font-weight:700;color:var(--ink2)}
+.stin{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.stin label{display:flex;flex-direction:column;gap:3px;font-family:var(--mono);font-size:10.5px;color:var(--ink2)}
+.stin input{background:var(--card2);border:1px solid var(--line2);border-radius:8px;padding:7px 6px;font-family:var(--mono);font-size:13.5px;text-align:right;width:100%;outline:none}
+.stin input:focus{border-color:var(--me)}
+@media (max-width:640px){.stin{grid-template-columns:repeat(4,minmax(0,1fr))}.sline .v{font-size:12px}}
+.pstbl{width:100%;border-collapse:collapse;min-width:520px}
+.pstbl th{font-size:11px;font-weight:500;color:var(--ink3);text-align:center;padding:4px 3px;font-family:var(--mono)}
+.pstbl th:first-child{text-align:left}
+.pstbl td{padding:2px 3px}
+.pstbl td:first-child{font-size:12.5px;white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis;padding-right:8px}
+.pstbl input{width:100%;min-width:44px;background:var(--card2);border:1px solid var(--line2);border-radius:7px;padding:5px 5px;font-family:var(--mono);font-size:13px;text-align:right;outline:none}
+.pstbl input:focus{border-color:var(--me)}
+.pstbl tr.off td:first-child{color:var(--ink3)}
+.wkps{margin-top:14px}
+.wkps h4{font-size:12px;font-weight:500;color:var(--ink3);margin-bottom:4px;letter-spacing:.04em}
+.scap{font-size:10.5px;color:var(--ink3);margin-top:5px;font-family:var(--mono);text-align:right}
+.pick .dl{font-size:10px;margin-left:2px} .pick .dl.up{color:var(--win)} .pick .dl.dn{color:var(--loss)}
+.pkpick{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.pkpick button{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);background:var(--card);color:var(--ink2);border-radius:999px;padding:4px 11px 4px 8px;font-size:12.5px;cursor:pointer}
+.pkpick button i{width:10px;height:10px;border-radius:50%;background:var(--line2);flex:none}
+.pkpick button.on{color:var(--ink);border-color:var(--ink3);font-weight:600}
+.pkpick button:disabled{opacity:.4;cursor:not-allowed}
+.pktbl td .dl{font-size:10.5px;margin-left:3px} .pktbl td .dl.up{color:var(--win)} .pktbl td .dl.dn{color:var(--loss)}
+.pktbl td.best{font-weight:700;color:var(--ink)}
+.pastebox{background:var(--meSoft);border:1px solid var(--meLine);border-radius:12px;padding:12px;margin:0 0 14px}
+.pastebox textarea{width:100%;min-height:110px;background:#fff;border:1px solid var(--line2);border-radius:9px;padding:9px 10px;font-family:var(--mono);font-size:12px;outline:none;resize:vertical}
+.pastebox textarea:focus{border-color:var(--me)}
+.pastebox .row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+.pastebox .msg{font-size:12px;color:var(--ink2)}
+.pastebox .msg.err{color:var(--loss)}
+.budget{padding:16px 18px;margin-bottom:12px}
+.budget .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.budget .left{font-family:var(--disp);font-size:42px;line-height:1;color:var(--me)}
+.budget .left small{font-family:var(--sans);font-size:13px;color:var(--ink2);margin-left:6px}
+.budget .bbar{height:12px;background:var(--line);border-radius:6px;overflow:hidden;display:flex;justify-content:flex-start;gap:2px;margin:12px 0 10px}
+.budget .bbar span{height:100%;background:var(--me);opacity:.85}
+.budget .bbar span:nth-child(even){opacity:.6}
+.budget .kv2{display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px;color:var(--ink2)}
+.budget .kv2 b{font-family:var(--mono);color:var(--ink);font-size:14px;margin-left:4px}
+.budget .warn{color:var(--loss)}
+.projbox{margin-left:auto;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.projbox select{background:var(--card2);border:1px solid var(--line2);border-radius:10px;padding:7px 10px}
+.projbox.set select{background:var(--meSoft);border-color:var(--meLine);color:var(--me);font-weight:700}
+.pc-mid{position:relative}
+.pc-mid>.pc-row{position:relative;z-index:1;padding-right:76px;flex-wrap:nowrap;white-space:nowrap}
+.pc-mid>.pc-row>*{flex:none}
+/* 球隊 logo：右側、垂直置中在位置／球隊那兩排 */
+.tm .pc-mid .tmlogo{position:absolute;z-index:0;right:-4px;left:auto;bottom:auto;top:50%;transform:translateY(-50%);width:66px;height:66px;object-fit:contain;opacity:1;filter:drop-shadow(0 2px 4px rgba(0,0,0,.25))}
+.pcard.out .pc-mid .tmlogo{filter:grayscale(1);opacity:.35}
+.how.auc{border-color:var(--meLine);color:var(--me);font-family:var(--mono);font-weight:700}
+.pick.big{font-size:13px;line-height:20px;padding:0 7px}
+/* 球隊配色：左邊色條 + 右側淡淡的隊色漸層 + logo 浮水印 */
+.tm{position:relative;overflow:hidden;border-left:8px solid var(--tc)!important;border-color:color-mix(in srgb,var(--tc) 35%,var(--line))!important;border-left-color:var(--tc)!important;
+  box-shadow:inset 3px 0 0 var(--tc2),var(--shadow)!important;
+  background:linear-gradient(100deg,color-mix(in srgb,var(--tc) 6%,#fff) 0%,color-mix(in srgb,var(--tc) 12%,#fff) 38%,color-mix(in srgb,var(--tc) 48%,#fff) 66%,color-mix(in srgb,var(--tc) 88%,#fff) 88%,var(--tc) 100%)!important}
+/* 右邊隊色很濃，數據列墊一層白底才看得清楚 */
+.tm .sline{background:rgba(255,255,255,.86);border-top:0;border-radius:9px;padding:6px 4px;box-shadow:0 1px 2px rgba(16,24,40,.06)}
+.tm .scap{color:var(--ink2)}
+.tm .how{background:rgba(255,255,255,.92)}
+.tm .scap,.tm .nostat{text-shadow:0 0 6px #fff}
+/* 右上角隊色斜角 */
+.tm::before{content:"";position:absolute;z-index:0;top:0;right:0;width:96px;height:96px;background:linear-gradient(225deg,var(--tc) 0 22px,var(--tc2) 22px 28px,transparent 28px);opacity:.9;pointer-events:none}
+.tm .pick.big{position:relative;z-index:2;background:#fff}
+.tm>*:not(.tmlogo):not(.act){position:relative;z-index:1}
+.tm>.act{z-index:2}
+.tm .tmlogo{position:absolute;z-index:0;right:-8px;bottom:-16px;width:104px;height:104px;object-fit:contain;opacity:.45;pointer-events:none}
+.drow.tm .tmlogo{right:64px;bottom:-22px;width:84px;height:84px;opacity:.16}
+.pcard.out.tm{border-left-color:var(--line2)!important;border-color:var(--line)!important;background:var(--card2)!important;box-shadow:none!important}
+.pcard.out.tm::before{display:none}
+.pcard.out .tmlogo{filter:grayscale(1);opacity:.1}
+.pick{display:inline-flex;align-items:baseline;gap:3px;font-family:var(--mono);font-size:11px;font-weight:700;color:var(--ink);background:var(--card);border:1px solid var(--line2);border-radius:5px;padding:0 6px;line-height:17px}
+.pick small{font-size:9.5px;font-weight:400;color:var(--ink3);letter-spacing:.04em}
+.tchip{display:inline-flex;align-items:center;gap:4px;background:var(--tc);color:var(--tci);font-family:var(--mono);font-size:10.5px;font-weight:700;border-radius:5px;padding:1px 6px 1px 2px;line-height:16px;white-space:nowrap}
+.tchip img{width:14px;height:14px;object-fit:contain;background:#fff;border-radius:50%;padding:1px}
+.tchip.noimg{padding-left:6px}
+.tchip small{font-family:var(--sans);font-weight:500;font-size:10.5px;opacity:.9}
+.pcard.out .tchip{filter:grayscale(.85);opacity:.8}
+.pcard .act{position:absolute;top:10px;right:10px;border:1px solid var(--line2);background:var(--card);color:var(--ink2);border-radius:999px;font-size:12px;padding:3px 10px;cursor:pointer}
+.pcard .act:hover{border-color:var(--loss);color:var(--loss)}
+.pcard .act.back:hover{border-color:var(--win);color:var(--win)}
+.pcard .pn{padding-right:58px}
+.tl{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+.tlr{display:grid;grid-template-columns:50px 74px minmax(0,1fr);gap:10px;align-items:center;padding:10px 14px;border-top:1px solid var(--line);cursor:pointer;font-size:14px}
+.tlr:first-child{border-top:0}
+.tlr:hover{background:var(--card2)}
+.tlr .d{font-family:var(--mono);font-size:12px;color:var(--ink3)}
+.tlr .who{min-width:0}
+.tlr .who b{font-weight:700}
+.tlr .who .nt{display:block;font-size:12px;color:var(--ink3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mv{display:inline-flex;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:700;border-radius:7px;padding:3px 0;width:68px}
+.mv.in{background:#E7F6EE;color:var(--win)} .mv.out{background:#FCEBEA;color:var(--loss)}
+.mv.trade{background:#EAF1FB;color:var(--op)} .mv.draft{background:var(--meSoft);color:var(--me)}
+.plog{display:flex;flex-direction:column;gap:6px}
+.plog .r{display:grid;grid-template-columns:88px 74px 1fr auto;gap:8px;align-items:center;font-size:13px;background:var(--card2);border-radius:9px;padding:6px 8px}
+.plog .r .d{font-family:var(--mono);font-size:12px;color:var(--ink2);white-space:nowrap}
+.plog .r .n{color:var(--ink2);font-size:12.5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plog .r button{border:0;background:none;color:var(--ink3);font-size:16px;cursor:pointer;line-height:1}
+.plog .r button:hover{color:var(--loss)}
+@media (max-width:640px){
+  .rhead{margin:0 -16px 14px;padding:10px 16px}
+  .rh-n{font-size:38px}
+  .rh-mv{display:none}
+  .rhead{flex-wrap:nowrap;gap:8px}
+  .rh-l{gap:10px;flex-wrap:nowrap}
+  .rh-n{flex:none}
+  .rh-pos{gap:4px}
+  .rh-pos span{font-size:10.5px;padding:2px 5px}
+  .rh-r{flex:none}
+  .tlr{grid-template-columns:42px 70px minmax(0,1fr);gap:8px;padding:10px 12px}
+  .plog .r{grid-template-columns:84px 70px 1fr auto}
+}
+.rgroup{margin:6px 0 18px}
+.rgroup h3{font-size:13px;color:var(--ink2);font-weight:500;margin:0 0 8px;letter-spacing:.05em}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
+.pcard{box-shadow:var(--shadow);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;transition:border-color .15s}
+.pcard:hover{border-color:var(--line2)}
+.pcard.out{background:var(--card2);box-shadow:none}
+.pcard.out .pn{color:var(--ink2)}
+.pcard .pn{font-weight:700;font-size:15px}
+.pcard .pm{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px;font-size:12px;color:var(--ink2)}
+.how{font-size:11px;padding:1px 7px;border-radius:999px;border:1px solid var(--line2);color:var(--ink2)}
+.how.draft{border-color:var(--meLine);color:var(--me2)}
+.how.fa{border-color:#BFE3CE;color:var(--win)}
+.how.trade{border-color:#C7D9F1;color:#2F66B0}
+
+/* weeks */
+.wlist{display:flex;flex-direction:column;gap:10px}
+.wk{box-shadow:var(--shadow);background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.wk-h{display:grid;grid-template-columns:auto 1fr auto auto;gap:14px;align-items:center;padding:12px 16px;cursor:pointer}
+.wk-n{font-family:var(--disp);font-size:28px;line-height:1;color:var(--ink2);min-width:44px}
+.wk-n small{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--ink3)}
+.wk-o{font-weight:700;font-size:15px}
+.wk-o .d{display:block;font-weight:400;font-size:12px;color:var(--ink3);font-family:var(--mono);margin-top:2px}
+.wk-s{font-family:var(--disp);font-size:30px;letter-spacing:.04em;line-height:1}
+.res{font-family:var(--disp);font-size:20px;width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;line-height:1}
+.res.W{background:rgba(61,190,122,.16);color:var(--win)}
+.res.L{background:rgba(229,83,75,.16);color:var(--loss)}
+.res.T{background:rgba(154,163,175,.16);color:var(--tie)}
+.res.P{background:var(--line);color:var(--ink3);font-size:13px;font-family:var(--sans)}
+.wk-b{display:none;border-top:1px solid var(--line);padding:12px 16px 16px}
+.wk.open .wk-b{display:block}
+.box{width:100%;max-width:640px;border-collapse:collapse;font-size:13.5px}
+.box th{font-weight:500;color:var(--ink3);font-size:11.5px;text-align:right;padding:6px 10px;letter-spacing:.05em}
+.box th:first-child{text-align:left}
+.box td{padding:7px 10px;border-top:1px solid var(--line);text-align:right;font-family:var(--mono)}
+.box td:first-child{text-align:left;font-family:var(--mono);color:var(--ink2);font-size:12.5px}
+.box td .v{display:inline-block;padding:2px 8px;border-radius:7px;min-width:56px}
+.box td.win{color:var(--ink);font-weight:700}
+.box td.me.win .v{background:rgba(217,98,28,.12);box-shadow:inset 0 0 0 1px rgba(217,98,28,.45)}
+.box td.op.win .v{background:rgba(59,123,208,.11);box-shadow:inset 0 0 0 1px rgba(59,123,208,.42)}
+.box td.dim{color:var(--ink3)}
+.box .lowtag{font-size:10px;color:var(--ink3);margin-left:4px}
+.wk-note{font-size:13px;color:var(--ink2);margin-top:10px;white-space:pre-wrap}
+.wk-act{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+
+/* stats */
+.sgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.sgrid>*{min-width:0}
+.panel{box-shadow:var(--shadow);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.panel h3{font-size:15px;font-weight:700;margin-bottom:4px}
+.panel .ps{font-size:12px;color:var(--ink3);margin-bottom:12px}
+.panel.full{grid-column:1/-1}
+.crow{display:grid;grid-template-columns:62px 1fr 74px 96px;gap:10px;align-items:center;padding:6px 0;font-size:13px;position:relative}
+.crow .ck{font-family:var(--mono);font-size:12px;color:var(--ink2)}
+.crow .track{height:10px;background:var(--line);border-radius:5px;overflow:hidden;display:flex;gap:2px}
+.crow .seg{height:100%}
+.crow .seg.w{background:var(--win);border-radius:5px 0 0 5px}
+.crow .seg.t{background:var(--tie)}
+.crow .seg.l{background:var(--loss);border-radius:0 5px 5px 0}
+.crow .pct{font-family:var(--mono);text-align:right}
+.crow .rec{font-family:var(--mono);font-size:12px;color:var(--ink2);text-align:right}
+.crow:hover .tip{display:block}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--ink2);margin:2px 0 10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.catpick{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.catpick button{border:1px solid var(--line2);background:var(--card2);color:var(--ink2);border-radius:999px;padding:4px 11px;font-family:var(--mono);font-size:12px;cursor:pointer}
+.catpick button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chartbox{position:relative}
+.chartbox svg{display:block;width:100%;height:auto;overflow:visible}
+.ctip{position:absolute;pointer-events:none;background:var(--card2);border:1px solid var(--line2);border-radius:10px;padding:8px 11px;font-size:12px;min-width:130px;box-shadow:0 10px 28px rgba(16,24,40,.14);display:none;z-index:5}
+.ctip .t{color:var(--ink2);margin-bottom:4px}
+.ctip .r{display:flex;justify-content:space-between;gap:14px;font-family:var(--mono)}
+.ctip i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{font-weight:500;color:var(--ink3);font-size:11.5px;text-align:right;padding:6px 8px;letter-spacing:.04em;white-space:nowrap}
+.tbl th:first-child,.tbl td:first-child{text-align:left}
+.tbl td{padding:8px;border-top:1px solid var(--line);text-align:right;font-family:var(--mono);white-space:nowrap}
+.tbl td:first-child{font-family:var(--sans);font-weight:500}
+.scroll-x{overflow-x:auto}
+.avgtbl td.better{color:var(--me2)}
+
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(22,24,29,.32);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:none;align-items:flex-start;justify-content:center;z-index:100;padding:5vh 14px;overflow-y:auto}
+.modal.open{display:flex}
+.mbox{background:var(--card);border:1px solid var(--line2);border-radius:18px;width:100%;max-width:560px;padding:20px 22px 18px;animation:pop .2s ease;margin:auto 0}
+.mbox.wide{max-width:640px}
+@keyframes pop{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+.mbox h3{font-size:18px;font-weight:700;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}
+.mbox h3 .x{border:0;background:none;color:var(--ink3);font-size:22px;cursor:pointer;line-height:1}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+.fld{display:flex;flex-direction:column;gap:5px}
+.fld.full{grid-column:1/-1}
+.fld label{font-size:12px;color:var(--ink2)}
+.fld input,.fld select,.fld textarea{background:var(--card2);border:1px solid var(--line2);border-radius:10px;padding:9px 11px;font-size:14.5px;width:100%;outline:none}
+.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--me)}
+.fld textarea{resize:vertical;min-height:70px}
+.fld .help{font-size:11.5px;color:var(--ink3);line-height:1.5}
+.toggles{display:flex;gap:6px;flex-wrap:wrap}
+.toggles button{border:1px solid var(--line2);background:var(--card2);border-radius:8px;padding:6px 11px;font-family:var(--mono);font-size:12.5px;cursor:pointer;color:var(--ink2)}
+.toggles button.on{background:var(--me);border-color:var(--me);color:#fff}
+.mact{display:flex;justify-content:space-between;gap:8px;margin-top:18px;align-items:center}
+.mact .r{display:flex;gap:8px;margin-left:auto}
+.statin{width:100%;border-collapse:collapse;margin-top:6px}
+.statin th{font-size:11.5px;font-weight:500;color:var(--ink3);text-align:center;padding:4px 6px}
+.statin th:first-child{text-align:left}
+.statin td{padding:3px 4px}
+.statin td:first-child{font-family:var(--mono);font-size:12.5px;color:var(--ink2);white-space:nowrap;padding-right:8px}
+.statin input{width:100%;background:var(--card2);border:1px solid var(--line2);border-radius:8px;padding:7px 9px;font-family:var(--mono);font-size:14px;text-align:right;outline:none}
+.statin input:focus{border-color:var(--me)}
+.wgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.wgrid label{display:flex;flex-direction:column;gap:3px;font-family:var(--mono);font-size:11px;color:var(--ink2)}
+.wgrid input{background:var(--card2);border:1px solid var(--line2);border-radius:8px;padding:7px 6px;font-family:var(--mono);font-size:13.5px;text-align:right;width:100%;outline:none}
+.statin tr.sep td{padding-top:12px;font-size:11px;color:var(--ink3);font-family:var(--sans)}
+.statin tr.main input{font-size:16px;font-weight:700;border-color:var(--meLine);background:var(--meSoft)}
+.ptsline{font-family:var(--disp);letter-spacing:.03em}
+.ptsline .me{color:var(--ink)} .ptsline .op{color:var(--ink2)}
+.ptsline small{font-family:var(--sans);font-size:12px;color:var(--ink3);margin:0 4px}
+.wk-s.pt{font-size:26px}
+.sb .v.ptsline{font-size:32px;white-space:nowrap}
+.sb .v.ptsline small{margin:0 3px}
+@media (max-width:640px){.sb .v.ptsline{font-size:24px}}
+.srcrow{display:grid;grid-template-columns:52px 1fr 120px;gap:10px;align-items:center;padding:6px 0;font-size:13px}
+.srcrow .ck{font-family:var(--mono);font-size:12px;color:var(--ink2)}
+.srcrow .track{height:10px;background:var(--line);border-radius:5px;overflow:hidden}
+.srcrow .fill{height:100%;background:var(--me);border-radius:0 4px 4px 0}
+.srcrow .fill.neg{background:var(--loss)}
+.srcrow .vv{font-family:var(--mono);text-align:right;font-size:12.5px}
+.srcrow .vv span{color:var(--ink3)}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kv div{background:var(--card2);border-radius:12px;padding:10px 12px}
+.kv .k{font-size:11.5px;color:var(--ink3)}
+.kv .v{font-family:var(--disp);font-size:28px;line-height:1.1;margin-top:2px}
+.kv .v small{font-family:var(--sans);font-size:11.5px;color:var(--ink3);margin-left:4px}
+@media (max-width:640px){.wgrid{grid-template-columns:repeat(3,1fr)}}
+.statin td.flag{width:34px;text-align:center;font-family:var(--disp);font-size:16px}
+.statin td.flag.W{color:var(--win)} .statin td.flag.L{color:var(--loss)} .statin td.flag.T{color:var(--tie)}
+.livescore{display:flex;align-items:center;justify-content:center;gap:12px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:12px;font-family:var(--disp);font-size:28px;letter-spacing:.04em}
+.livescore .res{width:34px;height:34px;font-size:18px}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:13.5px;opacity:0;transition:.25s;z-index:200;pointer-events:none;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%)}
+
+@media (max-width:860px){
+  .board{grid-template-columns:1fr 1fr}
+  .sgrid{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:640px){
+  .wrap{padding:0 16px 90px}
+  .sb .v{font-size:36px} .sb.hero .v{font-size:44px}
+  .board{gap:8px}
+  .lgs{display:grid;grid-template-columns:1fr 1fr}
+  .lg{min-width:0;padding:8px 10px 8px 9px}
+  .lg>span:last-child{min-width:0}
+  .lg .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lg.add{display:none}
+  .sb{padding:12px 13px}
+  .dlist,.plist{grid-template-columns:1fr}
+  .wk-h{grid-template-columns:auto 1fr auto;gap:10px}
+  .wk-h .wk-s{grid-column:2;grid-row:2;font-size:24px}
+  .wk-h .res{grid-column:3;grid-row:1/span 2}
+  .fg{grid-template-columns:1fr}
+  .crow{grid-template-columns:52px 1fr 54px 78px;gap:7px}
+  .mbox{padding:18px 16px 16px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+:focus-visible{outline:2px solid var(--me2);outline-offset:2px}
+
+/* 前三順位：自成一列、字放大、金銀銅外框 */
+.plist.top3{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.plist.top3:empty{display:none}
+.pcard.rk{--rk:#C9A227;outline:3px solid var(--rk);outline-offset:2px;padding:16px 18px}
+.pcard.rk2{--rk:#9AA4B2}
+.pcard.rk3{--rk:#B8733A}
+.pcard.rk .pc-top .pn{font-size:26px}
+.pcard.rk .pick.big{font-size:15px;line-height:24px;padding:0 9px}
+.pcard.rk .pos{font-size:12px;line-height:19px;padding:0 8px}
+.pcard.rk .tchip,.pcard.rk .how{font-size:12.5px}
+.pcard.rk .pc-mid .tmlogo{width:76px;height:76px;top:58%}
+.pcard.rk .pc-top{align-items:center}
+.pcard.rk .pc-mid>.pc-row{padding-right:96px}
+.pcard.rk .sline .k{font-size:11px}
+.pcard.rk .sline .v{font-size:18px}
+.pcard.rk::after{content:attr(data-rk);position:absolute;z-index:3;left:-1px;top:-1px;background:var(--rk);color:#fff;font-family:var(--disp);font-size:15px;letter-spacing:.06em;padding:3px 10px 2px 12px;border-radius:0 0 10px 0}
+.pcard.rk .pc-top{padding-top:12px}
+.pcard.empty-slot.rk{min-height:150px}
+/* 所有球員卡：名字放大 */
+.pcard .pc-top .pn{font-size:19px;font-weight:800;letter-spacing:-.005em}
+@media (max-width:860px){.plist.top3{grid-template-columns:1fr}}
+@media (max-width:640px){.pcard.rk .pc-top .pn{font-size:22px}.pcard .pc-top .pn{font-size:18px}}
+
+/* ================= REDESIGN：記錄台（scorer's table） =================
+   白底不變；深藍球場線取代近黑；楓木地板條只用在戰績看板一處；
+   數字一律 Barlow Condensed（box score 的窄體數字），文字用思源黑體；
+   橘＝我、藍＝對手只用在資料上，按鈕改用深藍。 */
+:root{
+  --ink:#16294A; --ink2:#4A5A74; --ink3:#8691A5; --line:#E3E7EE; --line2:#CBD3DF; --card2:#F3F5F8;
+  --navy:#16294A; --navy2:#22396A;
+  --wood:#E3BC86; --woodA:#E9C796; --woodB:#DDB27A; --woodGrain:rgba(122,74,24,.10);
+  --disp:'Barlow Condensed','Noto Sans TC',system-ui,sans-serif; --mono:'Barlow Condensed',ui-monospace,monospace;
+  --shadow:0 1px 2px rgba(22,41,74,.06);
+}
+body{font-variant-numeric:tabular-nums}
+.app{max-width:1480px;margin:0 auto;padding:0 32px 60px;display:grid;grid-template-columns:268px minmax(0,1fr);gap:40px;align-items:start}
+.main{padding-top:26px;min-width:0}
+/* ---- 側欄 ---- */
+.side{position:sticky;top:0;max-height:100vh;overflow-y:auto;padding:22px 2px 28px 0;display:flex;flex-direction:column;gap:14px;scrollbar-width:none}
+.side::-webkit-scrollbar{display:none}
+.side .top{padding:0;justify-content:flex-end}
+.brand{display:block;margin:6px 0 2px}
+.brand h1{font-family:'Noto Sans TC',sans-serif;font-weight:900;font-size:34px;letter-spacing:.04em;line-height:1.05;color:var(--navy)}
+.brand .kick{display:block;margin-top:6px;padding:0;background:none;font-family:'Noto Sans TC',sans-serif;font-size:13px;letter-spacing:.02em;color:var(--ink2);font-weight:500}
+.side-label{font-size:12px;color:var(--ink3);font-weight:700;margin-top:8px}
+.lgs{display:flex;flex-direction:column;gap:6px;margin:0}
+.lg{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;gap:10px}
+.lg:hover{border-color:var(--line2)}
+.lg .ball{width:30px;height:30px;font-family:'Noto Sans TC',sans-serif;font-weight:900;font-size:14px;background:var(--card2);color:var(--ink2)}
+.lg .nm{font-weight:800;font-size:14.5px;color:var(--ink)}
+.lg .mt{font-family:'Noto Sans TC',sans-serif;font-size:11.5px;letter-spacing:0;color:var(--ink3);display:flex;gap:8px}
+.lg .mt b{font-family:var(--disp);font-weight:700;font-size:13px;color:var(--ink2)}
+.lg.on{background:var(--navy);border-color:var(--navy)}
+.lg.on .nm{color:#fff}.lg.on .mt{color:rgba(255,255,255,.62)}.lg.on .mt b{color:#fff}
+.lg.on .ball{background:var(--me);color:#fff}
+.lg.add{justify-content:center;border-style:dashed;color:var(--ink2);background:transparent}
+.sub{font-size:12.5px;margin:0;flex-direction:column;align-items:flex-start;gap:4px;color:var(--ink2)}
+.sub a{border-bottom:1px solid var(--line2)}
+.tabs{display:flex;flex-direction:column;gap:2px;margin:10px 0 0;border:0;padding-top:14px;border-top:1px solid var(--line);overflow:visible}
+.tab{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:11px 12px;border:0;border-radius:10px;margin:0;font-size:15.5px;font-weight:700;color:var(--ink2)}
+.tab svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.tab:hover{background:var(--card2);color:var(--ink)}
+.tab.on{background:var(--card2);color:var(--navy);font-weight:900;box-shadow:inset 3px 0 0 var(--me)}
+/* ---- 戰績看板：楓木地板 + 球場線 ---- */
+.board{position:relative;margin:0 0 30px;display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:0;padding:13px;border-radius:16px;overflow:hidden;isolation:isolate;
+  background:
+    repeating-linear-gradient(90deg,transparent 0 179px,var(--woodGrain) 179px 180px),
+    repeating-linear-gradient(0deg,var(--woodA) 0 26px,var(--woodB) 26px 27px,var(--wood) 27px 53px,var(--woodB) 53px 54px,#E6C08C 54px 80px,var(--woodB) 80px 81px);
+  box-shadow:inset 0 0 0 1px rgba(122,74,24,.18)}
+.board::before{content:"";position:absolute;inset:10px;border:3px solid var(--navy);border-radius:10px;opacity:.9;pointer-events:none;z-index:0}
+.board .sb,.board .sb.hero{background:transparent;border:0;border-radius:0;box-shadow:none;padding:16px 22px 16px;color:var(--navy);z-index:1}
+.board .sb+.sb{border-left:3px solid rgba(22,41,74,.85)}
+.board .sb::before,.board .sb::after,.board .sb.hero::before,.board .sb.hero::after{display:none}
+.board .sb .lb{font-size:13px;font-weight:800;letter-spacing:.04em;color:rgba(22,41,74,.78)}
+.board .sb .v{font-family:var(--disp);font-weight:800;font-size:54px;line-height:.95;margin-top:8px;color:var(--navy);letter-spacing:0;white-space:nowrap}
+.board .sb .v small{font-family:'Noto Sans TC',sans-serif;font-size:13px;font-weight:700;color:rgba(22,41,74,.7)}
+.board .sb .f{font-size:12.5px;color:rgba(22,41,74,.72);margin-top:8px;font-weight:500}
+.board .sb.hero .v{font-size:104px;line-height:.86;color:var(--navy)}
+.board .sb.hero .lb,.board .sb.hero .f{color:rgba(22,41,74,.78)}
+.board .wlt .w{color:#145C37}.board .wlt .l{color:#9B2620}.board .wlt .t{color:#4D5868}
+.board .ptsline .op{color:rgba(22,41,74,.62)}
+/* ---- 區塊、面板 ---- */
+.bar{margin-bottom:16px}
+.bar h2{font-size:24px;font-weight:900;color:var(--navy);letter-spacing:.02em;display:block}
+.bar h2::before{display:none}
+.bar .hint{color:var(--ink3)}
+.card,.panel,.tl,.wk,.sb{box-shadow:none}
+.card,.panel,.wk,.tl{border-color:var(--line);border-radius:14px}
+.panel h3{font-size:17px;font-weight:900;color:var(--navy)}
+.btn{border-color:var(--line2);font-weight:600}
+.btn.pri{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn.pri:hover{background:var(--navy2);border-color:var(--navy2)}
+.chip{background:#fff;border-color:var(--line)}
+.wk-n{font-family:var(--disp);font-weight:800;font-size:36px;color:var(--navy)}
+.wk-n small{font-family:'Noto Sans TC',sans-serif;letter-spacing:0;font-size:11px;font-weight:700}
+.wk-s{font-family:var(--disp);font-weight:800;font-size:38px}
+.res{width:44px;height:44px;font-family:var(--disp);font-weight:800;font-size:24px;border-radius:11px}
+.res.W{background:var(--win);color:#fff}.res.L{background:var(--loss);color:#fff}.res.T{background:var(--tie);color:#fff}
+.rhead{margin:0 0 16px;padding:12px 2px;background:rgba(255,255,255,.95)}
+.rh-n{font-family:var(--disp);font-weight:800;color:var(--navy)}
+.budget .left{font-family:var(--disp);font-weight:800}
+.pick{font-family:var(--disp);font-weight:700}
+.pick small{font-family:'Noto Sans TC',sans-serif;font-size:9.5px;font-weight:700}
+.sline .k{font-family:var(--disp);font-weight:600;font-size:11px;letter-spacing:.04em}
+.sline .v{font-family:var(--disp);font-weight:700;font-size:16px}
+.pos,.tchip,.how{font-family:var(--disp);letter-spacing:.02em}
+.tchip small,.how{font-family:'Noto Sans TC',var(--disp),sans-serif}
+.how.draft,.how.auc{font-family:var(--disp);font-weight:700;font-size:12.5px}
+/* ---- 手機／平板：側欄變頂部，分頁變底部列 ---- */
+@media (max-width:1023px){
+  .app{display:block;padding:0 18px calc(84px + env(safe-area-inset-bottom))}
+  .side{position:static;max-height:none;overflow:visible;padding:16px 0 4px;gap:10px}
+  .brand h1{font-size:30px}
+  .side-label{display:none}
+  .lgs{display:flex;flex-direction:row;flex-wrap:nowrap;overflow-x:auto;margin:0 -18px;padding:2px 18px 4px;scroll-snap-type:x proximity;scrollbar-width:none}
+  .lgs::-webkit-scrollbar{display:none}
+  .lg{width:auto;flex:none;min-width:200px;max-width:250px;scroll-snap-align:start}
+  .lg.add{display:flex;min-width:0}
+  .sub{flex-direction:row;flex-wrap:wrap;gap:10px}
+  .tabs{position:fixed;z-index:60;left:0;right:0;bottom:0;margin:0;padding:6px 8px calc(6px + env(safe-area-inset-bottom));flex-direction:row;gap:0;
+    background:rgba(255,255,255,.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line)}
+  .tab{flex:1;flex-direction:column;gap:3px;padding:7px 4px;font-size:11.5px;justify-content:center;text-align:center;border-radius:10px}
+  .tab svg{width:22px;height:22px}
+  .tab.on{background:none;box-shadow:none;color:var(--me)}
+  .main{padding-top:14px}
+  #stressBar{bottom:calc(78px + env(safe-area-inset-bottom))!important}
+}
+@media (max-width:860px){
+  .board{grid-template-columns:1fr 1fr}
+  .board .sb.hero{grid-column:1/-1;border-bottom:3px solid rgba(22,41,74,.85)}
+  .board .sb+.sb{border-left:0}
+  .board .sb:nth-child(3){border-left:3px solid rgba(22,41,74,.85)}
+  .board .sb:nth-child(4){grid-column:1/-1;border-top:3px solid rgba(22,41,74,.85)}
+  .board .sb.hero .v{font-size:84px}
+  .board .sb .v{font-size:42px}
+  .board .sb{padding:14px 16px}
+}
+@media (max-width:420px){.board .sb .v{font-size:36px}.board .sb{padding:12px 12px}}
+/* roster list */
+.rl-wrap{border:1px solid var(--line);border-radius:12px;background:#fff}
+.tbl.rl th{padding:10px 10px;background:#F6F7FA;position:sticky;top:0}
+.tbl.rl td{padding:10px;font-size:14.5px;font-variant-numeric:tabular-nums}
+.tbl.rl tbody tr{cursor:pointer}
+.tbl.rl tbody tr:hover td{background:#F8F9FC}
+.tbl.rl th:first-child,.tbl.rl td:first-child{position:sticky;left:0;background:#fff;z-index:1;min-width:150px;box-shadow:inset 8px 0 0 var(--pc,transparent)}
+.tbl.rl td:first-child{padding-left:18px}
+.tbl.rl th:first-child{background:#F6F7FA;z-index:2;box-shadow:none}
+.tbl.rl th[data-k]{cursor:pointer;user-select:none;white-space:nowrap}
+.tbl.rl th.on{color:var(--me)}
+.tbl.rl th.on::after{content:" ↓"}
+.tbl.rl th.on.asc::after{content:" ↑"}
+.tbl.rl tbody tr:hover td:first-child{background:#F8F9FC}
+.tbl.rl tr:first-child td{border-top:0}
+.rl-n{font-weight:700;font-size:15px;color:var(--ink);white-space:nowrap}
+.rl-t{font-family:var(--mono);font-size:12.5px;color:var(--ink3);letter-spacing:.04em;margin-top:1px}
+.tbl.rl tr.off td{color:var(--ink3)}.tbl.rl tr.off .rl-n{color:var(--ink3);font-weight:500}
+.rl-cap{font-size:11.5px;color:var(--ink3);margin:6px 2px 0}
+@media (max-width:600px){.tbl.rl td{padding:9px 8px;font-size:14px}.tbl.rl th:first-child,.tbl.rl td:first-child{min-width:136px;max-width:136px}.rl-n{white-space:normal;font-size:14px;line-height:1.25}}
+.wfp{display:block;font-family:var(--mono);font-size:12px;color:var(--ink3);margin-top:2px}.wfp b{font-weight:700}.wfp .me{color:var(--me)}.wfp .op{color:var(--op)}
+.box tr.fprow td{border-top:2px solid var(--line2)}
+.wrk{display:inline-block;margin-left:8px;font-family:var(--mono);font-size:12px;font-weight:700;color:var(--ink);background:#EEF1F6;border-radius:6px;padding:0 6px}
+.rkstat{display:flex;gap:26px;margin:4px 0 10px}
+.rkstat small{display:block;font-size:11.5px;color:var(--ink3)}
+.rkstat b{font-family:var(--mono);font-size:34px;font-weight:800;color:var(--ink);line-height:1}
+.rkstat i{font-style:normal;font-size:12px;color:var(--ink3);margin-left:3px}
+.psadd{margin-top:8px;font-size:13px;padding:7px 10px;border:1px dashed var(--line2);border-radius:8px;background:#fff;color:var(--ink2);max-width:100%}
+.pktbl th{font-size:13px}
+.pktbl td{font-family:var(--mono);font-size:17px;font-weight:600;padding-top:10px;padding-bottom:10px;font-variant-numeric:tabular-nums}
+.pktbl td:first-child{font-family:inherit;font-size:15px;font-weight:600}
+.pktbl td:last-child{font-weight:800}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="side">
+  <div class="top">
+    <div class="top-r">
+      <button type="button" class="sync" id="syncBox" title="自動同步狀態"><span class="dot"></span><span id="syncTxt">已同步</span></button>
+      <button class="btn icon" id="btnMore" aria-label="更多">⋯</button>
+      <div class="menu" id="moreMenu">
+        <button data-m="settings">這個聯盟的設定</button>
+        <button data-m="newlg">新增聯盟</button>
+        <button data-m="keys">設定 GitHub 金鑰</button>
+        <button data-m="export">匯出備份 JSON</button>
+        <button data-m="import">匯入 JSON</button>
+        <button data-m="reload">重新從雲端載入</button>
+        <button data-m="demo">看範例資料</button>
+      </div>
+    </div>
+  </div>
+  <div class="brand"><h1>夢幻籃球</h1><span class="kick" id="kick"></span></div>
+  <div class="side-label">我的聯盟</div>
+  <div class="lgs" id="lgs"></div>
+  <p class="sub"><span id="leagueName"></span><a id="yLink" href="#" target="_blank" rel="noopener">開啟 Yahoo 聯盟</a></p>
+  <nav class="tabs" id="tabs">
+    <button class="tab" data-v="draft"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5z"/><path d="M9 9h6M9 13h6M9 17h3"/></svg><span>選秀</span></button>
+    <button class="tab" data-v="roster"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.3 2.8-5 5.5-5s4.9 1.7 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.2c2.6-.3 4.5 1.3 5 4.3"/></svg><span>陣容</span></button>
+    <button class="tab" data-v="weeks"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>每週對戰</span></button>
+    <button class="tab" data-v="stats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>統計</span></button>
+  </nav>
+</aside>
+<main class="main">
+  <div class="demo-bar" id="demoBar"><span>範例模式：這些是示範資料，不會儲存也不會同步。</span><button id="btnExitDemo">結束範例</button></div>
+
+  <section class="board" id="board"></section>
+
+  <section class="view" id="v-draft"></section>
+  <section class="view" id="v-roster"></section>
+  <section class="view" id="v-weeks"></section>
+  <section class="view" id="v-stats"></section>
+</main>
+</div>
+
+<!-- 球員 -->
+<div class="modal" id="playerModal">
+  <div class="mbox">
+    <h3><span id="pmTitle">球員</span><button class="x" data-close="playerModal">×</button></h3>
+    <div class="fg">
+      <div class="fld full"><label>球員名字</label><input id="pName" placeholder="例：Nikola Jokić 或 約基奇" autocomplete="off"></div>
+      <div class="fld"><label>NBA 球隊</label><select id="pTeam"></select></div>
+      <div class="fld"><label>取得方式</label><select id="pHow"><option>選秀</option><option>自由球員</option><option>交易</option></select></div>
+      <div class="fld full"><label>位置（可複選）</label><div class="toggles" id="pPos"></div></div>
+      <div class="fld" id="pRoundBox"><label>選秀輪次</label><select id="pRound"></select></div>
+      <div class="fld hidden" id="pPriceBox"><label>得標價格 $</label><input id="pPrice" type="number" min="0" max="9999" inputmode="numeric" placeholder="例：45"></div>
+      <div class="fld hidden" id="pOrdBox"><label>第幾個得標（選填）</label><input id="pOrd" type="number" min="1" max="99" inputmode="numeric" placeholder="例：3"></div>
+      <div class="fld" id="pPickBox"><label>Pick（FB 排名）</label><input id="pPick" type="number" min="1" max="999" inputmode="numeric" placeholder="例：12"><span class="help">手動填，空著就不顯示</span></div>
+      <div class="fld"><label>加入日期</label><input id="pDate" type="date"></div>
+      <div class="fld full" id="pSwapBox"><label>同時丟掉（選填）</label><select id="pSwap"></select><span class="help">撿人通常要丟一個人，在這裡選，兩筆異動會一起記下來</span></div>
+      <div class="fld full"><label>上季數據（<span class="sznL"></span>，每場平均）</label><div class="stin" id="pStats"></div><span class="help">照 Yahoo 球員頁的數字填，空著就不顯示</span></div>
+      <div class="fld full" id="pLogBox"><label>異動紀錄</label><div class="plog" id="pLog"></div></div>
+      <div class="fld full"><label>備註</label><textarea id="pNote" placeholder="為什麼選他、傷病狀況、交易內容…"></textarea></div>
+    </div>
+    <div class="mact">
+      <div style="display:flex;gap:8px"><button class="btn danger" id="pDel">刪除</button><button class="btn" id="pMove">丟掉</button></div>
+      <div class="r"><button class="btn" data-close="playerModal">取消</button><button class="btn pri" id="pSave">儲存</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- 貼上球員資料 -->
+<div class="modal" id="plPasteModal">
+  <div class="mbox">
+    <h3>貼上球員資料<button class="x" data-close="plPasteModal">×</button></h3>
+    <div class="pastebox" style="margin:0">
+      <textarea id="plPasteTxt" placeholder="把 Claude 給你的那段資料（{ 開頭）整段貼在這裡"></textarea>
+      <div class="row"><span class="msg" id="plPasteMsg">會依名字更新這個聯盟球員的上季數據、PICK、球隊和位置；名單裡沒有的球員不會新增。</span><button class="btn pri sm" id="plPasteGo" type="button">更新</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- 丟掉 / 撿回 -->
+<div class="modal" id="moveModal">
+  <div class="mbox">
+    <h3><span id="mvTitle">異動</span><button class="x" data-close="moveModal">×</button></h3>
+    <div class="fg">
+      <div class="fld full" id="mvWhoBox"><label>要丟掉誰</label><select id="mvWho"></select></div>
+      <div class="fld"><label>日期</label><input id="mvDate" type="date"></div>
+      <div class="fld"><label>方式</label><select id="mvAct"></select></div>
+      <div class="fld full" id="mvSwapBox"><label id="mvSwapLbl">同時</label><select id="mvSwap"></select></div>
+      <div class="fld full"><label>備註</label><input id="mvNote" placeholder="例：受傷、上場時間變少、交易換來誰" autocomplete="off"></div>
+    </div>
+    <div class="mact"><div class="r"><button class="btn" data-close="moveModal">取消</button><button class="btn pri" id="mvSave">記下來</button></div></div>
+  </div>
+</div>
+
+<!-- 對戰 -->
+<div class="modal" id="weekModal">
+  <div class="mbox wide">
+    <h3><span id="wmTitle">每週對戰</span><span style="display:flex;gap:6px;align-items:center"><button class="btn sm" id="wPasteBtn" type="button">📋 貼上資料</button><button class="x" data-close="weekModal">×</button></span></h3>
+    <div class="pastebox hidden" id="wPasteBox">
+      <textarea id="wPasteTxt" placeholder="把截圖傳給 Claude，把它回給你的那段資料整段貼在這裡（{ 開頭的那段）"></textarea>
+      <div class="row"><span class="msg" id="wPasteMsg">貼上後按「填入」，會自動填好下面的欄位，確認沒問題再按儲存。</span><button class="btn pri sm" id="wPasteGo" type="button">填入</button></div>
+    </div>
+    <div class="fg">
+      <div class="fld"><label>第幾週</label><input id="wNum" type="number" min="1" max="30" inputmode="numeric"></div>
+      <div class="fld"><label>對手</label><input id="wOpp" list="oppList" placeholder="對手隊名" autocomplete="off"><datalist id="oppList"></datalist></div>
+      <div class="fld"><label>開始</label><input id="wStart" type="date"></div>
+      <div class="fld"><label>結束</label><input id="wEnd" type="date"></div>
+      <div class="fld"><label>本週打完排名</label><input id="wRank" type="number" min="1" max="20" inputmode="numeric" placeholder="例：4"></div>
+      <div class="fld"><label>季後賽</label><select id="wPlayoff"><option value="0">例行賽</option><option value="1">季後賽</option></select></div>
+    </div>
+    <table class="statin"><thead><tr><th id="wColHead">類別</th><th>我</th><th>對手</th><th></th></tr></thead><tbody id="statRows"></tbody></table>
+    <div class="fld full" style="margin-top:4px"><span class="help" id="wHelp"></span></div>
+    <div class="livescore" id="liveScore"></div>
+    <div class="fld full" style="margin-top:14px"><label>球員本週數據（選填・整週合計）</label>
+      <div class="scroll-x"><table class="pstbl"><thead id="wPsHead"></thead><tbody id="wPs"></tbody></table></div>
+      <select id="wPsAdd" class="psadd"></select>
+      <span class="help">PICK 填這週的 FB 排名（統計頁會畫成曲線）；其他照 Yahoo 對戰頁每位球員那一列填；GP 是本週出賽場數，有填的話陣容頁會算場均，沒填就算每週平均。</span></div>
+    <div class="fld full" style="margin-top:12px"><label>備註</label><textarea id="wNote" placeholder="這週的關鍵：誰受傷、哪個類別差一點…"></textarea></div>
+    <div class="mact">
+      <button class="btn danger" id="wDel">刪除</button>
+      <div class="r"><button class="btn" data-close="weekModal">取消</button><button class="btn pri" id="wSave">儲存</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- 聯盟設定 -->
+<div class="modal" id="setModal">
+  <div class="mbox">
+    <h3><span id="smTitle">聯盟設定</span><button class="x" data-close="setModal">×</button></h3>
+    <div class="fg">
+      <div class="fld"><label>聯盟名稱</label><input id="sLeague"></div>
+      <div class="fld"><label>我的隊名</label><input id="sTeam"></div>
+      <div class="fld"><label>隊伍數</label><input id="sTeams" type="number" min="2" max="20"></div>
+      <div class="fld"><label>選秀方式</label><select id="sDraft"><option value="snake">蛇形選秀（輪流選）</option><option value="auction">拍賣選秀（出價競標）</option></select></div>
+      <div class="fld"><label id="sRoundsL">選秀輪數</label><input id="sRounds" type="number" min="1" max="30"></div>
+      <div class="fld" id="sSlotBox"><label>我的選秀順位</label><select id="sSlot"></select></div>
+      <div class="fld hidden" id="sBudgetBox"><label>拍賣預算 $</label><input id="sBudget" type="number" min="1" max="9999" inputmode="numeric"><span class="help">Yahoo 預設是 $200</span></div>
+      <div class="fld"><label>第 1 週開始日</label><input id="sWeek1" type="date"><span class="help">之後每週的日期會自動帶入</span></div>
+      <div class="fld full"><label>Yahoo 聯盟網址</label><input id="sUrl"></div>
+      <div class="fld full"><label>玩法</label><select id="sMode"><option value="cat">Head-to-Head 類別制（逐項比勝負）</option><option value="pts">Head-to-Head 積分制（比 Fan Pts 總分）</option></select></div>
+      <div class="fld full" id="sCatsBox"><label>計分類別</label><div class="toggles" id="sCats"></div></div>
+      <div class="fld full" id="sFpwBox"><label>自訂 Fan Pts（選填，每 1 單位換幾分）</label><div class="wgrid" id="sFpw"></div><span class="help">類別制聯盟也想看積分就填；空著的類別不算分，全空就不顯示 Fan Pts。</span></div>
+      <div class="fld full hidden" id="sWBox"><label>計分公式（每 1 單位換幾分）</label><div class="wgrid" id="sW"></div><span class="help">預設是 Yahoo 積分制的標準設定；你們聯盟如果不一樣，照 League → Settings 改。填了每週的 PTS / REB… 數字後，統計頁會用這個公式算出得分來源。</span></div>
+      <div class="fld full"><label>其他隊伍（一行一隊）</label><textarea id="sOpps" rows="5" placeholder="選秀後把其他隊伍的隊名貼進來，填對戰時可以直接選"></textarea></div>
+    </div>
+    <div class="mact"><button class="btn danger" id="sDel">刪除聯盟</button><div class="r"><button class="btn" data-close="setModal">取消</button><button class="btn pri" id="sSave">儲存</button></div></div>
+  </div>
+</div>
+
+<!-- 金鑰 -->
+<div class="modal" id="keyModal">
+  <div class="mbox">
+    <h3>GitHub 金鑰<button class="x" data-close="keyModal">×</button></h3>
+    <div class="fld full"><label>Personal Access Token</label><input id="kGh" type="password" autocomplete="off"><span class="help">和網站其他頁面共用同一組金鑰；有設定就會自動同步到 fantasy-data.json。</span></div>
+    <div class="mact"><div class="r"><button class="btn" data-close="keyModal">取消</button><button class="btn pri" id="kSave">儲存</button></div></div>
+  </div>
+</div>
+
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== 設定 ===== */
+const REPO='sumoai-boop/sumoai-boop.github.io', BRANCH='main', FILE='fantasy-data.json';
+const RAW_URL='https://raw.githubusercontent.com/'+REPO+'/'+BRANCH+'/'+FILE;
+const API_URL='https://api.github.com/repos/'+REPO+'/contents/'+FILE;
+const LS={data:'fb_data',dirty:'fb_dirty',tomb:'fb_tomb',sha:'gh_json_sha_fantasy',token:'sumoai_gh_token',view:'fb_view',cat:'fb_trend_cat'};
+
+/* 類別：low=越少越好，dec=比較與顯示的小數位，pct=百分比 */
+const CATS=[
+  {k:'FGP',l:'FG%',pct:1,dec:3},{k:'FTP',l:'FT%',pct:1,dec:3},{k:'3PTM',l:'3PTM'},{k:'3PP',l:'3PT%',pct:1,dec:3},
+  {k:'PTS',l:'PTS'},{k:'OREB',l:'OREB'},{k:'DREB',l:'DREB'},{k:'REB',l:'REB'},{k:'AST',l:'AST'},{k:'ST',l:'ST'},{k:'BLK',l:'BLK'},
+  {k:'TO',l:'TO',low:1},{k:'AT',l:'A/T',dec:2},{k:'TECH',l:'TECH',low:1},{k:'DD',l:'DD'}];
+const POS=['PG','SG','SF','PF','C'];
+const posRank=p=>{const r=(p.pos||[]).map(k=>POS.indexOf(k)).filter(i=>i>=0);return r.length?Math.min(...r):99};
+/* 積分制：總分、預估分，以及可選填的六項數據（和 Yahoo 對戰頁的欄位一樣） */
+const EXTRA=[{k:'FP',l:'Fan Pts',dec:2},{k:'PROJ',l:'原始預估',dec:2}];
+const PSTATS=['PTS','REB','AST','BLK','ST','TO'];
+const DEF_W={PTS:1,REB:1.2,AST:1.5,BLK:3,ST:3,TO:-1};
+const NBA=[['ATL','老鷹'],['BOS','塞爾提克'],['BKN','籃網'],['CHA','黃蜂'],['CHI','公牛'],['CLE','騎士'],['DAL','獨行俠'],['DEN','金塊'],['DET','活塞'],['GSW','勇士'],
+  ['HOU','火箭'],['IND','溜馬'],['LAC','快艇'],['LAL','湖人'],['MEM','灰熊'],['MIA','熱火'],['MIL','公鹿'],['MIN','灰狼'],['NOP','鵜鶘'],['NYK','尼克'],
+  ['OKC','雷霆'],['ORL','魔術'],['PHI','七六人'],['PHX','太陽'],['POR','拓荒者'],['SAC','國王'],['SAS','馬刺'],['TOR','暴龍'],['UTA','爵士'],['WAS','巫師']];
+const YAHOO='https://basketball.fantasysports.yahoo.com/nba';
+const DEF_LEAGUE={name:'',team:'',teams:14,rounds:13,slot:0,week1:'',url:'',cats:['FGP','FTP','3PTM','3PP','PTS','REB','AST','ST','BLK','TO'],opps:[],u:0};
+/* 兩個聯盟用固定 id，各裝置第一次開啟時會建出同一組，不會同步成重複的 */
+const SEEDS=[
+  {id:'lg1',name:'沒有特異功能俱樂部',teams:14,rounds:13,url:YAHOO+'/64615',cats:['FGP','FTP','3PTM','3PP','PTS','REB','AST','ST','BLK','TO','AT','TECH','DD']},
+  {id:'lg2',name:'馬化騰',teams:16,rounds:13,url:'',cats:['FGP','FTP','3PTM','3PP','PTS','OREB','REB','AST','ST','BLK','TO']}];
+/* ===== 狀態 ===== */
+let D={leagues:[],players:[],weeks:[]};
+let curLg=lsGetRaw('fb_cur','lg1');
+function lsGetRaw(k,d){try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}}
+let isDemo=false,pushing=false,loading=true,view='draft',curP=null,curW=null,openWeeks=new Set();
+
+/* ===== 工具 ===== */
+const $=id=>document.getElementById(id);
+function lsGet(k,d){try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function p2(n){return String(n).padStart(2,'0')}
+function dstr(d){return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())}
+function todayStr(){return dstr(new Date())}
+function addDays(s,n){const d=new Date(s+'T00:00:00');d.setDate(d.getDate()+n);return dstr(d)}
+function md(s){return s?(+s.slice(5,7))+'/'+(+s.slice(8,10)):''}
+function uid(p){return p+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function catOf(k){return CATS.find(c=>c.k===k)||EXTRA.find(c=>c.k===k)}
+function LG(){return D.leagues.find(l=>l.id===curLg)||D.leagues[0]||normL(SEEDS[0])}
+function Pl(){const id=LG().id;return D.players.filter(p=>p.lg===id)}
+function Wk(){const id=LG().id;return D.weeks.filter(w=>w.lg===id)}
+function setLg(id){curLg=id;lsSet('fb_cur',id)}
+function isPts(lg){return (lg||LG()).mode==='pts'}
+function activeCats(){const a=(LG().cats||[]).filter(k=>catOf(k));return (a.length?a:CATS.map(c=>c.k)).map(catOf)}
+/* 球隊主色、副色（logo 從 ESPN 圖庫載入，載不到就只顯示配色） */
+const TC={ATL:['#E03A3E','#C1D32F','atl'],BOS:['#007A33','#BA9653','bos'],BKN:['#000000','#FFFFFF','bkn'],CHA:['#1D1160','#00788C','cha'],CHI:['#CE1141','#000000','chi'],
+  CLE:['#860038','#FDBB30','cle'],DAL:['#00538C','#B8C4CA','dal'],DEN:['#0E2240','#FEC524','den'],DET:['#C8102E','#1D42BA','det'],GSW:['#1D428A','#FFC72C','gs'],
+  HOU:['#CE1141','#000000','hou'],IND:['#002D62','#FDBB30','ind'],LAC:['#C8102E','#1D428A','lac'],LAL:['#552583','#FDB927','lal'],MEM:['#5D76A9','#12173F','mem'],
+  MIA:['#98002E','#F9A01B','mia'],MIL:['#00471B','#EEE1C6','mil'],MIN:['#0C2340','#236192','min'],NOP:['#0C2340','#C8102E','no'],NYK:['#006BB6','#F58426','ny'],
+  OKC:['#007AC1','#EF3B24','okc'],ORL:['#0077C0','#C4CED4','orl'],PHI:['#006BB6','#ED174C','phi'],PHX:['#1D1160','#E56020','phx'],POR:['#E03A3E','#000000','por'],
+  SAC:['#5A2D81','#63727A','sac'],SAS:['#000000','#C4CED4','sa'],TOR:['#CE1141','#000000','tor'],UTA:['#4B2A85','#000000','utah'],WAS:['#002B5C','#E31837','wsh']};
+function logoUrl(a){const t=TC[a];return t?'https://a.espncdn.com/i/teamlogos/nba/500/'+t[2]+'.png':''}
+function inkOn(hex){const n=parseInt(hex.slice(1),16),r=n>>16&255,g=n>>8&255,b=n&255;return (r*299+g*587+b*114)/1000>150?'#16181D':'#FFFFFF'}
+function tmStyle(a){const t=TC[a];return t?' style="--tc:'+t[0]+';--tc2:'+t[1]+';--tci:'+inkOn(t[0])+'"':''}
+function tmLogo(a){return TC[a]?'<img class="tmlogo" src="'+logoUrl(a)+'" alt="" loading="lazy" onerror="this.remove()">':''}
+function teamZh(a){const t=NBA.find(x=>x[0]===a);return t?t[1]:''}
+let _tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(_tt);_tt=setTimeout(()=>t.classList.remove('show'),2600)}
+function show(id){$(id).classList.add('open');document.body.style.overflow='hidden'}
+function hide(id){$(id).classList.remove('open');if(!document.querySelector('.modal.open'))document.body.style.overflow=''}
+function b64enc(s){const b=new TextEncoder().encode(s);let bin='';for(let i=0;i<b.length;i+=0x8000)bin+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(bin)}
+function b64dec(s){const bin=atob(String(s).replace(/\s/g,''));const b=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i);return new TextDecoder().decode(b)}
+
+/* 數值：百分比輸入 47.5 → .475；空白 → null */
+function parseVal(cat,s){
+  s=String(s==null?'':s).trim().replace(/,/g,'');if(s==='')return null;
+  let v=parseFloat(s);if(!isFinite(v))return null;
+  if(cat.pct&&v>1)v=v/100;
+  return v;
+}
+function fmtVal(cat,v){
+  if(v==null||!isFinite(v))return '—';
+  if(cat.pct)return v.toFixed(3).replace(/^0/,'');
+  if(cat.dec)return v.toFixed(cat.dec);
+  return Number.isInteger(v)?String(v):v.toFixed(1);
+}
+function rnd(cat,v){const p=Math.pow(10,cat.dec||0);return Math.round(v*p)/p}
+/* 單一類別勝負：回傳 'W' 'L' 'T' 或 null */
+function judge(cat,a,b){
+  if(a==null||b==null)return null;
+  const x=rnd(cat,a),y=rnd(cat,b);
+  if(x===y)return 'T';
+  return (cat.low?x<y:x>y)?'W':'L';
+}
+function scoreWeek(w){return scoreWeekFor(w,LG())}
+function scoreWeekFor(w,lg){
+  if(isPts(lg)){
+    const a=(w.me||{}).FP,b=(w.op||{}).FP;
+    if(a==null||b==null)return {W:0,L:0,T:0,n:0,per:{},res:null,done:false,a,b};
+    const x=Math.round(a*100),y=Math.round(b*100),res=x===y?'T':x>y?'W':'L';
+    return {W:+(res==='W'),L:+(res==='L'),T:+(res==='T'),n:1,per:{FP:res},res,done:!w.end||w.end<todayStr(),a,b};
+  }
+  const cats=(lg.cats||[]).map(catOf).filter(Boolean);
+  let W=0,L=0,T=0,n=0;const per={};
+  cats.forEach(c=>{const r=judge(c,(w.me||{})[c.k],(w.op||{})[c.k]);per[c.k]=r;if(r){n++;if(r==='W')W++;else if(r==='L')L++;else T++}});
+  const done=n===cats.length&&(!w.end||w.end<todayStr());   // 週還沒打完 → 進行中
+  const res=n===0?null:(W>L?'W':W<L?'L':'T');
+  return {W,L,T,n,per,res,done};
+}
+
+/* ===== 正規化 ===== */
+/* 上季數據（每場平均）。mpg 存成 "35:46" 文字 */
+const SZN='2025-26';
+const STK=[['gp','GP'],['mpg','MPG'],['pts','PTS'],['reb','REB'],['ast','AST'],['st','ST'],['blk','BLK'],['to','TO'],['fp','Fan Pts'],['cur','目前排名'],['start','% Start']];
+/* 球員數據欄位：依聯盟的計分項目決定（積分盟固定 PTS～TO＋FP） */
+const SDEF={fgp:{l:'FG%',pct:1},ftp:{l:'FT%',pct:1},tpm:{l:'3PTM'},tpp:{l:'3PT%',pct:1},pts:{l:'PTS'},oreb:{l:'OREB'},dreb:{l:'DREB'},reb:{l:'REB'},ast:{l:'AST'},
+  st:{l:'ST'},blk:{l:'BLK'},to:{l:'TO',low:1},at:{l:'A/T',dec:2},tech:{l:'TECH',low:1},dd:{l:'DD'},fp:{l:'FP'}};
+const CAT2K={FGP:'fgp',FTP:'ftp','3PTM':'tpm','3PP':'tpp',PTS:'pts',OREB:'oreb',DREB:'dreb',REB:'reb',AST:'ast',ST:'st',BLK:'blk',TO:'to',AT:'at',TECH:'tech',DD:'dd'};
+function statKeys(lg){lg=lg||LG();return isPts(lg)?['pts','reb','ast','st','blk','to','fp']:(lg.cats||[]).map(c=>CAT2K[c]).filter(Boolean)}
+const STK_ALL=['gp','mpg'].concat(Object.keys(SDEF),['cur','start']);
+function normNum(k,v){let n=parseFloat(v);if(!isFinite(n))return null;if(SDEF[k]&&SDEF[k].pct&&n>1)n=n/100;return n}
+function normSt(s){if(!s||typeof s!=='object')return null;const o={};let any=false;
+  STK_ALL.forEach(k=>{const v=s[k];if(v==null||v==='')return;if(k==='mpg'){o.mpg=String(v).trim();any=true;return}const n=normNum(k,v);if(n!=null){o[k]=n;any=true}});
+  return any?o:null}
+/* Aaron 截圖裡積分盟 13 位的上季數據（Yahoo 球員頁），只在球員還沒有數據時補上一次 */
+const SEED_ST={
+  'Luka Dončić':{gp:64,mpg:'35:46',pts:33.5,reb:7.7,ast:8.3,st:1.6,blk:0.5,to:4.0,fp:57.49,cur:2,start:97},
+  'Austin Reaves':{gp:51,mpg:'34:33',pts:23.3,reb:4.7,ast:5.5,st:1.1,blk:0.4,to:3.0,fp:38.69,cur:37,start:95},
+  'Deni Avdija':{gp:66,mpg:'33:19',pts:24.2,reb:6.9,ast:6.7,st:0.8,blk:0.6,to:3.8,fp:42.93,cur:17,start:91},
+  'Michael Porter Jr.':{gp:52,mpg:'32:28',pts:24.2,reb:7.1,ast:3.0,st:1.1,blk:0.3,to:2.3,fp:39.12,cur:36,start:80},
+  'Julius Randle':{gp:79,mpg:'33:02',pts:21.1,reb:6.7,ast:5.0,st:1.1,blk:0.2,to:2.7,fp:37.84,cur:43,start:77},
+  'Miles Bridges':{gp:77,mpg:'31:00',pts:17.1,reb:5.8,ast:3.2,st:0.6,blk:0.4,to:1.4,fp:30.46,cur:95,start:41},
+  'Onyeka Okongwu':{gp:74,mpg:'31:02',pts:15.2,reb:7.6,ast:3.1,st:1.1,blk:1.1,to:1.7,fp:33.87,cur:60,start:87},
+  'Donovan Clingan':{gp:77,mpg:'27:11',pts:12.1,reb:11.6,ast:2.1,st:0.6,blk:1.7,to:1.2,fp:34.87,cur:53,start:92},
+  'Tyler Herro':{gp:33,mpg:'31:18',pts:20.5,reb:4.8,ast:4.1,st:0.7,blk:0.4,to:1.9,fp:33.81,cur:61,start:74},
+  'Ja Morant':{gp:20,mpg:'28:27',pts:19.5,reb:3.3,ast:8.1,st:1.0,blk:0.3,to:3.6,fp:35.91,cur:48,start:51},
+  'Keegan Murray':{gp:23,mpg:'34:28',pts:14.0,reb:5.7,ast:1.7,st:1.0,blk:1.6,to:1.2,fp:29.99,cur:100,start:19},
+  'Sandro Mamukelashvili':{gp:80,mpg:'21:53',pts:11.2,reb:4.9,ast:1.9,st:0.8,blk:0.5,to:0.8,fp:23.03,cur:178,start:16},
+  'Ajay Mitchell':{gp:57,mpg:'25:50',pts:13.6,reb:3.3,ast:3.6,st:1.2,blk:0.3,to:1.4,fp:26.06,cur:142,start:9}};
+function seedStats(){
+  if(isDemo)return 0;let n=0;
+  D.players.forEach(p=>{const L=D.leagues.find(l=>l.id===p.lg);if(!p.st&&SEED_ST[p.name]&&L&&L.mode==='pts'){p.st=normSt(SEED_ST[p.name]);p.u=Date.now();n++}});
+  return n;
+}
+
+/* 異動：每位球員有自己的 log，最後一筆決定在不在隊 */
+const MOVE={'選秀':{c:'draft',l:'＋ 選秀'},'自由球員':{c:'in',l:'＋ 撿人'},'交易':{c:'trade',l:'⇄ 換進'},'釋出':{c:'out',l:'− 丟掉'},'交易出':{c:'trade',l:'⇄ 換出'}};
+function isOut(a){return a==='釋出'||a==='交易出'}
+function sortLog(l){return l.sort((a,b)=>String(a.d).localeCompare(String(b.d))||(a.t||0)-(b.t||0))}
+function statusFrom(l){const x=l[l.length-1];return !x?'在隊':x.a==='釋出'?'已釋出':x.a==='交易出'?'交易出':'在隊'}
+function normP(p){
+  const how=['選秀','自由球員','交易'].includes(p.how)?p.how:'選秀',date=p.date||'';
+  let log=Array.isArray(p.log)?p.log.filter(x=>x&&MOVE[x.a]).map((x,i)=>({a:x.a,d:x.d||'',n:String(x.n||''),t:+x.t||i+1})):[];
+  if(!log.length){log=[{a:how,d:date,n:'',t:1}];if(p.status==='已釋出'||p.status==='交易出')log.push({a:p.status==='交易出'?'交易出':'釋出',d:date,n:'',t:2})}
+  sortLog(log);
+  return {id:p.id||uid('p'),lg:p.lg||'lg1',name:String(p.name||'').trim(),nba:p.nba||'',pos:Array.isArray(p.pos)?p.pos.filter(x=>POS.includes(x)):[],
+    how,round:+p.round||0,price:Math.max(0,+p.price||0),ord:+p.ord||0,pick:+p.pick||0,st:normSt(p.st),date,status:statusFrom(log),log,note:p.note||'',u:+p.u||0};
+}
+function addMove(p,a,d,n){p.log.push({a,d,n:n||'',t:Date.now()+p.log.length});sortLog(p.log);p.status=statusFrom(p.log);p.u=Date.now()}
+/* 球員每週數據 */
+function psKeys(lg){return ['pick','gp'].concat(statKeys(lg))}
+const PSL=Object.assign({pick:'PICK',gp:'GP'},Object.fromEntries(Object.keys(SDEF).map(k=>[k,SDEF[k].l])));
+const PS_ALIAS={'fg%':'fgp','ft%':'ftp','3ptm':'tpm','3pm':'tpm','3pt%':'tpp','3p%':'tpp','a/t':'at','stl':'st','fan pts':'fp','fanpts':'fp'};
+function fmtW(k,v){if(v==null)return '—';if(k==='gp'||k==='pick')return String(v);if(SDEF[k]&&(SDEF[k].pct||SDEF[k].dec))return fmtS(k,v);return Number.isInteger(+v)?String(v):(+v).toFixed(1)}
+function normPs(o){const out={};if(!o||typeof o!=='object')return out;
+  Object.keys(o).forEach(id=>{const s=o[id];if(!s||typeof s!=='object')return;const r={};let any=false;
+    Object.keys(PSL).forEach(k=>{const v=s[k];if(v==null||v==='')return;const n=normNum(k,v);if(n!=null){r[k]=n;any=true}});if(any)out[id]=r});
+  return out}
+function normW(w){const me={},op={};CATS.concat(EXTRA).forEach(c=>{const a=w.me&&w.me[c.k],b=w.op&&w.op[c.k];if(a!=null&&a!==''&&isFinite(+a))me[c.k]=+a;if(b!=null&&b!==''&&isFinite(+b))op[c.k]=+b});
+  return {id:w.id||uid('w'),lg:w.lg||'lg1',week:+w.week||0,start:w.start||'',end:w.end||'',opp:String(w.opp||'').trim(),playoff:!!w.playoff,rank:Math.max(0,Math.round(+w.rank||0)),me,op,ps:normPs(w.ps),note:w.note||'',u:+w.u||0}}
+function normL(l){l=Object.assign({},DEF_LEAGUE,l||{});l.id=l.id||uid('lg');l.name=String(l.name||'').trim();l.teams=Math.min(20,Math.max(2,+l.teams||14));l.rounds=Math.min(30,Math.max(1,+l.rounds||13));
+  l.slot=+l.slot||0;if(l.slot>l.teams)l.slot=0;l.proj=+l.proj||0;if(l.proj>l.teams)l.proj=0;l.opps=Array.isArray(l.opps)?l.opps.map(s=>String(s).trim()).filter(Boolean):[];
+  l.cats=Array.isArray(l.cats)?l.cats.filter(k=>CATS.some(c=>c.k===k)):DEF_LEAGUE.cats.slice();
+  l.fpw=(l.fpw&&typeof l.fpw==='object')?Object.fromEntries(Object.entries(l.fpw).filter(([k,v])=>CATS.some(c=>c.k===k)&&v!==''&&v!=null&&isFinite(+v)).map(([k,v])=>[k,+v])):{};
+  if(l.id==='lg1'&&!l.mig2){l.mig2=1;if(!Object.keys(l.fpw).length)l.fpw={PTS:1,REB:1.2,AST:1.5,BLK:3,ST:3,TO:-1,'3PTM':2,AT:3,TECH:-3,DD:3}}
+  if(l.id==='lg1'&&!l.mig3){l.mig3=1;if(l.fpw.AT===5)l.fpw.AT=3}   // 沒有特異功能俱樂部：自訂 Fan Pts
+  if(l.id==='lgmvaa8zi6aioj'&&!l.mig1){l.mig1=1;if(!l.cats.includes('DREB'))l.cats=CATS.map(c=>c.k).filter(k=>k==='DREB'||l.cats.includes(k))}   // Nate's Cool League 有 DREB
+  l.draft=l.draft==='auction'?'auction':'snake';l.budget=Math.max(1,Math.round(+l.budget||200));
+  l.mode=l.mode==='pts'||l.mode==='cat'?l.mode:(/pts|points|積分/i.test(l.name)?'pts':'cat');
+  const w0=l.w&&typeof l.w==='object'?l.w:{};l.w={};PSTATS.forEach(k=>{l.w[k]=isFinite(+w0[k])&&w0[k]!==''&&w0[k]!=null?+w0[k]:DEF_W[k]});l.url=String(l.url||'').trim();l.u=+l.u||0;return l}
+function normAll(j){
+  if(!j||typeof j!=='object'||Array.isArray(j))return null;
+  const deleted=Array.isArray(j.deleted)?j.deleted:[];
+  let leagues=Array.isArray(j.leagues)?j.leagues.map(normL):[];
+  if(!Array.isArray(j.leagues)&&j.league&&typeof j.league==='object'){       // 舊版（只有一個聯盟）→ 併入沒有特異功能俱樂部
+    const o=Object.assign({},j.league,{id:'lg1'});if(!o.name)o.name=SEEDS[0].name;leagues=[normL(o)];
+  }
+  return {leagues:withSeeds(leagues,deleted),players:(Array.isArray(j.players)?j.players:[]).map(normP).filter(p=>p.name),
+    weeks:(Array.isArray(j.weeks)?j.weeks:[]).map(normW).filter(w=>w.week>0),deleted};
+}
+function withSeeds(leagues,deleted){
+  const gone=new Set(getTomb().concat(deleted||[]).map(x=>x&&x.id));
+  SEEDS.forEach(s=>{if(!leagues.some(l=>l.id===s.id)&&!gone.has(s.id))leagues.push(normL(Object.assign({u:0},s)))});
+  if(!leagues.length)leagues.push(normL(Object.assign({u:0},SEEDS[0])));
+  const ord=l=>{const i=SEEDS.findIndex(s=>s.id===l.id);return i<0?99:i};
+  return leagues.sort((a,b)=>ord(a)-ord(b));
+}
+function emptyD(){const e=normAll({});return {leagues:e.leagues,players:[],weeks:[]}}
+
+/* ===== 本機 / 雲端（同 buy.html：自動同步 + 依修改時間合併 + 刪除墓碑） ===== */
+let syncTimer=null,failN=0,lastErr='';
+function getDirty(){return +lsGet(LS.dirty,'0')||0}
+function setDirty(n){lsSet(LS.dirty,String(n))}
+function saveLocal(){lsSet(LS.data,JSON.stringify({version:2,leagues:D.leagues,players:D.players,weeks:D.weeks}))}
+function readLocal(){try{return normAll(JSON.parse(lsGet(LS.data,'null')))}catch(e){return null}}
+function getTomb(){try{const a=JSON.parse(lsGet(LS.tomb,'[]'));return Array.isArray(a)?a:[]}catch(e){return []}}
+function setTomb(a){lsSet(LS.tomb,JSON.stringify(a.slice(-500)))}
+function markDirty(obj){if(isDemo){render();return}if(obj)obj.u=Date.now();saveLocal();setDirty(getDirty()+1);setSync();render();scheduleSync(1500)}
+function mergeList(local,remote,T){
+  const m=new Map();[remote,local].forEach(L=>L.forEach(it=>{const r=m.get(it.id);if(!r||(+it.u||0)>=(+r.u||0))m.set(it.id,it)}));
+  return Array.from(m.values()).filter(it=>!(T.has(it.id)&&T.get(it.id)>=(+it.u||0)));
+}
+function mergeAll(local,remote,tombs){
+  const T=new Map();tombs.forEach(x=>{if(x&&x.id&&(!T.has(x.id)||T.get(x.id)<x.t))T.set(x.id,+x.t||0)});
+  let leagues=mergeList(local.leagues,remote.leagues,T);if(!leagues.length)leagues=local.leagues.slice(0,1);
+  return {leagues,
+    players:mergeList(local.players,remote.players,T),weeks:mergeList(local.weeks,remote.weeks,T),
+    tombs:Array.from(T,([id,t])=>({id,t})).sort((a,b)=>a.t-b.t)};
+}
+function setSync(mode){
+  const b=$('syncBox'),t=$('syncTxt');b.className='sync';b.title='自動同步狀態';
+  if(isDemo){b.classList.add('demo');t.textContent='範例模式';return}
+  if(mode==='busy'||pushing){b.classList.add('busy');t.textContent='同步中…';return}
+  if(loading){b.classList.add('busy');t.textContent='載入中…';return}
+  const d=getDirty();
+  if(d>0&&!lsGet(LS.token,'')){b.classList.add('err');t.textContent='未設定金鑰，點此設定';return}
+  if(d>0&&lastErr){b.classList.add('err');t.textContent='同步失敗，點此重試';b.title=lastErr;return}
+  if(d>0){b.classList.add('dirty');t.textContent='等待同步…';return}
+  t.textContent='已同步';
+}
+function scheduleSync(ms){if(isDemo)return;clearTimeout(syncTimer);if(!lsGet(LS.token,'')){setSync();return}syncTimer=setTimeout(syncNow,ms==null?1500:ms)}
+async function syncNow(){
+  clearTimeout(syncTimer);
+  if(isDemo||pushing||loading||getDirty()<=0)return;
+  const token=lsGet(LS.token,'');if(!token){setSync();return}
+  pushing=true;setSync('busy');const snap=getDirty();
+  try{
+    const h={Authorization:'token '+token,Accept:'application/vnd.github+json'};
+    let sha=null,remote={leagues:[],players:[],weeks:[],deleted:[]};
+    const r=await fetch(API_URL+'?ref='+BRANCH+'&t='+Date.now(),{headers:h,cache:'no-store'});
+    if(r.ok){
+      const j=await r.json();sha=j.sha;
+      let txt=j.content?b64dec(j.content):null;
+      if(txt==null&&j.size>0){const rr=await fetch(RAW_URL+'?t='+Date.now(),{cache:'no-store'});if(!rr.ok)throw new Error('讀不到雲端內容 '+rr.status);txt=await rr.text()}
+      if(txt){const pr=normAll(JSON.parse(txt));if(!pr)throw new Error('雲端資料格式不正確，已停止同步');remote=pr}
+    }else if(r.status!==404){const e=await r.json().catch(()=>({}));throw new Error('讀取失敗 '+r.status+' '+(e.message||''))}
+    const mg=mergeAll(D,remote,getTomb().concat(remote.deleted));
+    const body={message:'fantasy: '+mg.leagues.length+' leagues, '+mg.players.length+' players, '+mg.weeks.length+' weeks',branch:BRANCH,
+      content:b64enc(JSON.stringify({version:2,updated:new Date().toISOString(),leagues:mg.leagues,players:mg.players,weeks:mg.weeks,deleted:mg.tombs.slice(-500)}))};
+    if(sha)body.sha=sha;
+    const res=await fetch(API_URL,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},h),body:JSON.stringify(body)});
+    if(res.status===409||res.status===422)throw Object.assign(new Error('雲端剛被更新，重新合併'),{quick:true});
+    if(!res.ok){const e=await res.json().catch(()=>({}));throw new Error(res.status+' '+(e.message||''))}
+    const out=await res.json();lsSet(LS.sha,(out.content&&out.content.sha)||'');
+    setTomb(mg.tombs);
+    const cur=mergeAll(D,{leagues:mg.leagues,players:mg.players,weeks:mg.weeks},mg.tombs);   // 推送期間的新修改保留到下一輪
+    D.leagues=cur.leagues;D.players=cur.players;D.weeks=cur.weeks;saveLocal();
+    setDirty(Math.max(0,getDirty()-snap));failN=0;lastErr='';
+    if(!document.querySelector('.modal.open'))render();
+  }catch(e){
+    lastErr=e.message;failN++;console.warn('[自動同步]',e.message);pushing=false;setSync();
+    if(!/格式不正確/.test(e.message))scheduleSync(e.quick?800:[5000,15000,30000,60000][Math.min(failN-1,3)]);
+    return;
+  }
+  pushing=false;setSync();if(getDirty()>0)scheduleSync(1500);
+}
+async function init(force){
+  loading=true;setSync();
+  const local=readLocal();
+  if(local&&!force){D=local;render()}
+  try{
+    const r=await fetch(RAW_URL+'?t='+Date.now(),{cache:'no-store'});
+    if(r.status===404){if(force||!local){D=emptyD()}}
+    else{
+      if(!r.ok)throw new Error('HTTP '+r.status);
+      const rm=normAll(await r.json());if(!rm)throw new Error('資料格式不正確');
+      if(force||!local){D=rm;setTomb(rm.deleted);if(force)setDirty(0)}
+      else{const mg=mergeAll(local,rm,getTomb().concat(rm.deleted));D={leagues:mg.leagues,players:mg.players,weeks:mg.weeks};setTomb(mg.tombs)}
+      saveLocal();
+    }
+  }catch(e){if(!local)D=emptyD();toast('讀不到雲端資料（'+e.message+'），先顯示本機資料')}
+  loading=false;
+  const seeded=seedStats();if(seeded){saveLocal();setDirty(getDirty()+1)}
+  setSync();render();
+  if(getDirty()>0)scheduleSync(800);
+}
+
+/* ===== 選秀計算（蛇形） ===== */
+function pickInRound(r){const L=LG();return r%2===1?L.slot:L.teams+1-L.slot}
+function overallPick(r){return (r-1)*LG().teams+pickInRound(r)}
+/* Pick：FB 排名，手動輸入 */
+function pickOf(p){return +p.pick||0}
+/* 每週 PICK：依週次排出 [{w, v}]，季前 = 手動填的 PICK */
+function pickSeries(p){return sortedWeeks().filter(w=>w.ps&&w.ps[p.id]&&w.ps[p.id].pick>0).map(w=>({w,v:w.ps[p.id].pick}))}
+function curPick(p){const s=pickSeries(p);if(!s.length)return {v:pickOf(p),prev:null};return {v:s[s.length-1].v,prev:s.length>1?s[s.length-2].v:(pickOf(p)||null)}}
+function dlHTML(v,prev){if(!prev||!v||v===prev)return '';return '<span class="dl '+(v<prev?'up':'dn')+'">'+(v<prev?'▲':'▼')+Math.abs(prev-v)+'</span>'}
+function boardDraftTxt(){const d=Pl().filter(p=>p.how==='選秀');return isAuc()?'拍賣 '+d.length+' 人・花 $'+d.reduce((a,p)=>a+(p.price||0),0)+' / $'+LG().budget:'選秀 '+d.length+' / '+LG().rounds+' 輪'}
+function isAuc(lg){return (lg||LG()).draft==='auction'}
+/* 選秀球員排序：蛇形看輪次，拍賣看價格（高到低） */
+function draftCmp(a,b){return (a.how==='選秀'?0:1)-(b.how==='選秀'?0:1)||(isAuc()?(b.price||0)-(a.price||0)||(a.ord||99)-(b.ord||99):(a.round||99)-(b.round||99))}
+function draftedIn(r){return Pl().find(p=>p.how==='選秀'&&p.round===r)}
+
+/* ===== 統計 ===== */
+function sortedWeeks(){return Wk().slice().sort((a,b)=>a.week-b.week||(a.playoff-b.playoff))}
+function season(){
+  const o={mW:0,mL:0,mT:0,cW:0,cL:0,cT:0,played:0};
+  o.pf=0;o.pa=0;o.pn=0;
+  Wk().forEach(w=>{const s=scoreWeek(w);if(!s.n||!s.done)return;o.cW+=s.W;o.cL+=s.L;o.cT+=s.T;
+    if(s.a!=null){o.pf+=s.a;o.pa+=s.b;o.pn++}
+    o.played++;if(s.res==='W')o.mW++;else if(s.res==='L')o.mL++;else o.mT++});
+  return o;
+}
+function catStats(){
+  return activeCats().map(c=>{
+    let W=0,L=0,T=0,sm=0,so=0,n=0;
+    Wk().forEach(w=>{const a=w.me[c.k],b=w.op[c.k],r=judge(c,a,b);if(!r)return;n++;sm+=a;so+=b;if(r==='W')W++;else if(r==='L')L++;else T++});
+    return {c,W,L,T,n,am:n?sm/n:null,ao:n?so/n:null,rate:n?(W+T*.5)/n:null};
+  });
+}
+function wlt(W,L,T){return '<span class="wlt"><b class="w">'+W+'</b>-<b class="l">'+L+'</b>-<b class="t">'+T+'</b></span>'}
+function fp(v){return v==null||!isFinite(v)?'—':(+v).toFixed(1)}
+/* 類別制聯盟的自訂 Fan Pts（league.fpw：類別 → 每 1 單位幾分） */
+function hasFpw(lg){lg=lg||LG();return !isPts(lg)&&Object.keys(lg.fpw||{}).length>0}
+const AT_NOTO=10;   // A/T：沒有失誤（TO=0）直接 +10
+function fpSum(get,lg){lg=lg||LG();let t=0,n=0;const ok=v=>v!=null&&v!==''&&isFinite(+v);
+  Object.entries(lg.fpw||{}).forEach(([c,w])=>{
+    const v=get(c);
+    if(c==='AT'){const to=get('TO');if(ok(to)&&+to===0){t+=AT_NOTO;n++;return}}
+    if(ok(v)){t+=w*v;n++}});
+  return n?Math.round(t*10)/10:null}
+function fpTeam(o,lg){return fpSum(c=>(o||{})[c],lg)}
+function fpPlayer(st,lg){return st?fpSum(c=>st[CAT2K[c]],lg):null}
+function pctTxt(x){return x==null?'—':(x*100).toFixed(0)+'%'}
+
+/* ===== 渲染 ===== */
+function render(){
+  const L=LG();
+  $('kick').textContent=L.teams+' 隊・'+(isPts(L)?'積分制':activeCats().length+' 項類別制')+(isAuc(L)?'・拍賣選秀':'');
+  $('leagueName').textContent=L.team?('我的隊伍：'+L.team):'還沒填隊名（⋯ → 這個聯盟的設定）';
+  $('yLink').href=L.url||YAHOO;$('yLink').textContent=L.url?'開啟 Yahoo 聯盟 ↗':'Yahoo 夢幻籃球 ↗（聯盟網址可在設定填入）';
+  renderLgs();
+  renderBoard();
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.v===view));
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+view));
+  if(view==='draft')renderDraft();else if(view==='roster')renderRoster();else if(view==='weeks')renderWeeks();else{renderStats();appendRankPanel();appendPickPanel()}
+}
+function renderLgs(){
+  const cur=LG().id;
+  $('lgs').innerHTML=D.leagues.map(l=>{const n=D.weeks.filter(w=>w.lg===l.id);let W=0,Ls=0,T=0;
+      n.forEach(w=>{const s=scoreWeekFor(w,l);if(s.done){if(s.res==='W')W++;else if(s.res==='L')Ls++;else T++}});
+      return '<button class="lg'+(l.id===cur?' on':'')+'" data-lg="'+l.id+'"><span class="ball">'+esc(Array.from(l.name||'?')[0])+'</span><span><div class="nm">'+esc(l.name||'未命名聯盟')+'</div>'+
+        '<div class="mt">'+l.teams+' 隊・'+(isPts(l)?'積分制':l.cats.length+' 類')+(W+Ls+T?'<b>'+W+'-'+Ls+'-'+T+'</b>':'')+'</div></span></button>'}).join('')+
+    '<button class="lg add" id="lgAdd">＋ 聯盟</button>';
+  $('lgs').querySelectorAll('[data-lg]').forEach(b=>b.onclick=()=>{if(b.dataset.lg===LG().id)return;setLg(b.dataset.lg);openWeeks.clear();render();window.scrollTo({top:0,behavior:'smooth'})});
+  $('lgAdd').onclick=()=>openSettings(true);
+}
+function renderBoard(){
+  const s=season(),last=sortedWeeks().filter(w=>scoreWeek(w).n).pop();
+  const onTeam=Pl().filter(p=>p.status==='在隊').length;
+  const rate=(s.cW+s.cL+s.cT)?((s.cW+s.cT*.5)/(s.cW+s.cL+s.cT)):null;
+  let lastHtml='<div class="v">—</div><div class="f">還沒有對戰紀錄</div>';
+  if(last){const sc=scoreWeek(last);lastHtml='<div class="v">'+sc.W+'-'+sc.L+'-'+sc.T+'<small>'+(sc.done?({W:'勝',L:'敗',T:'和'}[sc.res]):'進行中')+'</small></div><div class="f">第 '+last.week+' 週 vs '+esc(last.opp||'—')+'</div>'}
+  if(isPts()){
+    if(last){const sc=scoreWeek(last);lastHtml='<div class="v ptsline">'+fp(sc.a)+'<small>:</small><span class="op">'+fp(sc.b)+'</span><small>'+(sc.done?({W:'勝',L:'敗',T:'和'}[sc.res]):'進行中')+'</small></div><div class="f">第 '+last.week+' 週 vs '+esc(last.opp||'—')+'</div>'}
+    $('board').innerHTML=
+      '<div class="sb hero"><div class="lb">對戰戰績</div><div class="v">'+s.mW+'-'+s.mL+'-'+s.mT+'</div><div class="f">'+(s.played?'已打 '+s.played+' 週':'選秀後開打')+'</div></div>'+
+      '<div class="sb"><div class="lb">每週平均得分</div><div class="v">'+(s.pn?fp(s.pf/s.pn):'—')+'</div><div class="f">'+(s.pn?'失分 '+fp(s.pa/s.pn)+' · 淨勝 '+(s.pf>=s.pa?'+':'−')+fp(Math.abs(s.pf-s.pa)/s.pn):'積分制 · 比 Fan Pts 總分')+'</div></div>'+
+      '<div class="sb"><div class="lb">最近一週</div>'+lastHtml+'</div>'+
+      '<div class="sb"><div class="lb">陣容</div><div class="v">'+onTeam+'<small>人在隊</small></div><div class="f">'+boardDraftTxt()+'</div></div>';
+    return;
+  }
+  $('board').innerHTML=
+    '<div class="sb hero"><div class="lb">對戰戰績</div><div class="v">'+s.mW+'-'+s.mL+'-'+s.mT+'</div><div class="f">'+(s.played?'已打 '+s.played+' 週':'選秀後開打')+'</div></div>'+
+    '<div class="sb"><div class="lb">類別戰績</div><div class="v">'+wlt(s.cW,s.cL,s.cT)+'</div><div class="f">類別勝率 '+pctTxt(rate)+'</div></div>'+
+    '<div class="sb"><div class="lb">最近一週</div>'+lastHtml+'</div>'+
+    '<div class="sb"><div class="lb">陣容</div><div class="v">'+onTeam+'<small>人在隊</small></div><div class="f">'+boardDraftTxt()+'</div></div>';
+}
+function posTags(p){return p.pos.map(x=>'<span class="pos" data-p="'+x+'">'+x+'</span>').join(' ')}
+function teamTag(p,short){if(!p.nba)return '';if(!TC[p.nba])return '<span class="team">'+p.nba+'</span>';
+  return '<span class="tchip"'+tmStyle(p.nba)+'><img src="'+logoUrl(p.nba)+'" alt="" loading="lazy" onerror="this.parentNode.classList.add(\'noimg\');this.remove()">'+p.nba+(short?'':' <small>'+teamZh(p.nba)+'</small>')+'</span>'}
+
+function lastOut(p){for(let i=p.log.length-1;i>=0;i--)if(isOut(p.log[i].a))return p.log[i];return null}
+function howChip(p){
+  const cls={'選秀':'draft','自由球員':'fa','交易':'trade'}[p.how];
+  if(p.how==='選秀'&&isAuc())return '<span class="how auc" title="拍賣得標'+(p.ord?'・第 '+p.ord+' 個得標':'')+'">$'+(p.price||'?')+(p.ord?' · 第'+p.ord+'標':'')+'</span>';
+  if(p.how==='選秀'){const o=p.round&&LG().slot?overallPick(p.round):0;return '<span class="how draft" title="選秀第 '+(p.round||'?')+' 輪'+(o?'・總第 '+o+' 順位':'')+'">R'+(p.round||'?')+(o?' · #'+o:'')+'</span>'}
+  return '<span class="how '+cls+'">'+p.how+(p.date?' '+md(p.date):'')+'</span>';
+}
+function fmtS(k,v){if(v==null||!isFinite(+v))return '—';const d=SDEF[k];if(d&&d.pct)return (+v).toFixed(3).replace(/^0/,'');if(d&&d.dec)return (+v).toFixed(d.dec);if(k==='gp'||k==='cur')return String(Math.round(v));return (+v).toFixed(1)}
+/* 本季平均：全部週都有 GP 就算場均，否則算週均 */
+function seasonOf(p){
+  const hasSt=s=>['gp','pts','reb','ast','st','blk','to','fp'].some(k=>s[k]!=null);
+  const ws=Wk().filter(w=>w.ps&&w.ps[p.id]&&hasSt(w.ps[p.id]));if(!ws.length)return null;
+  const ks=['pts','reb','ast','st','blk','to','fp'].concat(statKeys()).filter((k,i,a)=>a.indexOf(k)===i);
+  const t={},n={};ks.forEach(k=>{t[k]=0;n[k]=0});let g=0,allGp=true;
+  ws.forEach(w=>{const s=w.ps[p.id];if(!(s.gp>0))allGp=false;g+=s.gp||0;ks.forEach(k=>{if(s[k]!=null&&s[k]!==''){t[k]+=+s[k];n[k]++}})});
+  const div=allGp&&g>0?g:ws.length,o={per:allGp&&g>0?'g':'w',gp:g,wk:ws.length};
+  ks.forEach(k=>o[k]=(SDEF[k]&&SDEF[k].pct)||k==='at'?(n[k]?t[k]/n[k]:null):(n[k]?t[k]/div:null));return o;   // 比率類（%、A/T）取每週平均
+}
+function seasonHTML(p){
+  const s=seasonOf(p);if(!s)return '<div class="nostat" title="在「每週對戰」填球員本週數據後會自動平均">本季尚無數據</div>';
+  return '<div class="sline" title="本季'+(s.per==='g'?'場均':'每週平均')+'">'+[['pts','PTS'],['reb','REB'],['ast','AST'],['st','ST'],['blk','BLK']]
+    .map(([k,l])=>'<div><div class="k">'+l+'</div><div class="v">'+(+s[k]).toFixed(1)+'</div></div>').join('')+'</div>'+
+    '<div class="scap">本季'+(s.per==='g'?'場均・'+s.gp+' 場':'每週平均・'+s.wk+' 週')+'</div>';
+}
+function statsHTML(p){
+  const s=p.st;if(!s)return '<div class="nostat">還沒有上季數據・點卡片填入</div>';
+  return '<div class="sline" title="'+SZN+' 每場平均">'+[['pts','PTS'],['reb','REB'],['ast','AST'],['st','ST'],['blk','BLK']]
+    .map(([k,l])=>'<div><div class="k">'+l+'</div><div class="v">'+fmtS(k,s[k])+'</div></div>').join('')+'</div>';
+}
+function pcardHTML(p,withStats){
+  const out=p.status!=='在隊',lo=out?lastOut(p):null;
+  return '<div class="pcard'+(out?' out':'')+(TC[p.nba]?' tm':'')+'"'+tmStyle(p.nba)+' data-id="'+p.id+'">'+
+    '<div class="pc-top"><div class="pn">'+esc(p.name)+'</div>'+(()=>{const c=withStats==='season'?curPick(p):{v:pickOf(p),prev:null};return c.v?'<span class="pick big" title="'+(withStats==='season'?'最新一週的 PICK（▲▼ 跟上一次比）':'季前 PICK')+'"><small>PICK</small>'+c.v+dlHTML(c.v,c.prev)+'</span>':''})()+'</div>'+
+    '<div class="pc-mid">'+tmLogo(p.nba)+'<div class="pc-row">'+(p.pos.length?posTags(p):'<span class="dim">位置未填</span>')+'</div>'+
+    '<div class="pc-row">'+teamTag(p)+howChip(p)+(out?'<span class="how">'+p.status+(lo&&lo.d?' '+md(lo.d):'')+'</span>':'')+'</div></div>'+(withStats==='season'?seasonHTML(p):withStats===true?statsHTML(p):'')+'</div>';
+}
+let stSort={k:'round',asc:true};
+function statTableHTML(){
+  const ps=Pl().filter(p=>p.how==='選秀');if(!ps.length)return '';
+  const withSt=ps.filter(p=>p.st);
+  const SS=isAuc()?stSortA:stSort;
+  const SK=statKeys();
+  const cols=[['round',isAuc()?'$':'輪'],['gp','GP'],['mpg','MPG']].concat(SK.map(k=>[k,SDEF[k].l]),[['pick','PICK'],['cur','目前']]);
+  const val=(p,k)=>k==='round'?(isAuc()?(p.price||null):p.round):k==='pick'?(pickOf(p)||null):k==='mpg'?(p.st&&p.st.mpg?(+p.st.mpg.split(':')[0])+(+(p.st.mpg.split(':')[1]||0))/60:null):(p.st?p.st[k]:null);
+  const rows=ps.slice().sort((a,b)=>{const x=val(a,SS.k),y=val(b,SS.k);if(x==null&&y==null)return a.round-b.round;if(x==null)return 1;if(y==null)return -1;return SS.asc?x-y:y-x});
+  const best={};SK.forEach(k=>{const vs=withSt.map(p=>p.st[k]).filter(v=>v!=null);if(vs.length)best[k]=SDEF[k].low?Math.min.apply(null,vs):Math.max.apply(null,vs)});
+  const avg=k=>{const vs=withSt.map(p=>p.st[k]).filter(v=>v!=null);return vs.length?vs.reduce((a,b)=>a+b,0)/vs.length:null};
+  let h='<div class="panel" style="margin-top:16px"><h3>選秀球員上季數據</h3><div class="ps">'+SZN+' 每場平均・點欄位排序・點一列可以編輯'+(withSt.length<ps.length?'・還有 '+(ps.length-withSt.length)+' 位沒填':'')+'</div><div class="scroll-x"><table class="tbl sttbl"><thead><tr><th>球員</th>'+
+    cols.map(([k,l])=>'<th data-k="'+k+'" class="'+(SS.k===k?'on'+(SS.asc?' asc':''):'')+'">'+l+'</th>').join('')+'</tr></thead><tbody>';
+  rows.forEach(p=>{const s=p.st||{};h+='<tr data-id="'+p.id+'" style="cursor:pointer"><td>'+esc(p.name)+(p.status!=='在隊'?' <span class="team">（'+p.status+'）</span>':'')+'</td><td>'+(isAuc()?(p.price?'$'+p.price:'—'):'R'+p.round)+'</td>'+
+    ['gp','mpg'].concat(SK).map(k=>'<td class="'+(best[k]!=null&&s[k]===best[k]?'hi':'')+'">'+(k==='mpg'?esc(s.mpg||'—'):fmtS(k,s[k]))+'</td>').join('')+
+    '<td>'+(pickOf(p)||'—')+'</td><td>'+(s.cur!=null?Math.round(s.cur):'—')+'</td></tr>'});
+  h+='</tbody>'+(withSt.length?'<tfoot><tr><td>平均</td><td></td><td>'+fmtS('gp',avg('gp'))+'</td><td></td>'+SK.map(k=>'<td>'+fmtS(k,avg(k))+'</td>').join('')+'<td></td><td></td></tr></tfoot>':'')+'</table></div></div>';
+  return h;
+}
+/* 電腦預估排名：選秀後 Yahoo 給的預估名次（1 ~ 隊伍數） */
+function projSelHTML(){const L=LG();let o='<option value="0">還沒出來</option>';for(let i=1;i<=L.teams;i++)o+='<option value="'+i+'"'+(L.proj===i?' selected':'')+'>第 '+i+' 名 / '+L.teams+' 隊</option>';
+  return '<span class="projbox'+(L.proj?' set':'')+'"><span>電腦預估排名：</span><select id="projSel">'+o+'</select></span>'}
+function bindProj(){const b=$('btnPastePl');if(b)b.onclick=openPlPaste;const s=$('projSel');if(s)s.onchange=e=>{LG().proj=+e.target.value;markDirty(LG());toast(LG().proj?'預估排名：第 '+LG().proj+' 名':'已清除預估排名')}}
+function renderAuction(){
+  const L=LG(),el=$('v-draft'),ps=Pl().filter(p=>p.how==='選秀').sort(draftCmp);
+  const spent=ps.reduce((a,p)=>a+(p.price||0),0),left=L.budget-spent,need=Math.max(0,L.rounds-ps.length);
+  const maxBid=need>0?left-(need-1):0,avg=need>0?left/need:0;
+  let h='<div class="bar"><h2>我的拍賣選秀</h2><div style="display:flex;gap:8px"><button class="btn sm" id="btnPastePl">📋 貼上球員資料</button><button class="btn pri sm" id="btnAddA">＋ 新增得標球員</button></div></div>';
+  h+='<div class="card budget"><div class="top"><div class="left">$'+left+'<small>剩餘預算 / $'+L.budget+'</small></div>'+projSelHTML()+'</div><div style="font-size:12px;color:var(--ink3);margin-top:4px">名單 '+L.rounds+' 人・可在聯盟設定改預算和人數</div>'+
+    '<div class="bbar" title="每一段是一位球員的得標價">'+ps.filter(p=>p.price>0).map(p=>'<span style="width:'+(p.price/L.budget*100)+'%" title="'+esc(p.name)+' $'+p.price+'"></span>').join('')+'</div>'+
+    '<div class="kv2"><span>已買<b>'+ps.length+' / '+L.rounds+'</b></span><span>已花<b>$'+spent+'</b></span><span>還缺<b>'+need+' 人</b></span>'+
+    (need?'<span>最高還能出<b class="'+(maxBid<1?'warn':'')+'">$'+Math.max(0,maxBid)+'</b></span><span>剩下平均每人<b>$'+avg.toFixed(1)+'</b></span>':'<span>名單已滿 🏀</span>')+
+    (left<0?'<span class="warn">超出預算 $'+(-left)+'</span>':'')+'</div></div>';
+  const rk=(p,i)=>i<3?pcardHTML(p,true).replace('class="pcard','data-rk="'+['1ST','2ND','3RD'][i]+'" class="pcard rk rk'+(i+1)):pcardHTML(p,true);
+  h+='<div class="plist top3">'+ps.slice(0,3).map(rk).join('')+'</div><div class="plist">'+ps.slice(3).map((p,i)=>rk(p,i+3)).join('');
+  for(let i=0;i<need;i++)h+='<div class="pcard empty-slot" data-new="1"><span class="r">$</span><span class="t">＋ 新增得標球員'+(i===0&&maxBid>0?'<small>這位最多可以出 $'+maxBid+'</small>':'')+'</span></div>';
+  h+='</div>'+statTableHTML();
+  el.innerHTML=h;
+  el.querySelectorAll('.sttbl th[data-k]').forEach(th=>th.onclick=()=>{const k=th.dataset.k;stSortA=stSortA.k===k?{k,asc:!stSortA.asc}:{k,asc:k==='cur'||k==='to'};renderDraft()});
+  el.querySelectorAll('.sttbl tbody tr[data-id]').forEach(tr=>tr.onclick=()=>openPlayer(tr.dataset.id));
+  el.querySelectorAll('.pcard[data-id]').forEach(c=>c.onclick=()=>openPlayer(c.dataset.id));
+  bindProj();
+  const add=()=>openPlayer(null,{how:'選秀'});$('btnAddA').onclick=add;el.querySelectorAll('.pcard[data-new]').forEach(c=>c.onclick=add);
+}
+let stSortA={k:'round',asc:false};
+function renderDraft(){
+  if(isAuc())return renderAuction();
+  const L=LG(),el=$('v-draft');
+  let h='<div class="bar"><h2>我的選秀</h2><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span class="hint">'+L.teams+' 隊・'+L.rounds+' 輪・蛇形順序（奇數輪正序、偶數輪倒序）</span><button class="btn sm" id="btnPastePl">📋 貼上球員資料</button></div></div>';
+  h+='<div class="card slotpick"><span>我的選秀順位</span><select id="slotSel"><option value="0">還不知道</option>';
+  for(let i=1;i<=L.teams;i++)h+='<option value="'+i+'"'+(L.slot===i?' selected':'')+'>第 '+i+' 順位</option>';
+  h+='</select><span style="font-size:12.5px;color:var(--ink3)">選好後每一輪的總順位、和下一次輪到你還要等幾個人都會算出來</span>'+projSelHTML()+'</div>';
+  if(L.slot){
+    const ps=[];for(let r=1;r<=L.rounds;r++)ps.push(overallPick(r));
+    const gaps=ps.slice(1).map((x,i)=>x-ps[i]);
+    const got=Pl().filter(p=>p.how==='選秀'&&p.round>=1&&p.round<=L.rounds).length;
+    const next=(function(){for(let r=1;r<=L.rounds;r++)if(!draftedIn(r))return r;return 0})();
+    h+='<div class="draftinfo"><span class="chip">已選 <b>'+got+'/'+L.rounds+'</b></span>'+
+      (next?'<span class="chip">下一個：第 <b>'+next+'</b> 輪・總第 <b>'+overallPick(next)+'</b> 順位</span>':'<span class="chip">選秀完成 🏀</span>')+
+      '<span class="chip">兩次選人最長間隔 <b>'+Math.max.apply(null,gaps.concat([0]))+'</b> 順位</span></div>';
+  }
+  h+='<div class="plist top3">';
+  for(let r=1;r<=L.rounds;r++){
+    if(r===4)h+='</div><div class="plist">';
+    const p=draftedIn(r);
+    if(p){h+=pcardHTML(p,true).replace('class="pcard','data-rk="'+(r<=3?['1ST','2ND','3RD'][r-1]:'')+'" class="pcard'+(r<=3?' rk rk'+r:'')).replace('data-id=','data-round="'+r+'" data-id=');continue}
+    const o=L.slot?overallPick(r):null, nextO=L.slot&&r<L.rounds?overallPick(r+1):null;
+    h+='<div'+(r<=3?' data-rk="'+['1ST','2ND','3RD'][r-1]+'"':'')+' class="pcard empty-slot'+(r<=3?' rk rk'+r:'')+'" data-round="'+r+'"><span class="r">R'+r+'</span><span class="t">＋ 填入第 '+r+' 輪選中的球員'+
+      (L.slot?'<small>總第 '+o+' 順位・本輪第 '+pickInRound(r)+' 位'+(nextO?'・下次等 '+(nextO-o-1)+' 人':'')+'</small>':'')+'</span></div>';
+  }
+  h+='</div>'+statTableHTML();
+  el.innerHTML=h;
+  el.querySelectorAll('.sttbl th[data-k]').forEach(th=>th.onclick=()=>{const k=th.dataset.k;stSort=stSort.k===k?{k,asc:!stSort.asc}:{k,asc:k==='cur'||k==='to'||k==='round'};renderDraft()});
+  el.querySelectorAll('.sttbl tbody tr[data-id]').forEach(tr=>tr.onclick=()=>openPlayer(tr.dataset.id));
+  $('slotSel').onchange=e=>{LG().slot=+e.target.value;markDirty(LG())};
+  bindProj();
+  el.querySelectorAll('.pcard[data-round]').forEach(d=>d.onclick=()=>{const r=+d.dataset.round,p=draftedIn(r);openPlayer(p?p.id:null,{how:'選秀',round:r})});
+}
+
+/* 陣容：橫式列表（名字・球隊・本季數據），欄位跟著聯盟比項 */
+/* 陣容列表排序：點標題列切換；預設照位置（PG→C） */
+let rlSort={k:'pos',asc:true};
+function rlVal(p,k){if(k==='pick')return curPick(p).v||null;const s=seasonOf(p);if(k==='fpx')return fpPlayer(s);if(k==='gp')return s?(s.per==='g'?s.gp:s.wk):null;const v=s?s[k]:null;return v==null||v===''||isNaN(+v)?null:+v}
+function rlSorted(list,ord){
+  const k=rlSort.k;
+  if(k==='pos')return rlSort.asc?list:list.slice().reverse();
+  return list.slice().sort((a,b)=>{const x=rlVal(a,k),y=rlVal(b,k);if(x==null&&y==null)return ord(a,b);if(x==null)return 1;if(y==null)return -1;return (rlSort.asc?x-y:y-x)||ord(a,b)});
+}
+function rosterListHTML(list){
+  const SK=statKeys();
+  const th=(k,l)=>'<th data-k="'+k+'" class="'+(rlSort.k===k?'on'+(rlSort.asc?' asc':''):'')+'">'+l+'</th>';
+  let h='<div class="scroll-x rl-wrap"><table class="tbl rl"><thead><tr>'+th('pos','球員')+th('gp','GP')+SK.map(k=>th(k,SDEF[k].l)).join('')+(hasFpw()?th('fpx','FP'):'')+th('pick','PICK')+'</tr></thead><tbody>';
+  list.forEach(p=>{const s=seasonOf(p),out=p.status!=='在隊',pp=POS[posRank(p)];
+    h+='<tr data-id="'+p.id+'" class="'+(out?'off':'')+'"'+(pp?' data-p="'+pp+'"':'')+'><td><div class="rl-n">'+esc(p.name)+'</div><div class="rl-t">'+(p.nba||'—')+(out?' · '+p.status:'')+'</div></td>'+
+      '<td>'+(s?(s.per==='g'?s.gp:s.wk+'週'):'—')+'</td>'+SK.map(k=>'<td>'+(s&&s[k]!=null?fmtS(k,s[k]):'—')+'</td>').join('')+(hasFpw()?'<td><b>'+fp(fpPlayer(s))+'</b></td>':'')+(()=>{const c=curPick(p);return '<td>'+(c.v?'<b>'+c.v+'</b>':'—')+'</td>'})()+'</tr>'});
+  return h+'</tbody></table></div><div class="rl-cap">本季平均（每週對戰填的球員數據自動平均；全部週都有 GP 就是場均，否則是週均）</div>';
+}
+function renderRoster(){
+  const el=$('v-roster');
+  const on=Pl().filter(p=>p.status==='在隊'),off=Pl().filter(p=>p.status!=='在隊');
+  const moves=[];Pl().forEach(p=>p.log.forEach(m=>moves.push({p,m})));
+  const nIn=moves.filter(x=>x.m.a==='自由球員'||x.m.a==='交易').length,nOut=moves.filter(x=>isOut(x.m.a)).length;
+  let h='<div class="rhead"><div class="rh-l"><div class="rh-n">'+on.length+'<small>人在隊</small></div><div class="rh-pos">'+
+    POS.map(k=>'<span data-p="'+k+'">'+k+'<b>'+on.filter(p=>p.pos.includes(k)).length+'</b></span>').join('')+'</div></div>'+
+    '<div class="rh-r"><span class="rh-mv">撿人 <b>'+nIn+'</b> · 丟掉 <b>'+nOut+'</b></span><button class="btn sm danger" id="btnDropP">− 丟掉</button><button class="btn pri sm" id="btnAddP">＋ 撿人</button></div></div>';
+  if(!Pl().length){el.innerHTML=h+'<div class="card empty"><div class="big">🏀</div>選秀後在「選秀」頁把每一輪選到的球員填進去，<br>之後從自由球員撿人、交易換來的球員在這裡新增。</div>';$('btnAddP').onclick=()=>openPlayer(null,{how:'自由球員'});$('btnDropP').onclick=()=>toast('還沒有在隊球員');return}
+  const ord=(a,b)=>posRank(a)-posRank(b)||draftCmp(a,b)||String(a.date).localeCompare(String(b.date));
+  const card=p=>pcardHTML(p,'season');
+  h+='<div class="rgroup"><h3>在隊 '+on.length+'</h3>'+rosterListHTML(rlSorted(on.sort(ord),ord))+'</div>';
+  /* 異動紀錄：選秀併成一行，其他每筆都列 */
+  const drafted=moves.filter(x=>x.m.a==='選秀'),other=moves.filter(x=>x.m.a!=='選秀').sort((a,b)=>String(b.m.d).localeCompare(String(a.m.d))||(b.m.t||0)-(a.m.t||0));
+  h+='<div class="rgroup"><h3>異動紀錄 '+other.length+'</h3><div class="tl">';
+  if(!other.length)h+='<div class="empty" style="padding:22px 14px;font-size:13px">還沒有異動。按球員卡上的「丟掉」或上面的「＋ 撿人」，每一筆都會記在這裡。</div>';
+  other.forEach(x=>{const M=MOVE[x.m.a];h+='<div class="tlr" data-id="'+x.p.id+'"><span class="d">'+(x.m.d?md(x.m.d):'—')+'</span><span class="mv '+M.c+'">'+M.l+'</span>'+
+    '<span class="who"><b>'+esc(x.p.name)+'</b> '+teamTag(x.p,true)+(x.m.n?'<span class="nt">'+esc(x.m.n)+'</span>':'')+'</span></div>'});
+  if(drafted.length){const ds=drafted.map(x=>x.m.d).filter(Boolean).sort();h+='<div class="tlr" style="cursor:default"><span class="d">'+(ds[0]?md(ds[0]):'—')+'</span><span class="mv draft">＋ 選秀</span><span class="who"><b>選秀 '+drafted.length+' 人</b><span class="nt">在「選秀」頁看每一輪</span></span></div>'}
+  h+='</div></div>';
+  if(off.length)h+='<div class="rgroup"><h3>已離隊 '+off.length+'</h3>'+rosterListHTML(rlSorted(off.sort(ord),ord))+'</div>';
+  el.innerHTML=h;
+  $('btnAddP').onclick=()=>openPlayer(null,{how:'自由球員'});
+  el.querySelectorAll('.rl tr[data-id]').forEach(c=>c.onclick=()=>openPlayer(c.dataset.id));
+  el.querySelectorAll('.rl th[data-k]').forEach(t=>t.onclick=()=>{const k=t.dataset.k;rlSort=rlSort.k===k?{k,asc:!rlSort.asc}:{k,asc:k==='pos'||k==='pick'||!!(SDEF[k]&&SDEF[k].low)};renderRoster()});
+  el.querySelectorAll('.tlr[data-id]').forEach(c=>c.onclick=()=>openPlayer(c.dataset.id));
+  $('btnDropP').onclick=()=>openMove(null,'out');
+}
+
+function weekRows(w){
+  if(!isPts())return activeCats();
+  return ['FP','PROJ'].concat(PSTATS).map(catOf).filter(c=>c.k==='FP'||w.me[c.k]!=null||w.op[c.k]!=null);
+}
+function renderWeeks(){
+  const el=$('v-weeks'),ws=sortedWeeks().reverse();
+  let h='<div class="bar"><h2>每週對戰</h2><div style="display:flex;gap:8px"><button class="btn sm" id="btnPasteW">📋 貼上截圖資料</button><button class="btn pri sm" id="btnAddW">＋ 新增一週</button></div></div>';
+  if(!ws.length){el.innerHTML=h+'<div class="card empty"><div class="big">📋</div>'+(isPts()?'每週對戰結束後，把 Yahoo 對戰頁上雙方的 Fan Pts 總分填進來，<br>勝負會自動算好。原始預估和 PTS、REB 這些數字可以選填。':'每週對戰結束後，把 Yahoo 對戰頁上每個類別的數字填進來，<br>勝負會自動算好。')+'</div>';$('btnAddW').onclick=()=>openWeek(null);$('btnPasteW').onclick=()=>openWeek(null,true);return}
+  h+='<div class="wlist">';
+  ws.forEach(w=>{
+    const s=scoreWeek(w);
+    h+='<div class="wk'+(openWeeks.has(w.id)?' open':'')+'" data-id="'+w.id+'"><div class="wk-h">'+
+      '<div class="wk-n"><small>'+(w.playoff?'PLAYOFF':'WEEK')+'</small>'+w.week+'</div>'+
+      '<div class="wk-o">vs '+esc(w.opp||'—')+'<span class="d">'+(w.start?md(w.start)+' – '+md(w.end):'')+(w.rank?'<b class="wrk">第 '+w.rank+' 名</b>':'')+(hasFpw()&&fpTeam(w.me)!=null?'<span class="wfp">FP <b class="me">'+fp(fpTeam(w.me))+'</b> : <b class="op">'+fp(fpTeam(w.op))+'</b></span>':'')+'</span></div>'+
+      (isPts()?'<div class="wk-s pt ptsline">'+(s.n?'<span class="me">'+fp(s.a)+'</span><small>:</small><span class="op">'+fp(s.b)+'</span>':'<span style="color:var(--ink3);font-size:18px">未填</span>')+'</div>'
+        :'<div class="wk-s">'+(s.n?wlt(s.W,s.L,s.T):'<span style="color:var(--ink3);font-size:18px">未填</span>')+'</div>')+
+      '<div class="res '+(s.done&&s.res?s.res:'P')+'">'+(s.done&&s.res?s.res:'進行')+'</div></div><div class="wk-b">';
+    h+='<table class="box"><thead><tr><th>'+(isPts()?'項目':'類別')+'</th><th>我</th><th>'+esc(w.opp||'對手')+'</th></tr></thead><tbody>';
+    weekRows(w).forEach(c=>{
+      const r=c.k==='FP'?s.per.FP:(isPts()?null:s.per[c.k]);
+      h+='<tr><td>'+c.l+(c.low?'<span class="lowtag">↓</span>':'')+'</td><td class="me '+(r==='W'?'win':r==='L'?'dim':'')+'"><span class="v">'+fmtVal(c,w.me[c.k])+'</span></td><td class="op '+(r==='L'?'win':r==='W'?'dim':'')+'"><span class="v">'+fmtVal(c,w.op[c.k])+'</span></td></tr>';
+    });
+    if(hasFpw()){const a=fpTeam(w.me),b=fpTeam(w.op);h+='<tr class="fprow"><td>Fan Pts<span class="lowtag">自訂</span></td><td class="me '+(a!=null&&b!=null&&a>b?'win':'')+'"><span class="v">'+fp(a)+'</span></td><td class="op '+(a!=null&&b!=null&&b>a?'win':'')+'"><span class="v">'+fp(b)+'</span></td></tr>'}
+    h+='</tbody></table>';
+    const pids=Object.keys(w.ps||{}).filter(id=>Pl().some(p=>p.id===id));
+    if(pids.length){const ks=psKeys();h+='<div class="wkps"><h4>球員本週數據</h4><div class="scroll-x"><table class="tbl"><thead><tr><th>球員</th>'+ks.map(k=>'<th>'+PSL[k]+'</th>').join('')+(hasFpw()?'<th>FP</th>':'')+'</tr></thead><tbody>'+
+      pids.map(id=>{const p=Pl().find(x=>x.id===id),s=w.ps[id];return '<tr><td>'+esc(p.name)+'</td>'+ks.map(k=>'<td>'+fmtW(k,s[k])+'</td>').join('')+(hasFpw()?'<td><b>'+fp(fpPlayer(s))+'</b></td>':'')+'</tr>'}).join('')+'</tbody></table></div></div>'}
+    h+=(w.note?'<div class="wk-note">'+esc(w.note)+'</div>':'')+'<div class="wk-act"><button class="btn sm" data-edit="'+w.id+'">編輯</button></div></div></div>';
+  });
+  el.innerHTML=h+'</div>';
+  $('btnAddW').onclick=()=>openWeek(null);$('btnPasteW').onclick=()=>openWeek(null,true);
+  el.querySelectorAll('.wk-h').forEach(x=>x.onclick=()=>{const k=x.parentNode,id=k.dataset.id;k.classList.toggle('open');if(k.classList.contains('open'))openWeeks.add(id);else openWeeks.delete(id)});
+  el.querySelectorAll('[data-edit]').forEach(b=>b.onclick=e=>{e.stopPropagation();openWeek(b.dataset.edit)});
+}
+
+function renderPtsStats(){
+  const el=$('v-stats'),ws=sortedWeeks().filter(w=>scoreWeek(w).n),L=LG();
+  let h='<div class="bar"><h2>統計</h2><span class="hint">只計算雙方都有 Fan Pts 的週</span></div>';
+  if(!ws.length){el.innerHTML=h+'<div class="card empty"><div class="big">📈</div>有對戰紀錄後，這裡會顯示每週得分走勢、得失分、<br>和預估比起來是超前還是落後。</div>';return}
+  const S=ws.map(w=>Object.assign({w},scoreWeek(w)));
+  const pf=S.reduce((a,x)=>a+x.a,0),pa=S.reduce((a,x)=>a+x.b,0),n=S.length;
+  const hi=S.reduce((m,x)=>x.a>m.a?x:m,S[0]),lo=S.reduce((m,x)=>x.a<m.a?x:m,S[0]);
+  const pj=S.filter(x=>x.w.me.PROJ!=null),beat=pj.filter(x=>x.a>=x.w.me.PROJ).length;
+  const close=S.filter(x=>x.done&&Math.abs(x.a-x.b)<15);
+  h+='<div class="sgrid">';
+  h+='<div class="panel"><h3>得失分</h3><div class="ps">共 '+n+' 週</div><div class="kv">'+
+    '<div><div class="k">平均得分</div><div class="v">'+fp(pf/n)+'</div></div>'+
+    '<div><div class="k">平均失分</div><div class="v">'+fp(pa/n)+'</div></div>'+
+    '<div><div class="k">最高單週</div><div class="v">'+fp(hi.a)+'<small>W'+hi.w.week+'</small></div></div>'+
+    '<div><div class="k">最低單週</div><div class="v">'+fp(lo.a)+'<small>W'+lo.w.week+'</small></div></div>'+
+    '<div><div class="k">總得分</div><div class="v">'+fp(pf)+'</div></div>'+
+    '<div><div class="k">總失分</div><div class="v">'+fp(pa)+'</div></div>'+
+    '<div><div class="k">超過預估</div><div class="v">'+(pj.length?beat+'<small>/ '+pj.length+' 週</small>':'—')+'</div></div>'+
+    '<div><div class="k">差距 15 分內</div><div class="v">'+(close.length?close.filter(x=>x.res==='W').length+'-'+close.filter(x=>x.res==='L').length+'<small>險勝-惜敗</small>':'—')+'</div></div>'+
+    '</div></div>';
+  /* 得分來源 */
+  const tot={};let any=0;PSTATS.forEach(k=>{tot[k]=0});
+  S.forEach(x=>PSTATS.forEach(k=>{if(x.w.me[k]!=null){tot[k]+=x.w.me[k]*L.w[k];any++}}));
+  h+='<div class="panel"><h3>我的得分來源</h3><div class="ps">'+(any?'用計分公式把每週填的數據換算成分數（PTS×'+L.w.PTS+'、REB×'+L.w.REB+'、AST×'+L.w.AST+'…）':'對戰時順便填 PTS、REB、AST、BLK、ST、TO，就能看出分數主要從哪裡來')+'</div>';
+  if(any){const sum=PSTATS.reduce((a,k)=>a+Math.max(0,tot[k]),0)||1,mx=Math.max.apply(null,PSTATS.map(k=>Math.abs(tot[k])))||1;
+    PSTATS.forEach(k=>{const v=tot[k];h+='<div class="srcrow" title="'+k+'：'+fp(v)+' 分"><span class="ck">'+k+'</span><div class="track"><div class="fill'+(v<0?' neg':'')+'" style="width:'+(Math.abs(v)/mx*100)+'%"></div></div><span class="vv">'+(v<0?'−':'')+fp(Math.abs(v))+' <span>'+(v>0?Math.round(v/sum*100)+'%':'')+'</span></span></div>'})}
+  else h+='<div class="empty" style="padding:22px 10px">還沒有數據</div>';
+  h+='</div>';
+  /* 走勢 */
+  const keys=['FP'].concat(PSTATS.filter(k=>S.some(x=>x.w.me[k]!=null||x.w.op[k]!=null)));
+  const curCat=keys.includes(lsGet(LS.cat+'_p','FP'))?lsGet(LS.cat+'_p','FP'):'FP';
+  h+='<div class="panel full"><h3>每週走勢</h3><div class="ps">我和當週對手的 Fan Pts'+(keys.length>1?'，也可以切換看單項數據':'')+'</div><div class="catpick" id="catPick">'+
+     keys.map(k=>'<button data-k="'+k+'" class="'+(k===curCat?'on':'')+'">'+catOf(k).l+'</button>').join('')+'</div>'+
+     '<div class="legend"><span><i style="background:var(--me)"></i>我</span><span><i style="background:var(--op)"></i>對手</span></div><div class="chartbox" id="trend"></div></div>';
+  /* 對手 */
+  const by={};S.forEach(x=>{const k=x.w.opp||'（未填）';const o=by[k]||(by[k]={n:0,W:0,L:0,T:0,pf:0,pa:0});o.n++;o.pf+=x.a;o.pa+=x.b;if(x.done)o[x.res]++});
+  h+='<div class="panel full"><h3>對每一隊的戰績</h3><div class="ps">得分、失分是每次碰面的平均</div><div class="scroll-x"><table class="tbl"><thead><tr><th>對手</th><th>碰過</th><th>對戰</th><th>平均得分</th><th>平均失分</th><th>淨勝</th></tr></thead><tbody>'+
+     Object.keys(by).sort((a,b)=>by[b].n-by[a].n).map(k=>{const o=by[k],d=(o.pf-o.pa)/o.n;return '<tr><td>'+esc(k)+'</td><td>'+o.n+'</td><td>'+wlt(o.W,o.L,o.T)+'</td><td>'+fp(o.pf/o.n)+'</td><td>'+fp(o.pa/o.n)+'</td><td style="color:'+(d>=0?'var(--win)':'var(--loss)')+'">'+(d>=0?'+':'−')+fp(Math.abs(d))+'</td></tr>'}).join('')+
+     '</tbody></table></div></div></div>';
+  el.innerHTML=h;
+  drawTrend(curCat);
+  $('catPick').querySelectorAll('button').forEach(b=>b.onclick=()=>{lsSet(LS.cat+'_p',b.dataset.k);$('catPick').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));drawTrend(b.dataset.k)});
+}
+/* ===== 球員每週 PICK 曲線 ===== */
+/* 聯盟排名走勢：每週打完後的排名（week.rank） */
+function appendRankPanel(){
+  const el=$('v-stats'),all=sortedWeeks().filter(w=>!w.playoff);if(!all.length)return;
+  const ws=all.filter(w=>w.rank>0),N=LG().teams;
+  let h='<div class="panel full" id="rkPanel" style="margin-top:14px"><h3>聯盟排名走勢</h3><div class="ps">每週打完後我在全聯盟 '+N+' 隊裡的排名・越上面越好</div>';
+  if(!ws.length){el.insertAdjacentHTML('beforeend',h+'<div class="empty" style="padding:22px 10px">在「每週對戰」編輯每一週，填「本週打完排名」，這裡就會畫出排名變化。</div></div>');return}
+  const cur=ws[ws.length-1].rank,best=Math.min(...ws.map(w=>w.rank)),worst=Math.max(...ws.map(w=>w.rank)),prev=ws.length>1?ws[ws.length-2].rank:null;
+  h+='<div class="rkstat"><div><small>目前</small><b>'+cur+'</b><i>名</i>'+(prev?dlHTML(cur,prev):'')+'</div><div><small>最好</small><b>'+best+'</b><i>名</i></div><div><small>最差</small><b>'+worst+'</b><i>名</i></div></div><div class="chartbox" id="rkChart"></div>';
+  el.insertAdjacentHTML('beforeend',h+'</div>');drawRankChart(ws,N);
+}
+function drawRankChart(ws,N){
+  const box=$('rkChart');if(!box)return;
+  const W=Math.round(Math.max(320,Math.min(900,box.clientWidth||900))),H=W<500?230:260,ml=34,mr=24,mt=16,mb=30,iw=W-ml-mr,ih=H-mt-mb;
+  const X=i=>ml+(ws.length===1?iw/2:i*iw/(ws.length-1)),Y=r=>mt+(r-1)/Math.max(1,N-1)*ih;
+  let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="每週聯盟排名">';
+  const po=Math.min(N,Math.ceil(N/2));   // 上半區淡色底
+  s+='<rect x="'+ml+'" y="'+Y(1)+'" width="'+iw+'" height="'+(Y(po)-Y(1))+'" fill="#F1F8F4"/>';
+  const ticks=[...new Set([1,Math.ceil(N/4),Math.ceil(N/2),Math.ceil(N*3/4),N])];
+  ticks.forEach(r=>{const y=Y(r);s+='<line x1="'+ml+'" x2="'+(W-mr)+'" y1="'+y+'" y2="'+y+'" stroke="#E8EAEE"/><text x="'+(ml-8)+'" y="'+(y+4)+'" text-anchor="end" font-family="Barlow Condensed" font-size="11" fill="#8A919D">'+r+'</text>'});
+  const step=Math.max(1,Math.ceil(ws.length/(W<500?7:14)));
+  ws.forEach((w,i)=>{if(i%step===0||i===ws.length-1)s+='<text x="'+X(i)+'" y="'+(H-8)+'" text-anchor="middle" font-family="Barlow Condensed" font-size="11" fill="#8A919D">W'+w.week+'</text>'});
+  s+='<path d="'+ws.map((w,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(w.rank).toFixed(1)).join('')+'" fill="none" stroke="var(--me)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';
+  ws.forEach((w,i)=>{const r=scoreWeek(w).res,c=r==='W'?'var(--win)':r==='L'?'var(--loss)':r==='T'?'var(--tie)':'#8A919D';
+    s+='<circle cx="'+X(i)+'" cy="'+Y(w.rank)+'" r="11" fill="#fff" stroke="'+c+'" stroke-width="2"/><text x="'+X(i)+'" y="'+(Y(w.rank)+4)+'" text-anchor="middle" font-family="Barlow Condensed" font-weight="700" font-size="12" fill="#16294A">'+w.rank+'</text>'});
+  box.innerHTML=s+'</svg><div class="legend" style="margin-top:6px"><span><i style="background:var(--win)"></i>當週贏</span><span><i style="background:var(--loss)"></i>當週輸</span><span><i style="background:var(--tie)"></i>平手</span><span><i style="background:#F1F8F4;border:1px solid #D5E9DD"></i>前半段</span></div>';
+}
+const PK_COL=['#2a78d6','#eb6834','#1baf7a','#eda100','#e87ba4','#008300','#4a3aa7','#e34948'];
+function pkSel(){let a=[];try{a=JSON.parse(lsGet('fb_pk_'+LG().id,'null'))}catch(e){}return Array.isArray(a)?a.filter(x=>x&&Pl().some(p=>p.id===x.id)&&x.s>=0&&x.s<8):null}
+function pkSave(a){lsSet('fb_pk_'+LG().id,JSON.stringify(a))}
+function appendPickPanel(){
+  const el=$('v-stats');const ps=Pl().slice().sort((a,b)=>draftCmp(a,b));
+  if(!ps.length)return;
+  const ws=sortedWeeks().filter(w=>w.ps&&Object.values(w.ps).some(s=>s.pick>0));
+  let sel=pkSel();
+  if(!sel){sel=ps.filter(p=>p.status==='在隊').slice(0,5).map((p,i)=>({id:p.id,s:i}));pkSave(sel)}
+  let h='<div class="panel full" id="pkPanel" style="margin-top:14px"><h3>球員每週 PICK</h3><div class="ps">越上面排名越好・第一個點是季前 PICK・最多同時比較 8 位，點名字切換</div>';
+  if(!ws.length){el.insertAdjacentHTML('beforeend',h+'<div class="empty" style="padding:22px 10px">在「每週對戰」的球員本週數據填 PICK，這裡就會畫出每位球員的排名變化。</div></div>');return}
+  h+='<div class="pkpick" id="pkPick">'+ps.map(p=>{const x=sel.find(s=>s.id===p.id);return '<button data-id="'+p.id+'" class="'+(x?'on':'')+'"'+(!x&&sel.length>=8?' disabled':'')+'><i style="'+(x?'background:'+PK_COL[x.s]:'')+'"></i>'+esc(p.name)+'</button>'}).join('')+'</div>'+
+    '<div class="chartbox" id="pkChart"></div>';
+  /* 表格：全部球員 × 每週 */
+  h+='<div class="scroll-x" style="margin-top:14px"><table class="tbl pktbl"><thead><tr><th>球員</th><th>季前</th>'+ws.map(w=>'<th>W'+w.week+'</th>').join('')+'<th>變化</th></tr></thead><tbody>'+
+    ps.map(p=>{let prev=pickOf(p)||null;const first=prev;let last=null;const cells=ws.map(w=>{const v=w.ps[p.id]&&w.ps[p.id].pick>0?w.ps[p.id].pick:null;if(v==null)return '<td>—</td>';const c='<td>'+v+'</td>';prev=v;last=v;return c}).join('');
+      const d=first&&last?first-last:null;
+      return '<tr><td>'+esc(p.name)+(p.status!=='在隊'?' <span class="team">（'+p.status+'）</span>':'')+'</td><td>'+(first||'—')+'</td>'+cells+'<td style="color:'+(d>0?'var(--win)':d<0?'var(--loss)':'var(--ink3)')+'">'+(d==null?'—':d>0?'▲'+d:d<0?'▼'+(-d):'—')+'</td></tr>'}).join('')+
+    '</tbody></table></div></div>';
+  el.insertAdjacentHTML('beforeend',h);
+  $('pkPick').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    let s=pkSel()||[];const i=s.findIndex(x=>x.id===b.dataset.id);
+    if(i>=0)s.splice(i,1);else{if(s.length>=8)return;const used=new Set(s.map(x=>x.s));let k=0;while(used.has(k))k++;s.push({id:b.dataset.id,s:k})}
+    pkSave(s);$('pkPanel').remove();appendPickPanel();
+  });
+  drawPickChart(ws,sel);
+}
+function drawPickChart(ws,sel){
+  const box=$('pkChart');if(!box)return;
+  const cols=[{lab:'季前',w:null}].concat(ws.map(w=>({lab:'W'+w.week,w})));
+  const lines=sel.map(x=>{const p=Pl().find(q=>q.id===x.id);return {p,c:PK_COL[x.s],pts:cols.map(c=>c.w?(c.w.ps[p.id]&&c.w.ps[p.id].pick>0?c.w.ps[p.id].pick:null):(pickOf(p)||null))}});
+  const all=[];lines.forEach(l=>l.pts.forEach(v=>{if(v!=null)all.push(v)}));
+  if(!all.length){box.innerHTML='<div class="empty" style="padding:22px">選的球員還沒有 PICK 紀錄</div>';return}
+  const W=Math.round(Math.max(320,Math.min(900,box.clientWidth||900))),H=W<500?260:300,ml=40,mr=W<500?70:110,mt=14,mb=30,iw=W-ml-mr,ih=H-mt-mb;
+  let lo=Math.min.apply(null,all),hi=Math.max.apply(null,all);const pad=Math.max(2,(hi-lo)*.1);lo=Math.max(1,Math.floor(lo-pad));hi=Math.ceil(hi+pad);if(hi===lo)hi=lo+1;
+  const X=i=>ml+(cols.length===1?iw/2:i*iw/(cols.length-1)),Y=v=>mt+(v-lo)/(hi-lo)*ih;   /* 排名小在上面 */
+  let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="球員每週 PICK 排名">';
+  for(let g=0;g<=4;g++){const v=Math.round(lo+(hi-lo)*g/4),y=Y(v);s+='<line x1="'+ml+'" x2="'+(W-mr)+'" y1="'+y+'" y2="'+y+'" stroke="#E8EAEE"/><text x="'+(ml-8)+'" y="'+(y+4)+'" text-anchor="end" font-family="Barlow Condensed" font-size="10.5" fill="#8A919D">'+v+'</text>'}
+  const step=Math.max(1,Math.ceil(cols.length/(W<500?6:12)));
+  cols.forEach((c,i)=>{if(i%step===0||i===cols.length-1)s+='<text x="'+X(i)+'" y="'+(H-8)+'" text-anchor="middle" font-family="Barlow Condensed" font-size="10.5" fill="#8A919D">'+c.lab+'</text>'});
+  const ends=[];
+  lines.forEach(l=>{let d='',on=false,dots='';l.pts.forEach((v,i)=>{if(v==null){on=false;return}d+=(on?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1);on=true;dots+='<circle cx="'+X(i)+'" cy="'+Y(v)+'" r="4" fill="'+l.c+'" stroke="#fff" stroke-width="2"/>'});
+    s+='<path d="'+d+'" fill="none" stroke="'+l.c+'" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>'+dots;
+    for(let i=l.pts.length-1;i>=0;i--)if(l.pts[i]!=null){ends.push({i,y:Y(l.pts[i]),l});break}});
+  /* 線尾名字，互相推開避免重疊 */
+  ends.sort((a,b)=>a.y-b.y);for(let k=1;k<ends.length;k++)if(ends[k].y-ends[k-1].y<13)ends[k].y=ends[k-1].y+13;
+  ends.forEach(e=>{const nm=e.l.p.name.split(' ').slice(-1)[0];s+='<text x="'+(X(e.i)+9)+'" y="'+(e.y+4)+'" font-size="11" fill="#16181D">'+esc(W<500?nm.slice(0,8):nm)+'</text>'});
+  s+='<line id="pkX" x1="0" x2="0" y1="'+mt+'" y2="'+(mt+ih)+'" stroke="#8A919D" stroke-dasharray="3 3" style="display:none"/>';
+  cols.forEach((c,i)=>{const x0=cols.length===1?ml:(i===0?ml:(X(i-1)+X(i))/2),x1=cols.length===1?W-mr:(i===cols.length-1?W-mr:(X(i)+X(i+1))/2);s+='<rect class="hit" data-i="'+i+'" x="'+x0+'" y="'+mt+'" width="'+(x1-x0)+'" height="'+ih+'" fill="transparent"/>'});
+  s+='</svg><div class="ctip" id="pkTip"></div>';box.innerHTML=s;
+  const svg=box.querySelector('svg'),tip=$('pkTip'),xh=box.querySelector('#pkX');
+  box.querySelectorAll('.hit').forEach(r=>r.addEventListener('pointerenter',()=>{const i=+r.dataset.i;xh.setAttribute('x1',X(i));xh.setAttribute('x2',X(i));xh.style.display='';
+    const rows=lines.map(l=>({l,v:l.pts[i]})).filter(x=>x.v!=null).sort((a,b)=>a.v-b.v);
+    tip.innerHTML='<div class="t">'+cols[i].lab+(cols[i].w&&cols[i].w.opp?' vs '+esc(cols[i].w.opp):'')+'</div>'+(rows.length?rows.map(x=>'<div class="r"><span><i style="background:'+x.l.c+'"></i>'+esc(x.l.p.name)+'</span><b>'+x.v+'</b></div>').join(''):'<div class="r"><span>沒有資料</span></div>');
+    tip.style.display='block';const sc=svg.getBoundingClientRect().width/W,bw=box.getBoundingClientRect().width;let left=X(i)*sc+12;if(left+tip.offsetWidth>bw)left=X(i)*sc-tip.offsetWidth-12;tip.style.left=Math.max(0,left)+'px';tip.style.top='8px'}));
+  svg.addEventListener('pointerleave',()=>{tip.style.display='none';xh.style.display='none'});
+}
+function renderStats(){
+  if(isPts())return renderPtsStats();
+  const el=$('v-stats'),cs=catStats(),played=cs.some(x=>x.n);
+  let h='<div class="bar"><h2>統計</h2><span class="hint">只計算兩邊都有數字的類別</span></div>';
+  if(!played){el.innerHTML=h+'<div class="card empty"><div class="big">📈</div>有對戰紀錄後，這裡會顯示每個類別的勝率、平均數字和走勢，<br>幫你看出哪些類別該加強、哪些可以放棄（punt）。</div>';return}
+  const ranked=cs.filter(x=>x.n).sort((a,b)=>b.rate-a.rate);
+  h+='<div class="sgrid">';
+  /* 類別勝率 */
+  h+='<div class="panel"><h3>各類別勝率</h3><div class="ps">強項：'+ranked.slice(0,3).map(x=>x.c.l).join('、')+'　弱項：'+ranked.slice(-3).reverse().map(x=>x.c.l).join('、')+'</div>'+
+     '<div class="legend"><span><i style="background:var(--win)"></i>勝</span><span><i style="background:var(--tie)"></i>和</span><span><i style="background:var(--loss)"></i>敗</span></div>';
+  cs.forEach(x=>{
+    const n=x.n||1;
+    h+='<div class="crow" title="'+x.c.l+'：'+x.W+' 勝 '+x.L+' 敗 '+x.T+' 和"><span class="ck">'+x.c.l+(x.c.low?' ↓':'')+'</span><div class="track">'+
+      (x.n?(x.W?'<span class="seg w" style="width:'+(x.W/n*100)+'%"></span>':'')+(x.T?'<span class="seg t" style="width:'+(x.T/n*100)+'%"></span>':'')+(x.L?'<span class="seg l" style="width:'+(x.L/n*100)+'%"></span>':''):'')+
+      '</div><span class="pct">'+pctTxt(x.rate)+'</span><span class="rec">'+x.W+'-'+x.L+'-'+x.T+'</span></div>';
+  });
+  h+='</div>';
+  /* 平均 */
+  h+='<div class="panel"><h3>每週平均：我 vs 對手</h3><div class="ps">對手平均＝每週碰到的對手數字平均；橘色代表我比較好</div><div class="scroll-x"><table class="tbl avgtbl"><thead><tr><th>類別</th><th>我</th><th>對手</th><th>差距</th></tr></thead><tbody>';
+  cs.forEach(x=>{if(!x.n){h+='<tr><td>'+x.c.l+'</td><td>—</td><td>—</td><td>—</td></tr>';return}
+    const r=judge(x.c,x.am,x.ao),d=x.am-x.ao;
+    h+='<tr><td>'+x.c.l+'</td><td class="'+(r==='W'?'better':'')+'">'+fmtVal(x.c,x.am)+'</td><td>'+fmtVal(x.c,x.ao)+'</td><td>'+(d>0?'+':d<0?'−':'')+fmtVal(x.c,Math.abs(d))+'</td></tr>'});
+  h+='</tbody></table></div></div>';
+  /* 走勢 */
+  const curCat=catOf(lsGet(LS.cat,'PTS'))&&activeCats().some(c=>c.k===lsGet(LS.cat,'PTS'))?lsGet(LS.cat,'PTS'):activeCats()[0].k;
+  h+='<div class="panel full"><h3>每週走勢</h3><div class="ps">選一個類別，看我和當週對手的數字</div><div class="catpick" id="catPick">'+
+     activeCats().map(c=>'<button data-k="'+c.k+'" class="'+(c.k===curCat?'on':'')+'">'+c.l+'</button>').join('')+'</div>'+
+     '<div class="legend"><span><i style="background:var(--me)"></i>我</span><span><i style="background:var(--op)"></i>對手</span></div>'+
+     '<div class="chartbox" id="trend"></div></div>';
+  /* 對手 */
+  const by={};sortedWeeks().forEach(w=>{const s=scoreWeek(w);if(!s.n)return;const k=w.opp||'（未填）';const o=by[k]||(by[k]={n:0,mW:0,mL:0,mT:0,cW:0,cL:0,cT:0});o.n++;o.cW+=s.W;o.cL+=s.L;o.cT+=s.T;o[{W:'mW',L:'mL',T:'mT'}[s.res]]++});
+  h+='<div class="panel full"><h3>對每一隊的戰績</h3><div class="ps">一個賽季通常會碰到同一隊不只一次</div><div class="scroll-x"><table class="tbl"><thead><tr><th>對手</th><th>碰過</th><th>對戰</th><th>類別</th><th>類別勝率</th></tr></thead><tbody>'+
+     Object.keys(by).sort((a,b)=>by[b].n-by[a].n).map(k=>{const o=by[k],t=o.cW+o.cL+o.cT;return '<tr><td>'+esc(k)+'</td><td>'+o.n+'</td><td>'+wlt(o.mW,o.mL,o.mT)+'</td><td>'+wlt(o.cW,o.cL,o.cT)+'</td><td>'+pctTxt(t?(o.cW+o.cT*.5)/t:null)+'</td></tr>'}).join('')+
+     '</tbody></table></div></div>';
+  h+='</div>';
+  el.innerHTML=h;
+  drawTrend(curCat);
+  $('catPick').querySelectorAll('button').forEach(b=>b.onclick=()=>{lsSet(LS.cat,b.dataset.k);$('catPick').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));drawTrend(b.dataset.k)});
+}
+
+function drawTrend(k){
+  const c=catOf(k),box=$('trend');
+  const pts=sortedWeeks().filter(w=>w.me[k]!=null||w.op[k]!=null);
+  if(!pts.length){box.innerHTML='<div class="empty" style="padding:24px">這個類別還沒有數字</div>';return}
+  const W=Math.round(Math.max(320,Math.min(760,box.clientWidth||760))),H=W<500?220:260,ml=W<500?40:46,mr=W<500?38:44,mt=14,mb=30,iw=W-ml-mr,ih=H-mt-mb;
+  const vals=[];pts.forEach(w=>{if(w.me[k]!=null)vals.push(w.me[k]);if(w.op[k]!=null)vals.push(w.op[k])});
+  let lo=Math.min.apply(null,vals),hi=Math.max.apply(null,vals);
+  if(lo===hi){lo-=lo?Math.abs(lo)*.1:1;hi+=hi?Math.abs(hi)*.1:1}
+  const pad=(hi-lo)*.12;lo-=pad;hi+=pad;if(!c.pct&&lo<0&&Math.min.apply(null,vals)>=0)lo=0;
+  const X=i=>ml+(pts.length===1?iw/2:i*iw/(pts.length-1)),Y=v=>mt+ih-(v-lo)/(hi-lo)*ih;
+  let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+c.l+' 每週走勢">';
+  for(let g=0;g<=4;g++){const v=lo+(hi-lo)*g/4,y=Y(v);s+='<line x1="'+ml+'" x2="'+(W-mr)+'" y1="'+y+'" y2="'+y+'" stroke="#E8EAEE" stroke-width="1"/>'+
+    '<text x="'+(ml-8)+'" y="'+(y+4)+'" text-anchor="end" font-family="Barlow Condensed" font-size="10.5" fill="#8A919D">'+fmtVal(c,v)+'</text>'}
+  const step=Math.max(1,Math.ceil(pts.length/(W<500?6:12)));
+  pts.forEach((w,i)=>{if(i%step===0||i===pts.length-1)s+='<text x="'+X(i)+'" y="'+(H-8)+'" text-anchor="middle" font-family="Barlow Condensed" font-size="10.5" fill="#8A919D">W'+w.week+'</text>'});
+  const line=(side,col)=>{let d='',started=false,dots='';pts.forEach((w,i)=>{const v=w[side][k];if(v==null){started=false;return}d+=(started?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1);started=true;
+      dots+='<circle cx="'+X(i)+'" cy="'+Y(v)+'" r="4.5" fill="'+col+'" stroke="#FFFFFF" stroke-width="2"/>'});
+    return '<path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>'+dots};
+  s+=line('op','#3B7BD0')+line('me','#D9621C');
+  /* 線尾直接標籤 */
+  const lastOf=side=>{for(let i=pts.length-1;i>=0;i--)if(pts[i][side][k]!=null)return [i,pts[i][side][k]];return null};
+  const lm=lastOf('me'),lp=lastOf('op');
+  if(lm&&lp){let ym=Y(lm[1]),yp=Y(lp[1]);if(Math.abs(ym-yp)<14){if(ym<=yp){ym-=7;yp+=7}else{ym+=7;yp-=7}}
+    s+='<text x="'+(X(lm[0])+9)+'" y="'+(ym+4)+'" font-size="11.5" fill="#16181D">我</text><text x="'+(X(lp[0])+9)+'" y="'+(yp+4)+'" font-size="11.5" fill="#5B6270">對手</text>'}
+  s+='<line id="xhair" x1="0" x2="0" y1="'+mt+'" y2="'+(mt+ih)+'" stroke="#8A919D" stroke-width="1" stroke-dasharray="3 3" style="display:none"/>';
+  pts.forEach((w,i)=>{const x0=pts.length===1?ml:(i===0?ml:(X(i-1)+X(i))/2),x1=pts.length===1?W-mr:(i===pts.length-1?W-mr:(X(i)+X(i+1))/2);
+    s+='<rect class="hit" data-i="'+i+'" x="'+x0+'" y="'+mt+'" width="'+(x1-x0)+'" height="'+ih+'" fill="transparent"/>'});
+  s+='</svg><div class="ctip" id="ctip"></div>';
+  box.innerHTML=s;
+  const svg=box.querySelector('svg'),tip=$('ctip'),xh=box.querySelector('#xhair');
+  box.querySelectorAll('.hit').forEach(r=>{
+    r.addEventListener('pointerenter',()=>{
+      const i=+r.dataset.i,w=pts[i],res=judge(c,w.me[k],w.op[k]);
+      xh.setAttribute('x1',X(i));xh.setAttribute('x2',X(i));xh.style.display='';
+      tip.innerHTML='<div class="t">第 '+w.week+' 週 vs '+esc(w.opp||'—')+'</div><div class="r"><span><i style="background:#D9621C"></i>我</span><b>'+fmtVal(c,w.me[k])+'</b></div><div class="r"><span><i style="background:#3B7BD0"></i>對手</span><b>'+fmtVal(c,w.op[k])+'</b></div>'+
+        (res?'<div class="r" style="margin-top:4px;color:'+({W:'var(--win)',L:'var(--loss)',T:'var(--tie)'}[res])+'"><span>結果</span><b>'+({W:'勝',L:'敗',T:'和'}[res])+'</b></div>':'');
+      tip.style.display='block';
+      const sc=svg.getBoundingClientRect().width/W,bx=box.getBoundingClientRect().width;
+      let left=X(i)*sc+12;if(left+tip.offsetWidth>bx)left=X(i)*sc-tip.offsetWidth-12;
+      tip.style.left=Math.max(0,left)+'px';tip.style.top='8px';
+    });
+  });
+  svg.addEventListener('pointerleave',()=>{tip.style.display='none';xh.style.display='none'});
+}
+
+/* ===== 球員表單 ===== */
+let pPosSel=new Set();
+function openPlayer(id,preset){
+  const p=id?Pl().find(x=>x.id===id):null;curP=p?p.id:null;
+  const v=p||normP(Object.assign({name:'x',date:todayStr()},preset||{}));
+  curP=p?p.id:null;
+  $('pmTitle').textContent=p?'編輯球員':(v.how==='選秀'&&isAuc()?'新增得標球員':v.how==='選秀'&&v.round?'第 '+v.round+' 輪選中':'新增球員');
+  $('pName').value=p?p.name:'';
+  $('pTeam').innerHTML='<option value="">—</option>'+NBA.map(t=>'<option value="'+t[0]+'"'+(v.nba===t[0]?' selected':'')+'>'+t[0]+' '+t[1]+'</option>').join('');
+  $('pHow').value=v.how;$('pDate').value=v.date||'';$('pNote').value=v.note||'';
+  pLogWork=p?p.log.map(x=>Object.assign({},x)):null;paintLog();
+  $('pLogBox').classList.toggle('hidden',!p);
+  $('pSwap').innerHTML='<option value="">不用</option>'+Pl().filter(x=>x.status==='在隊').map(x=>'<option value="'+x.id+'">'+esc(x.name)+(x.nba?'（'+x.nba+'）':'')+'</option>').join('');
+  let ro='<option value="0">—</option>';for(let r=1;r<=LG().rounds;r++){const t=draftedIn(r);ro+='<option value="'+r+'"'+(v.round===r?' selected':'')+'>第 '+r+' 輪'+(t&&t.id!==curP?'（已有 '+esc(t.name)+'）':'')+'</option>'}
+  $('pRound').innerHTML=ro;
+  $('pPick').value=v.pick||'';$('pPrice').value=v.price||'';$('pOrd').value=v.ord||'';
+  document.querySelectorAll('.sznL').forEach(x=>x.textContent=SZN);
+  const stk=[['gp','GP'],['mpg','MPG']].concat(statKeys().map(k=>[k,SDEF[k].l]),[['cur','目前排名'],['start','% Start']]);
+  $('pStats').innerHTML=stk.map(([k,l])=>'<label>'+l+'<input data-st="'+k+'" '+(k==='mpg'?'placeholder="35:46"':SDEF[k]&&SDEF[k].pct?'placeholder=".475" inputmode="decimal"':'inputmode="decimal"')+' value="'+(v.st&&v.st[k]!=null?esc(SDEF[k]&&SDEF[k].pct?fmtS(k,v.st[k]):v.st[k]):'')+'"></label>').join('');
+  pPosSel=new Set(v.pos);paintPos();syncHow();
+  $('pDel').classList.toggle('hidden',!p);
+  $('pMove').classList.toggle('hidden',!p);if(p)$('pMove').textContent=p.status==='在隊'?'− 丟掉':'＋ 撿回';
+  show('playerModal');setTimeout(()=>$('pName').focus(),60);
+}
+function paintPos(){$('pPos').innerHTML=POS.map(k=>'<button type="button" data-k="'+k+'" data-p="'+k+'" class="'+(pPosSel.has(k)?'on':'')+'">'+k+'</button>').join('');
+  $('pPos').querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;pPosSel.has(k)?pPosSel.delete(k):pPosSel.add(k);b.classList.toggle('on')})}
+let pLogWork=null;
+function paintLog(){
+  if(!pLogWork){$('pLog').innerHTML='';return}
+  $('pLog').innerHTML=pLogWork.map((m,i)=>'<div class="r"><span class="d">'+(m.d||'—')+'</span><span class="mv '+MOVE[m.a].c+'">'+MOVE[m.a].l+'</span><span class="n">'+esc(m.n||'')+'</span>'+
+    (i>0?'<button type="button" data-i="'+i+'" title="刪除這筆">×</button>':'<span></span>')+'</div>').join('');
+  $('pLog').querySelectorAll('button').forEach(b=>b.onclick=()=>{pLogWork.splice(+b.dataset.i,1);paintLog()});
+}
+function syncHow(){const dr=$('pHow').value==='選秀',au=isAuc();
+  $('pPriceBox').classList.toggle('hidden',!(dr&&au));$('pOrdBox').classList.toggle('hidden',!(dr&&au));
+  $('pRoundBox').classList.toggle('hidden',!dr||au);$('pSwapBox').classList.toggle('hidden',!!curP||$('pHow').value==='選秀')}
+$('pHow').onchange=syncHow;
+$('pSave').onclick=()=>{
+  const name=$('pName').value.trim();if(!name){toast('請輸入球員名字');$('pName').focus();return}
+  const how=$('pHow').value,round=how==='選秀'&&!isAuc()?+$('pRound').value:0;
+  const clash=round?draftedIn(round):null;
+  if(clash&&clash.id!==curP){toast('第 '+round+' 輪已經有 '+clash.name+'，先改掉那一位');return}
+  const date=$('pDate').value||todayStr();
+  const data={name,nba:$('pTeam').value,pos:POS.filter(k=>pPosSel.has(k)),how,round,pick:Math.max(0,Math.round(+$('pPick').value||0)),price:how==='選秀'&&isAuc()?Math.max(0,Math.round(+$('pPrice').value||0)):0,ord:how==='選秀'&&isAuc()?Math.max(0,Math.round(+$('pOrd').value||0)):0,st:(()=>{const o={};$('pStats').querySelectorAll('input').forEach(i=>{o[i.dataset.st]=i.value.trim()});const old=(curP&&Pl().find(x=>x.id===curP)||{}).st||{};return normSt(Object.assign({},old,o))})(),date,note:$('pNote').value.trim()};
+  let p=curP&&Pl().find(x=>x.id===curP),msg='已儲存 '+name;
+  if(p){Object.assign(p,data);p.log=pLogWork&&pLogWork.length?pLogWork:[{a:how,d:date,n:'',t:1}];p.log[0].a=how;p.log[0].d=date;sortLog(p.log);p.status=statusFrom(p.log)}
+  else{
+    p=normP(Object.assign({lg:LG().id},data,{log:[{a:how,d:date,n:'',t:Date.now()}]}));D.players.push(p);
+    const sw=how!=='選秀'&&$('pSwap').value&&Pl().find(x=>x.id===$('pSwap').value);
+    if(sw){addMove(sw,'釋出',date,'換 '+name);p.log[0].n='丟掉 '+sw.name;msg='撿 '+name+'、丟 '+sw.name}
+  }
+  hide('playerModal');markDirty(p);toast(msg);
+};
+$('pMove').onclick=()=>{const p=Pl().find(x=>x.id===curP);if(!p)return;hide('playerModal');setTimeout(()=>openMove(p.id,p.status==='在隊'?'out':'in'),150)};
+$('pDel').onclick=()=>{const p=Pl().find(x=>x.id===curP);if(!p)return;
+  if(!confirm('刪除 '+p.name+'？整筆資料和異動紀錄都會消失。\n（球員只是被丟掉的話，按卡片上的「丟掉」就好，紀錄會留著）'))return;
+  D.players=D.players.filter(x=>x.id!==curP);delItem(curP);hide('playerModal');toast('已刪除')};
+/* 丟掉 / 撿回 */
+let mvP=null,mvDir='out';
+function openMove(id,dir){
+  const pick=!id;
+  if(pick){const on=Pl().filter(x=>x.status==='在隊');if(!on.length){toast('還沒有在隊球員');return}
+    $('mvWho').innerHTML='<option value="">選一位球員</option>'+on.map(x=>'<option value="'+x.id+'">'+esc(x.name)+(x.nba?'（'+x.nba+'）':'')+'</option>').join('')}
+  $('mvWhoBox').classList.toggle('hidden',!pick);
+  const p=pick?null:Pl().find(x=>x.id===id);if(!pick&&!p)return;mvP=p?p.id:null;mvDir=dir;
+  $('mvTitle').textContent=(dir==='out'?'丟掉':'撿回')+(p?' '+p.name:'球員');
+  $('mvDate').value=todayStr();$('mvNote').value='';
+  $('mvAct').innerHTML=dir==='out'?'<option value="釋出">丟掉（釋出）</option><option value="交易出">交易換出</option>':'<option value="自由球員">從自由球員撿回</option><option value="交易">交易換回</option>';
+  if(dir==='out'){
+    $('mvSwapLbl').textContent='同時撿進來（選填）';
+    $('mvSwap').innerHTML='<option value="">不用</option><option value="__new">新增一位球員…</option>'+Pl().filter(x=>x.status!=='在隊').map(x=>'<option value="'+x.id+'">撿回 '+esc(x.name)+'</option>').join('');
+  }else{
+    $('mvSwapLbl').textContent='同時丟掉（選填）';
+    $('mvSwap').innerHTML='<option value="">不用</option>'+Pl().filter(x=>x.status==='在隊').map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join('');
+  }
+  show('moveModal');
+}
+$('mvWho').onchange=()=>{mvP=$('mvWho').value||null;const p=Pl().find(x=>x.id===mvP);$('mvTitle').textContent='丟掉'+(p?' '+p.name:'球員')};
+$('mvSave').onclick=()=>{
+  const p=Pl().find(x=>x.id===mvP);if(!p){toast('先選要丟掉哪一位');return}
+  const d=$('mvDate').value||todayStr(),a=$('mvAct').value,n=$('mvNote').value.trim(),sv=$('mvSwap').value;
+  let other=sv&&sv!=='__new'?Pl().find(x=>x.id===sv):null,msg;
+  if(mvDir==='out'){
+    addMove(p,a,d,n||(other?'換 '+other.name:''));
+    if(other){addMove(other,a==='交易出'?'交易':'自由球員',d,'換掉 '+p.name);other.u=Date.now()}
+    msg=(a==='交易出'?'換出 ':'丟掉 ')+p.name+(other?'、撿回 '+other.name:'');
+  }else{
+    addMove(p,a,d,n||(other?'丟掉 '+other.name:''));
+    if(other){addMove(other,'釋出',d,'換 '+p.name)}
+    msg='撿回 '+p.name+(other?'、丟掉 '+other.name:'');
+  }
+  hide('moveModal');markDirty(p);toast(msg);
+  if(sv==='__new')setTimeout(()=>openPlayer(null,{how:a==='交易出'?'交易':'自由球員',date:d}),250);
+};
+function delItem(id){if(!isDemo){const t=getTomb();t.push({id,t:Date.now()});setTomb(t)}markDirty(null)}
+
+/* ===== 對戰表單 ===== */
+function weekDates(n){const w1=LG().week1;if(!w1||!n)return null;const s=addDays(w1,(n-1)*7);return [s,addDays(s,6)]}
+function openWeek(id,paste){
+  const w=id?Wk().find(x=>x.id===id):null;curW=w?w.id:null;
+  $('wPasteBox').classList.toggle('hidden',!paste);$('wPasteMsg').className='msg';$('wPasteMsg').textContent='貼上後按「填入」，會自動填好下面的欄位，確認沒問題再按儲存。';if(!paste)$('wPasteTxt').value='';
+  const nextN=w?w.week:(Wk().reduce((m,x)=>Math.max(m,x.week),0)+1);
+  $('wmTitle').textContent=w?'第 '+w.week+' 週':'新增一週';
+  $('wNum').value=nextN;$('wOpp').value=w?w.opp:'';$('wPlayoff').value=w&&w.playoff?'1':'0';$('wRank').value=w&&w.rank?w.rank:'';$('wNote').value=w?w.note:'';
+  const dd=weekDates(nextN);$('wStart').value=w?w.start:(dd?dd[0]:'');$('wEnd').value=w?w.end:(dd?dd[1]:'');
+  $('oppList').innerHTML=LG().opps.map(o=>'<option value="'+esc(o)+'">').join('');
+  const row=(c,cls)=>'<tr class="'+(cls||'')+'"><td>'+c.l+(c.low?' ↓':'')+'</td><td><input data-s="me" data-k="'+c.k+'" inputmode="decimal" value="'+(w&&w.me[c.k]!=null?fmtVal(c,w.me[c.k]):'')+'"></td>'+
+    '<td><input data-s="op" data-k="'+c.k+'" inputmode="decimal" value="'+(w&&w.op[c.k]!=null?fmtVal(c,w.op[c.k]):'')+'"></td><td class="flag" data-f="'+c.k+'"></td></tr>';
+  $('statRows').innerHTML=isPts()
+    ?row(catOf('FP'),'main')+row(catOf('PROJ'))+'<tr class="sep"><td colspan="4">以下選填：整週的數據合計（Yahoo 對戰頁最下面那一列）</td></tr>'+PSTATS.map(k=>row(catOf(k))).join('')
+    :activeCats().map(c=>row(c)).join('');
+  $('wColHead').textContent=isPts()?'項目':'類別';
+  $('wHelp').textContent=isPts()?'Fan Pts 填雙方本週總分，誰高誰贏；週還沒結束就先存，會顯示「進行」。':'百分比可輸入 .475 或 47.5，都會換算成 .475。TO、TECH 是越少越好。數字還沒出來可以先空著，週中也能先存。';
+  $('statRows').querySelectorAll('input').forEach(i=>{i.addEventListener('input',liveScore);i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const all=Array.from($('statRows').querySelectorAll('input'));const n=all[all.indexOf(i)+1];if(n)n.focus();else $('wSave').focus()}})});
+  $('wDel').classList.toggle('hidden',!w);
+  const ks=psKeys(),ps=w?w.ps:{};
+  const ord=(a,b)=>posRank(a)-posRank(b)||draftCmp(a,b)||String(a.date).localeCompare(String(b.date));
+  const rows=Pl().filter(p=>p.status==='在隊'||ps[p.id]).sort(ord);
+  const fillAdd=()=>{const have=new Set(Array.from($('wPs').querySelectorAll('tr[data-pid]')).map(t=>t.dataset.pid)),rest=Pl().filter(p=>!have.has(p.id));
+    $('wPsAdd').innerHTML='<option value="">＋ 加入已離隊的球員（這週有上場）</option>'+rest.map(p=>'<option value="'+p.id+'">'+esc(p.name)+'（'+p.status+'）</option>').join('');$('wPsAdd').classList.toggle('hidden',!rest.length)};
+  $('wPsAdd').onchange=()=>{const p=Pl().find(x=>x.id===$('wPsAdd').value);if(p){addPsRow(p);fillAdd()}};
+  setTimeout(fillAdd,0);
+  $('wPsHead').innerHTML='<tr><th>球員</th>'+ks.map(k=>'<th>'+PSL[k]+'</th>').join('')+'</tr>';
+  $('wPs').innerHTML=rows.length?rows.map(p=>'<tr class="'+(p.status!=='在隊'?'off':'')+'" data-pid="'+p.id+'"><td title="'+esc(p.name)+'">'+esc(p.name)+'</td>'+ks.map(k=>'<td><input data-ps="'+k+'" inputmode="decimal" value="'+(ps[p.id]&&ps[p.id][k]!=null?ps[p.id][k]:'')+'"></td>').join('')+'</tr>').join('')
+    :'<tr><td colspan="'+(ks.length+1)+'" style="color:var(--ink3);font-size:12.5px;padding:8px 0">陣容裡還沒有球員</td></tr>';
+  liveScore();show('weekModal');if(paste)setTimeout(()=>$('wPasteTxt').focus(),80);
+}
+$('wNum').addEventListener('change',()=>{if(curW)return;const dd=weekDates(+$('wNum').value);if(dd){$('wStart').value=dd[0];$('wEnd').value=dd[1]}});
+$('wStart').addEventListener('change',()=>{const s=$('wStart').value;if(s&&!$('wEnd').value)$('wEnd').value=addDays(s,6)});
+$('wEnd').addEventListener('change',()=>liveScore());
+/* 用計分公式從六項數據算 Fan Pts（全部空白就回傳 null） */
+function fpFrom(o){const L=LG();let t=0,any=false;PSTATS.forEach(k=>{if(o&&o[k]!=null){t+=o[k]*L.w[k];any=true}});return any?t:null}
+/* ===== 貼上截圖資料 ===== */
+function normName(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'')}
+function findPlayer(name){
+  const ps=Pl(),n=normName(name);if(!n)return null;
+  let p=ps.find(x=>x.name===name)||ps.find(x=>normName(x.name)===n);if(p)return p;
+  const last=normName(String(name).trim().split(/\s+/).slice(-1)[0]);
+  const c=ps.filter(x=>normName(x.name.split(/\s+/).slice(-1)[0])===last);return c.length===1?c[0]:null;
+}
+const CAT_ALIAS={'FG%':'FGP','FGP':'FGP','FT%':'FTP','FTP':'FTP','3PTM':'3PTM','3PM':'3PTM','3PT%':'3PP','3PP':'3PP','PTS':'PTS','OREB':'OREB','DREB':'DREB','REB':'REB','AST':'AST','ST':'ST','STL':'ST','BLK':'BLK','TO':'TO','A/T':'AT','AT':'AT','TECH':'TECH','DD':'DD','FP':'FP','FANPTS':'FP','FAN PTS':'FP','PROJ':'PROJ'};
+function parsePaste(txt){
+  txt=String(txt||'').replace(/```[a-z]*|```/gi,'');const i=txt.indexOf('{'),j=txt.lastIndexOf('}');
+  if(i<0||j<i)throw new Error('找不到 { } 包住的資料');
+  return JSON.parse(txt.slice(i,j+1));
+}
+function addPsRow(p){const ks=psKeys(),tb=$('wPs');const empty=tb.querySelector('tr:not([data-pid])');if(empty)empty.remove();
+  tb.insertAdjacentHTML('beforeend','<tr class="'+(p.status!=='在隊'?'off':'')+'" data-pid="'+p.id+'"><td title="'+esc(p.name)+'">'+esc(p.name)+'</td>'+ks.map(k=>'<td><input data-ps="'+k+'" inputmode="decimal" value=""></td>').join('')+'</tr>')}
+function applyPaste(d){
+  const notes=[],miss=[];let filled=0;
+  if(d.week)$('wNum').value=d.week;
+  if(d.opp)$('wOpp').value=d.opp;
+  if(d.start)$('wStart').value=d.start;
+  if(d.end)$('wEnd').value=d.end;else if(d.start&&!$('wEnd').value)$('wEnd').value=addDays(d.start,6);
+  if(d.playoff!=null)$('wPlayoff').value=d.playoff?'1':'0';
+  if(+d.rank>0)$('wRank').value=Math.round(+d.rank);
+  ['me','op'].forEach(side=>{const o=d[side]||{};Object.keys(o).forEach(k0=>{const k=CAT_ALIAS[String(k0).toUpperCase()]||k0,inp=$('statRows').querySelector('input[data-s="'+side+'"][data-k="'+k+'"]');
+    if(inp&&o[k0]!=null&&o[k0]!==''){inp.value=o[k0];filled++}})});
+  const put=(name,key,val)=>{const p=findPlayer(name);if(!p){if(!miss.includes(name))miss.push(name);return false}
+    if(!$('wPs').querySelector('tr[data-pid="'+p.id+'"]'))addPsRow(p);   // 已經丟掉的球員，這週有數據一樣記
+    const inp=$('wPs').querySelector('tr[data-pid="'+p.id+'"] input[data-ps="'+key+'"]');if(!inp)return false;
+    inp.value=val;return true};
+  let np=0,ns=0;
+  if(d.pick&&typeof d.pick==='object')Object.keys(d.pick).forEach(n=>{if(put(n,'pick',d.pick[n]))np++});
+  if(d.ps&&typeof d.ps==='object')Object.keys(d.ps).forEach(n=>{const s=d.ps[n]||{};let ok=false;Object.keys(s).forEach(k=>{const k0=String(k).toLowerCase(),kk=PS_ALIAS[k0]||k0;if(PSL[kk]&&put(n,kk,s[k]))ok=true});if(ok)ns++});
+  liveScore();
+  if(filled)notes.push('對戰 '+filled+' 格');if(np)notes.push(np+' 位 PICK');if(ns)notes.push(ns+' 位球員數據');
+  return {msg:(notes.length?'已填入：'+notes.join('、'):'沒有填到任何欄位')+(miss.length?'。對不上的名字：'+miss.join('、'):''),warn:!notes.length||miss.length>0};
+}
+$('wPasteBtn').onclick=()=>{$('wPasteBox').classList.toggle('hidden');if(!$('wPasteBox').classList.contains('hidden'))$('wPasteTxt').focus()};
+$('wPasteGo').onclick=()=>{
+  let d;try{d=parsePaste($('wPasteTxt').value)}catch(e){$('wPasteMsg').className='msg err';$('wPasteMsg').textContent='讀不懂這段資料：'+e.message;return}
+  /* 資料指定了別的聯盟 → 切過去再開 */
+  if(d.league){const L=D.leagues.find(l=>l.name===d.league)||D.leagues.find(l=>normName(l.name).includes(normName(d.league))||normName(d.league).includes(normName(l.name)));
+    if(L&&L.id!==LG().id){hide('weekModal');setLg(L.id);render();const t=$('wPasteTxt').value;openWeek(pasteTarget(d),true);$('wPasteTxt').value=t;return $('wPasteGo').onclick()}}
+  /* 同一週已經有紀錄 → 改開那一週，避免重複 */
+  const tgt=pasteTarget(d);
+  if(tgt&&tgt!==curW){const t=$('wPasteTxt').value;openWeek(tgt,true);$('wPasteTxt').value=t}
+  const r=applyPaste(d);$('wPasteMsg').className='msg'+(r.warn?' err':'');$('wPasteMsg').textContent=r.msg;
+};
+/* 貼上球員資料：{"league":"…","players":{"名字":{gp,mpg,fgp…,pick,nba,pos}}} */
+function openPlPaste(){$('plPasteTxt').value='';$('plPasteMsg').className='msg';$('plPasteMsg').textContent='會依名字更新這個聯盟球員的上季數據、PICK、球隊和位置；名單裡沒有的球員不會新增。';show('plPasteModal');setTimeout(()=>$('plPasteTxt').focus(),60)}
+$('plPasteGo').onclick=()=>{
+  let d;try{d=parsePaste($('plPasteTxt').value)}catch(e){$('plPasteMsg').className='msg err';$('plPasteMsg').textContent='讀不懂這段資料：'+e.message;return}
+  if(d.league){const L=D.leagues.find(l=>l.name===d.league)||D.leagues.find(l=>normName(l.name).includes(normName(d.league))||normName(d.league).includes(normName(l.name)));if(L&&L.id!==LG().id){setLg(L.id);render()}}
+  const list=d.players||{},miss=[];let n=0;const now=Date.now();
+  Object.keys(list).forEach(name=>{const p=findPlayer(name),s=list[name]||{};if(!p){miss.push(name);return}
+    const st={};Object.keys(s).forEach(k0=>{const k1=String(k0).toLowerCase(),k=PS_ALIAS[k1]||k1;if(k==='pick'||k==='nba'||k==='pos')return;st[k]=s[k0]});
+    p.st=normSt(Object.assign({},p.st||{},st));
+    if(s.pick>0)p.pick=Math.round(+s.pick);
+    if(s.nba&&TC[String(s.nba).toUpperCase()])p.nba=String(s.nba).toUpperCase();
+    if(Array.isArray(s.pos)){const ps=s.pos.map(x=>String(x).toUpperCase()).filter(x=>POS.includes(x));if(ps.length)p.pos=ps}
+    p.u=now;n++});
+  if(n){if(isDemo)render();else{saveLocal();setDirty(getDirty()+1);setSync();render();scheduleSync(1500)}}
+  $('plPasteMsg').className='msg'+(miss.length||!n?' err':'');
+  $('plPasteMsg').textContent=(n?'已更新 '+n+' 位球員（'+LG().name+'）':'沒有更新任何球員')+(miss.length?'。名單裡找不到：'+miss.join('、'):'');
+  if(n&&!miss.length)setTimeout(()=>hide('plPasteModal'),1200);
+};
+function pasteTarget(d){if(!d.week)return curW;const w=Wk().find(x=>x.week===+d.week&&!!x.playoff===!!d.playoff);return w?w.id:curW}
+function readStatForm(){const me={},op={};$('statRows').querySelectorAll('input').forEach(i=>{const c=catOf(i.dataset.k),v=parseVal(c,i.value);if(v!=null)(i.dataset.s==='me'?me:op)[c.k]=v});return {me,op}}
+function liveScore(){
+  const f=readStatForm();f.end=$('wEnd').value;const s=scoreWeek(f);
+  if(isPts()){
+    const td=$('statRows').querySelector('[data-f="FP"]'),r=s.per.FP;td.className='flag'+(r?' '+r:'');td.textContent=r||'';
+    const calc=fpFrom(f.me),calcO=fpFrom(f.op);
+    $('liveScore').innerHTML=s.n?'<span class="ptsline">'+fp(s.a)+'<small>:</small>'+fp(s.b)+'</span><span class="res '+(s.done?s.res:'P')+'">'+(s.done?s.res:'進行')+'</span>'
+      :'<span style="font-family:var(--sans);font-size:13px;color:var(--ink3)">填入雙方 Fan Pts 後自動算勝負</span>';
+    if(calc!=null||calcO!=null)$('liveScore').insertAdjacentHTML('beforeend','<span style="font-family:var(--sans);font-size:12px;color:var(--ink3);margin-left:6px">依公式：我 '+fp(calc)+'・對手 '+fp(calcO)+'</span>');
+    return;
+  }
+  activeCats().forEach(c=>{const td=$('statRows').querySelector('[data-f="'+c.k+'"]'),r=s.per[c.k];td.className='flag'+(r?' '+r:'');td.textContent=r||''});
+  $('liveScore').innerHTML=s.n?wlt(s.W,s.L,s.T)+'<span class="res '+(s.done?s.res:'P')+'">'+(s.done?s.res:'進行')+'</span>':'<span style="font-family:var(--sans);font-size:13px;color:var(--ink3)">填入數字後自動算勝負</span>';
+}
+$('wSave').onclick=()=>{
+  const n=+$('wNum').value;if(!n||n<1){toast('請填第幾週');return}
+  if(isPts()){const f0=readStatForm();if((f0.me.FP==null)!==(f0.op.FP==null)){toast('Fan Pts 要兩邊都填（還沒出來可以都空著）');return}}
+  const playoff=$('wPlayoff').value==='1';
+  const dup=Wk().find(x=>x.week===n&&x.playoff===playoff&&x.id!==curW);
+  if(dup){toast('第 '+n+' 週已經有紀錄了');return}
+  const f=readStatForm(),opp=$('wOpp').value.trim();
+  const psIn={};$('wPs').querySelectorAll('tr[data-pid]').forEach(tr=>{const o={};tr.querySelectorAll('input').forEach(i=>{o[i.dataset.ps]=i.value.trim()});psIn[tr.dataset.pid]=o});
+  const data={week:n,start:$('wStart').value,end:$('wEnd').value,opp,playoff,rank:Math.max(0,Math.round(+$('wRank').value||0)),me:f.me,op:f.op,ps:normPs(psIn),note:$('wNote').value.trim()};
+  let w=curW&&Wk().find(x=>x.id===curW);
+  if(w)Object.assign(w,data);else{w=normW(Object.assign({lg:LG().id},data));D.weeks.push(w)}
+  openWeeks.add(w.id);
+  if(opp&&!LG().opps.includes(opp)){LG().opps.push(opp);LG().u=Date.now()}
+  hide('weekModal');markDirty(w);toast('第 '+n+' 週已儲存');
+};
+$('wDel').onclick=()=>{const w=Wk().find(x=>x.id===curW);if(!w)return;if(!confirm('刪除第 '+w.week+' 週的紀錄？'))return;
+  D.weeks=D.weeks.filter(x=>x.id!==curW);delItem(curW);hide('weekModal');toast('已刪除')};
+
+/* ===== 聯盟設定 ===== */
+let sCatSel=new Set(),editLg=null;
+function openSettings(isNew){
+  const L=isNew?normL({id:'new'}):LG();editLg=isNew?null:L.id;
+  $('smTitle').textContent=isNew?'新增聯盟':'聯盟設定';
+  $('sLeague').value=L.name;$('sTeam').value=L.team;$('sTeams').value=L.teams;$('sRounds').value=L.rounds;$('sWeek1').value=L.week1;$('sUrl').value=L.url;$('sOpps').value=L.opps.join('\n');
+  $('sUrl').placeholder=YAHOO+'/聯盟編號';
+  fillSlot(L.teams,L.slot);$('sDraft').value=L.draft;$('sBudget').value=L.budget;syncDraft();
+  sCatSel=new Set(L.cats);
+  $('sMode').value=L.mode;syncMode();
+  $('sFpw').innerHTML=CATS.map(c=>'<label>'+c.l+'<input data-fw="'+c.k+'" inputmode="decimal" value="'+(L.fpw&&L.fpw[c.k]!=null?L.fpw[c.k]:'')+'"></label>').join('');
+  $('sW').innerHTML=PSTATS.map(k=>'<label>'+k+'<input data-w="'+k+'" inputmode="decimal" value="'+L.w[k]+'"></label>').join('');
+  $('sCats').innerHTML=CATS.map(c=>'<button type="button" data-k="'+c.k+'" class="'+(sCatSel.has(c.k)?'on':'')+'">'+c.l+'</button>').join('');
+  $('sCats').querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;sCatSel.has(k)?sCatSel.delete(k):sCatSel.add(k);b.classList.toggle('on')});
+  $('sDel').classList.toggle('hidden',isNew||D.leagues.length<2);
+  show('setModal');if(isNew)setTimeout(()=>$('sLeague').focus(),60);
+}
+function syncMode(){const p=$('sMode').value==='pts';$('sCatsBox').classList.toggle('hidden',p);$('sFpwBox').classList.toggle('hidden',p);$('sWBox').classList.toggle('hidden',!p)}
+$('sMode').onchange=syncMode;
+function syncDraft(){const a=$('sDraft').value==='auction';$('sSlotBox').classList.toggle('hidden',a);$('sBudgetBox').classList.toggle('hidden',!a);$('sRoundsL').textContent=a?'名單人數（要買幾人）':'選秀輪數'}
+$('sDraft').onchange=syncDraft;
+function fillSlot(n,cur){let h='<option value="0">還不知道</option>';for(let i=1;i<=n;i++)h+='<option value="'+i+'"'+(cur===i?' selected':'')+'>第 '+i+' 順位</option>';$('sSlot').innerHTML=h}
+$('sTeams').addEventListener('input',()=>fillSlot(Math.min(20,Math.max(2,+$('sTeams').value||14)),+$('sSlot').value));
+$('sSave').onclick=()=>{
+  const name=$('sLeague').value.trim();if(!name){toast('請輸入聯盟名稱');$('sLeague').focus();return}
+  const mode=$('sMode').value;
+  if(mode==='cat'&&!sCatSel.size){toast('至少要選一個計分類別');return}
+  const wts={};let bad=false;$('sW').querySelectorAll('input').forEach(i=>{const v=parseFloat(i.value);if(!isFinite(v))bad=true;wts[i.dataset.w]=v});
+  if(mode==='pts'&&bad){toast('計分公式要填數字');return}
+  const data={name,team:$('sTeam').value.trim(),teams:+$('sTeams').value,rounds:+$('sRounds').value,
+    slot:+$('sSlot').value,draft:$('sDraft').value,budget:+$('sBudget').value||200,week1:$('sWeek1').value,url:$('sUrl').value.trim(),cats:CATS.map(c=>c.k).filter(k=>sCatSel.has(k)),mode,w:bad?undefined:wts,fpw:(()=>{const o={};$('sFpw').querySelectorAll('input').forEach(i=>{const v=i.value.trim();if(v!==''&&isFinite(+v))o[i.dataset.fw]=+v});return o})(),
+    opps:Array.from(new Set($('sOpps').value.split('\n').map(s=>s.trim()).filter(Boolean)))};
+  let L;
+  if(editLg){L=D.leagues.find(l=>l.id===editLg);Object.assign(L,normL(Object.assign({},L,data)))}
+  else{L=normL(data);D.leagues.push(L);setLg(L.id);openWeeks.clear()}
+  hide('setModal');markDirty(L);toast(editLg?'設定已儲存':'已新增「'+name+'」');
+};
+$('sDel').onclick=()=>{
+  const L=D.leagues.find(l=>l.id===editLg);if(!L||D.leagues.length<2)return;
+  const np=D.players.filter(p=>p.lg===L.id).length,nw=D.weeks.filter(w=>w.lg===L.id).length;
+  if(!confirm('刪除聯盟「'+L.name+'」？'+(np||nw?'\n裡面的 '+np+' 位球員、'+nw+' 週對戰也會一起刪除。':'')))return;
+  const ids=[L.id].concat(D.players.filter(p=>p.lg===L.id).map(p=>p.id),D.weeks.filter(w=>w.lg===L.id).map(w=>w.id));
+  D.leagues=D.leagues.filter(l=>l.id!==L.id);D.players=D.players.filter(p=>p.lg!==L.id);D.weeks=D.weeks.filter(w=>w.lg!==L.id);
+  if(!isDemo){const now=Date.now(),t=getTomb();ids.forEach(id=>t.push({id,t:now}));setTomb(t)}
+  setLg(D.leagues[0].id);hide('setModal');markDirty(null);toast('已刪除');
+};
+
+/* ===== 範例 ===== */
+function demoData(){
+  const names=[['Nikola Jokić','DEN',['C']],['Shai Gilgeous-Alexander','OKC',['PG','SG']],['Jalen Brunson','NYK',['PG']],['Karl-Anthony Towns','NYK',['PF','C']],
+    ['Derrick White','BOS',['PG','SG']],['Jalen Johnson','ATL',['SF','PF']],['Mikal Bridges','NYK',['SG','SF']],['Ivica Zubac','LAC',['C']],['Josh Hart','NYK',['SG','SF']],
+    ['Tobias Harris','DET',['PF']],['Naz Reid','MIN',['PF','C']],['Malik Monk','SAC',['SG']],['Keegan Murray','SAC',['SF','PF']]];
+  const players=names.map((n,i)=>normP({id:'dp'+i,name:n[0],nba:n[1],pos:n[2],how:'選秀',round:i+1,date:'2026-10-18',
+    log:i===11?[{a:'選秀',d:'2026-10-18',t:1},{a:'釋出',d:'2026-11-09',n:'換 Ausar Thompson',t:2}]:i===10?[{a:'選秀',d:'2026-10-18',t:1},{a:'釋出',d:'2026-11-02',n:'上場時間被砍',t:2},{a:'自由球員',d:'2026-11-23',n:'先發中鋒受傷，撿回來',t:3}]:undefined}));
+  players.push(normP({id:'dpx',name:'Ausar Thompson',nba:'DET',pos:['SG','SF'],how:'自由球員',date:'2026-11-09',note:'抄截阻攻雙棲，撿來補 ST/BLK',log:[{a:'自由球員',d:'2026-11-09',n:'丟掉 Malik Monk',t:1}]}));
+  players.push(normP({id:'dpy',name:'Day\'Ron Sharpe',nba:'BKN',pos:['C'],how:'自由球員',date:'2026-11-02',log:[{a:'自由球員',d:'2026-11-02',n:'丟掉 Naz Reid',t:1},{a:'釋出',d:'2026-11-23',n:'換 Naz Reid',t:2}]}));
+  const opps=['Splash Bros','Taipei Hoopers','Punt FT%','Rim Protectors','Triple Double Club','Courtside','Bank Shot'];
+  let seed=7;const rnd2=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+  const gen=(b)=>({FGP:.455+rnd2()*.05+b*.006,FTP:.76+rnd2()*.07,'3PTM':Math.round(52+rnd2()*28+b*3),'3PP':.34+rnd2()*.05,PTS:Math.round(520+rnd2()*120+b*15),
+    REB:Math.round(200+rnd2()*60+b*6),AST:Math.round(125+rnd2()*40+b*4),ST:Math.round(30+rnd2()*15),BLK:Math.round(20+rnd2()*14),TO:Math.round(60+rnd2()*20),
+    AT:0,TECH:Math.round(rnd2()*4),DD:Math.round(6+rnd2()*8+b)});
+  const weeks=[];
+  for(let i=0;i<7;i++){const me=gen(1),op=gen(0);me.AT=+(me.AST/me.TO).toFixed(2);op.AT=+(op.AST/op.TO).toFixed(2);
+    weeks.push(normW({id:'dw'+i,week:i+1,start:addDays('2026-10-20',i*7),end:addDays('2026-10-26',i*7),opp:opps[i],me,op,note:i===2?'Jokić 背靠背輪休兩場，PTS/REB 都差一點':''}))}
+  /* 第二個聯盟：16 隊、含 OREB */
+  const gen2=(b)=>{const o=gen(b);o.OREB=Math.round(48+rnd2()*22+b*3);return o};
+  const players2=names.slice().reverse().map((n,i)=>normP({id:'dq'+i,lg:'lg2',name:n[0],nba:n[1],pos:n[2],how:'選秀',round:i+1,date:'2026-10-19'}));
+  const opps2=['騰訊總部','微信支付','QQ 堂','鵝廠','王者榮耀'];
+  const weeks2=[];for(let i=0;i<5;i++){const me=gen2(i%2?0:1),op=gen2(i%2?1:0);weeks2.push(normW({id:'dv'+i,lg:'lg2',week:i+1,start:addDays('2026-10-20',i*7),end:addDays('2026-10-26',i*7),opp:opps2[i],me,op}))}
+  /* 第三個聯盟：積分制 */
+  const opps3=["Shan Liao's Expert Team",'Dunk City','Free Throw Merchants','Big Men Only','Bench Mob','Clutch Gene'];
+  const weeks3=[];for(let i=0;i<6;i++){const g=()=>({PTS:Math.round(500+rnd2()*130),REB:Math.round(190+rnd2()*60),AST:Math.round(110+rnd2()*45),BLK:Math.round(18+rnd2()*14),ST:Math.round(28+rnd2()*14),TO:Math.round(55+rnd2()*20)});
+    const me=g(),op=g(),f=o=>+(o.PTS+o.REB*1.2+o.AST*1.5+o.BLK*3+o.ST*3-o.TO).toFixed(2);me.FP=f(me);op.FP=f(op);me.PROJ=+(me.FP+(rnd2()-.5)*80).toFixed(2);op.PROJ=+(op.FP+(rnd2()-.5)*80).toFixed(2);
+    if(i===5){PSTATS.forEach(k=>{delete me[k];delete op[k]})}
+    const st=addDays(todayStr(),-(6-i)*7-7);weeks3.push(normW({id:'du'+i,lg:'lg3demo',week:i+1,start:st,end:addDays(st,6),opp:opps3[i],me,op}))}
+  const players3=names.slice(0,8).map((n,i)=>normP({id:'dr'+i,lg:'lg3demo',name:n[0],nba:n[1],pos:n[2],how:'選秀',round:i+1,date:'2026-10-17'}));
+  return {leagues:[normL(Object.assign({},SEEDS[0],{team:'Banqiao Ballers',slot:5,week1:'2026-10-20',opps})),normL(Object.assign({},SEEDS[1],{team:'板橋大三元',slot:12,week1:'2026-10-20',opps:opps2})),
+      normL({id:'lg3demo',name:'Yahoo H2H-Pts 231351',mode:'pts',team:'雞屁股',teams:10,rounds:13,slot:2,week1:'2026-10-20',opps:opps3,url:YAHOO+'/231351'})],
+    players:players.concat(players2,players3),weeks:weeks.concat(weeks2,weeks3)};
+}
+function loadDemo(){isDemo=true;D=demoData();$('demoBar').classList.add('on');setSync();render()}
+function exitDemo(){isDemo=false;$('demoBar').classList.remove('on');D=readLocal()||emptyD();setSync();render()}
+
+/* ===== 事件 ===== */
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{view=t.dataset.v;lsSet(LS.view,view);render()});
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>hide(b.dataset.close));
+document.querySelectorAll('.modal').forEach(m=>m.addEventListener('mousedown',e=>{if(e.target===m)hide(m.id)}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const m=document.querySelector('.modal.open');if(m)hide(m.id);$('moreMenu').classList.remove('open')}});
+$('btnMore').onclick=e=>{e.stopPropagation();$('moreMenu').classList.toggle('open')};
+document.addEventListener('click',()=>$('moreMenu').classList.remove('open'));
+$('moreMenu').onclick=e=>{const m=e.target.dataset.m;if(!m)return;$('moreMenu').classList.remove('open');
+  if(m==='settings')openSettings(false);
+  else if(m==='newlg')openSettings(true);
+  else if(m==='keys'){$('kGh').value=lsGet(LS.token,'');show('keyModal')}
+  else if(m==='export'){const blob=new Blob([JSON.stringify({version:2,exported:new Date().toISOString(),leagues:D.leagues,players:D.players,weeks:D.weeks},null,2)],{type:'application/json'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='fantasy-backup-'+todayStr()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+  else if(m==='import')$('importFile').click();
+  else if(m==='reload'){if(getDirty()>0&&!confirm('還有修改沒同步，重新載入會用雲端版本蓋掉本機。確定？'))return;if(isDemo)exitDemo();init(true)}
+  else if(m==='demo')loadDemo();
+};
+$('importFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const j=normAll(JSON.parse(await f.text()));if(!j)throw new Error('格式不正確');
+    if(!confirm('匯入 '+j.leagues.length+' 個聯盟、'+j.players.length+' 位球員、'+j.weeks.length+' 週對戰？會和現有資料合併（同一筆以新的為準）。'))return;
+    if(isDemo)exitDemo();const now=Date.now();j.players.forEach(p=>p.u=now);j.weeks.forEach(w=>w.u=now);j.leagues.forEach(l=>l.u=now);
+    const mg=mergeAll(j,D,[]);D={leagues:mg.leagues,players:mg.players,weeks:mg.weeks};markDirty(null);toast('已匯入')}
+  catch(err){toast('匯入失敗：'+err.message)}};
+$('kSave').onclick=()=>{lsSet(LS.token,$('kGh').value.trim());hide('keyModal');toast('金鑰已儲存');lastErr='';failN=0;setSync();if(getDirty()>0)scheduleSync(300)};
+$('syncBox').onclick=()=>{if(isDemo)return;if(!lsGet(LS.token,'')){$('kGh').value='';show('keyModal');return}if(getDirty()>0){failN=0;syncNow()}};
+$('btnExitDemo').onclick=exitDemo;
+window.addEventListener('online',()=>scheduleSync(300));
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&getDirty()>0)scheduleSync(300)});
+window.addEventListener('beforeunload',e=>{if(!isDemo&&getDirty()>0){syncNow();e.preventDefault();e.returnValue=''}});
+
+/* ===== 壓力測試（開發用，break-ui）=====
+   網址加 ?data=demo|worst|empty|one 才會啟用；不帶參數時完全不影響正常頁面。
+   啟用時走 isDemo 路徑：不寫 localStorage 資料、不同步到 GitHub。 */
+const STRESS=(new URLSearchParams(location.search).get('data')||'').toLowerCase();
+function worstData(){
+  let s=11;const r=()=>{s=(s*16807)%2147483647;return s/2147483647};
+  const L=[
+    {id:'lg1',name:'The Association of Absolutely Unremarkable Gentlemen',team:'全聯盟最會擺爛但還是想拿冠軍的隊伍',teams:14,rounds:13,url:YAHOO+'/64615',cats:['FGP','FTP','3PTM','3PP','PTS','REB','AST','ST','BLK','TO','AT','TECH','DD'],draft:'auction',budget:200,proj:14},
+    {id:'lg2',name:'🇹🇼 台灣人夢幻籃球交流聯盟（第十二屆）',team:'Kristaps Porziņģis Appreciation Society',teams:16,rounds:13,cats:['FGP','FTP','3PTM','3PP','PTS','OREB','REB','AST','ST','BLK','TO']},
+    {id:'lgP',name:'Yahoo H2H-Pts 231351 Public League',team:'雞屁股',teams:20,rounds:30,mode:'pts',slot:20},
+    {id:'lgJ',name:'馬',team:'Jo',teams:2,rounds:1,slot:1}];
+  const P=[
+    ['Shai Gilgeous-Alexander','OKC',['PG','SG']],['Giannis Antetokounmpo','MIL',['PF','C']],['Nickeil Alexander-Walker','ATL',['SG','SF','PF']],
+    ['Kristaps Porziņģis','ATL',['PF','C']],['楊瀚森','POR',['C']],['Bol Bol','PHX',['PF','C']],['Sandro Mamukelashvili','TOR',['PF','C']],
+    ['Kelly Oubre Jr.','PHI',['SG','SF']],['Trayce Jackson-Davis','GSW',['PF','C']],['Bogdan Bogdanović','LAC',['SG','SF']],
+    ['Keon Ellis','SAC',['SG','SF']],['Jusuf Nurkić','UTA',['C']],['Ousmane Dieng','',[]]];
+  const players=[];
+  P.forEach((p,i)=>{
+    const st=i===12?null:{gp:i===0?82:Math.round(20+r()*60),mpg:i===0?'40:12':Math.round(14+r()*20)+':'+String(Math.round(r()*59)).padStart(2,'0'),
+      pts:i===5?0:+(r()*33).toFixed(1),reb:+(r()*14).toFixed(1),ast:+(r()*10).toFixed(1),st:+(r()*2.5).toFixed(1),blk:+(r()*3.5).toFixed(1),to:+(r()*4.5).toFixed(1),
+      fp:+(10+r()*52).toFixed(2),cur:i===4?512:i+1,start:i===0?100:Math.round(r()*99)};
+    const log=i===10?[{a:'選秀',d:'2026-10-18',t:1},{a:'釋出',d:'2026-11-02',n:'上場時間被砍到剩 12 分鐘，先丟掉換一個抄截型的側翼，等傷兵回來再看看要不要撿回來',t:2},
+      {a:'自由球員',d:'2026-11-09',t:3},{a:'釋出',d:'2026-11-16',t:4},{a:'自由球員',d:'2026-11-30',t:5},{a:'交易出',d:'2026-12-14',n:'⇄ 換 Shai Gilgeous-Alexander + 2027 第一輪',t:6}]:undefined;
+    players.push({id:'wp'+i,lg:'lg1',name:p[0],nba:p[1],pos:p[2],how:i===12?'自由球員':'選秀',round:i===12?0:i+1,price:i===0?200:i===12?0:Math.max(1,Math.round(r()*40)),ord:i+1,
+      pick:i===4?512:i+1,st,date:'2026-10-18',log,note:i===1?'背傷反覆，背靠背一定輪休；週一跟週四如果有兩場的週要記得看傷病報告再決定要不要放先發，不然 DD 跟 BLK 會一直掉。':''});
+  });
+  /* 很會換人：再補 30 個串流撿來又丟掉的球員 */
+  for(let i=0;i<30;i++)players.push({id:'wx'+i,lg:'lg1',name:['Day\'Ron Sharpe','Ausar Thompson','Jaden Ivey','Moussa Diabaté','Yves Missi'][i%5]+' '+(i>4?['II','Jr.','III','Sr.','IV'][i%5]:''),nba:['BKN','DET','DET','CHA','NOP'][i%5],pos:[['C'],['SG','SF'],['PG','SG'],['C'],['C']][i%5],how:'自由球員',date:'2026-11-0'+(1+i%9),
+    log:[{a:'自由球員',d:'2026-11-0'+(1+i%9),t:1},{a:'釋出',d:'2026-11-1'+(i%9),t:2}]});
+  players.push({id:'wpJ',lg:'lgJ',name:'Jo',nba:'',pos:[],how:'選秀',round:1});
+  ['Luka Dončić','LeBron James','Victor Wembanyama'].forEach((n,i)=>players.push({id:'wpP'+i,lg:'lgP',name:n,nba:['LAL','LAL','SAS'][i],pos:[['PG','SG'],['SF','PF'],['PF','C']][i],how:'選秀',round:i+1,pick:i+1}));
+  const opps=["Wembanyama's Wonderland",'Kristaps Porziņģis Fan Club','鵝廠','Jo','Tanking for AJ Dybantsa','🔥🔥🔥','Sabonis & the Double-Double Machines of Sacramento',
+    '王者榮耀','Bench Mob','x','Free Throw Merchants (Punt FT%)','Courtside','Trust The Process 2.0','Dunk City','Clutch Gene','Big Men Only','Rim Protectors','Bank Shot','Splash Bros','Taipei Hoopers','Triple Double Club','Courtside'];
+  const gen=b=>{const o={FGP:.42+r()*.09,FTP:.70+r()*.15,'3PTM':Math.round(40+r()*50),'3PP':.31+r()*.09,PTS:Math.round(480+r()*260+b*20),OREB:Math.round(40+r()*40),REB:Math.round(180+r()*110),
+    AST:Math.round(100+r()*80),ST:Math.round(25+r()*25),BLK:Math.round(15+r()*25),TO:Math.round(50+r()*40),TECH:Math.round(r()*5),DD:Math.round(r()*18)};o.AT=+(o.AST/o.TO).toFixed(2);return o};
+  const weeks=[];
+  for(let i=0;i<22;i++){const me=gen(1),op=gen(0);
+    if(i===3){me.FGP=1;op.FGP=0;me.PTS=1284;op.PTS=1284;me.TECH=0;op.TECH=0}       /* 極端值＋平手 */
+    const ps={};if(i<4)players.slice(0,13).forEach((p,j)=>ps[p.id]={pick:j===4?512:j+1,gp:j===12?0:4,pts:+(r()*130).toFixed(0),reb:+(r()*60).toFixed(0),ast:+(r()*40).toFixed(0),st:+(r()*9).toFixed(0),blk:+(r()*9).toFixed(0),to:+(r()*18).toFixed(0)});
+    weeks.push({id:'ww'+i,lg:'lg1',week:i+1,start:addDays('2026-10-20',i*7),end:addDays('2026-10-26',i*7),opp:opps[i],me:i===21?{}:me,op:i===21?{}:op,ps,
+      note:i===0?'Giannis 背傷兩場沒打、楊瀚森被下放 G League，最後一天差 0.002 的 FG% 輸掉，TO 也只差 1 次，下週一定要記得在週日晚上看傷病報告再調先發陣容。':''})}
+  weeks.push({id:'wwPO',lg:'lg1',week:23,playoff:1,start:'2027-03-22',end:'2027-04-04',opp:'Sabonis & the Double-Double Machines of Sacramento',me:gen(1),op:gen(0)});
+  for(let i=0;i<20;i++)weeks.push({id:'wpw'+i,lg:'lgP',week:i+1,start:addDays('2026-10-20',i*7),end:addDays('2026-10-26',i*7),opp:opps[(i+3)%opps.length],
+    me:{FP:i===1?1284.55:+(700+r()*400).toFixed(2),PROJ:+(800+r()*200).toFixed(2)},op:{FP:i===1?0:+(700+r()*400).toFixed(2),PROJ:+(800+r()*200).toFixed(2)}});
+  weeks.push({id:'wwJ',lg:'lgJ',week:1,opp:'Jo',me:{PTS:1},op:{PTS:1}});
+  return normAll({leagues:L,players,weeks});
+}
+function oneData(){return normAll({leagues:[{id:'lg1',name:'馬化騰',team:'A',teams:2,rounds:1}],
+  players:[{id:'op1',lg:'lg1',name:'Jalen Brunson',nba:'NYK',pos:['PG'],how:'選秀',round:1,pick:1}],
+  weeks:[{id:'ow1',lg:'lg1',week:1,start:'2026-10-20',end:'2026-10-26',opp:'B',me:{PTS:1},op:{PTS:0}}]})}
+function emptyData(){const e=normAll({});return {leagues:e.leagues,players:[],weeks:[]}}
+function stressBar(){
+  const items=[['demo','範例資料'],['worst','極端資料'],['empty','空白'],['one','只有一筆']];
+  const bar=document.createElement('div');bar.id='stressBar';
+  bar.innerHTML='<span>開發用</span>'+items.map(x=>'<a href="?data='+x[0]+'"'+(x[0]===STRESS?' class="on"':'')+'>'+x[1]+'</a>').join('')+'<a href="'+location.pathname+'">結束</a>';
+  const st=document.createElement('style');
+  st.textContent='#stressBar{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:9999;display:flex;align-items:center;gap:2px;padding:3px;background:#e9e9ec;border-radius:99px;box-shadow:0 2px 10px rgba(0,0,0,.18);font:600 12px -apple-system,system-ui,sans-serif;white-space:nowrap}'
+    +'#stressBar span{color:#888;padding:0 8px 0 10px}#stressBar a{color:#444;text-decoration:none;padding:6px 11px;border-radius:99px}@media (max-width:420px){#stressBar span{display:none}#stressBar a{padding:6px 8px}}#stressBar a.on{background:#fff;color:#111;box-shadow:0 1px 3px rgba(0,0,0,.15)}';
+  document.head.appendChild(st);document.body.appendChild(bar);
+}
+function loadStress(k){
+  isDemo=true;loading=false;
+  D=k==='worst'?worstData():k==='empty'?emptyData():k==='one'?oneData():demoData();
+  if(!D.leagues.some(l=>l.id===curLg))curLg=D.leagues[0].id;
+  stressBar();setSync();render();
+}
+
+view=['draft','roster','weeks','stats'].includes(lsGet(LS.view,''))?lsGet(LS.view,''):'draft';
+if(['demo','worst','empty','one'].includes(STRESS))loadStress(STRESS);else init();
+</script>
+</body>
+</html>

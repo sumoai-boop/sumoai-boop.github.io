@@ -1,0 +1,1854 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#000000">
+<title>Netflix Top 10 追蹤器</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* ─────────────────────────────────────────────
+   放映廳：黑色舞台、絨布座椅紫褐、Netflix 紅幕、鎢絲燈泡金
+   金色只給名次數字與冠軍，紅色只給品牌與「選中」狀態
+   ───────────────────────────────────────────── */
+:root{
+  --stage:#000;
+  --velvet:#1B1317;      /* 卡片底：座椅絨布 */
+  --velvet-2:#261B21;    /* 提升一層：hover、輸入框 */
+  --seam:#3A2B33;        /* 分隔線 */
+  --red:#E50914;
+  --red-deep:#A80710;
+  --bulb:#F4C46A;        /* 名次與冠軍 */
+  --bulb-dim:#8A6B3A;
+  --screen:#F3EEE6;      /* 主要文字 */
+  --dim:#9A8C94;         /* 次要文字 */
+  --dimmer:#5E5058;
+  --ok:#7BC47F;
+  --display:'Big Shoulders Display','Noto Sans TC',sans-serif;
+  --body:'Noto Sans TC',system-ui,sans-serif;
+  --r-lg:14px;--r-md:8px;--r-sm:4px;
+  /* 舊變數名：腳本裡少數行內樣式還在用 */
+  --surface2:var(--velvet-2);--border2:var(--seam);--border:var(--seam);--muted:var(--dim);--muted2:var(--dimmer);--text:var(--screen);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--stage)}
+body{padding-top:28px;background:var(--stage);color:var(--screen);font-family:var(--body);font-size:15px;line-height:1.6;min-height:100vh;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font-family:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--bulb);outline-offset:3px;border-radius:2px}
+img{display:block}
+.flag{display:inline-block;width:20px;height:15px;border-radius:2px;margin-right:6px;vertical-align:-2px;object-fit:cover}
+
+/* ── 共用頂部選單列（全站慣例） ── */
+.menubar{position:fixed;top:0;left:0;right:0;z-index:9999;height:28px;background:rgba(0,0,0,.55);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-size:12px;color:rgba(255,255,255,.92)}
+.gm-left{display:flex;align-items:center;gap:16px;font-weight:600}
+.gm-right{display:flex;align-items:center;gap:10px;font-size:11px;opacity:.85}
+.mb-menu{padding:0 6px;border-radius:4px;cursor:default;font-size:12px}
+.mb-menu:hover{background:rgba(255,255,255,.2)}
+
+/* ── 頁首 ── */
+header{position:sticky;top:28px;z-index:100;background:rgba(0,0,0,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--seam)}
+.head-in{max-width:1120px;margin:0 auto;height:58px;padding:0 24px;display:flex;align-items:center;gap:28px}
+.logo{display:flex;align-items:baseline;gap:10px;white-space:nowrap}
+.logo b{font-family:var(--display);font-weight:900;font-size:28px;letter-spacing:.02em;color:var(--red);line-height:1}
+.logo span{font-size:14px;color:var(--dim);font-weight:500}
+nav{display:flex;gap:2px;margin-right:auto}
+nav button{background:none;border:0;padding:0 14px;height:58px;font-size:15px;color:var(--dim);cursor:pointer;position:relative}
+nav button:hover{color:var(--screen)}
+nav button.active{color:var(--screen);font-weight:700}
+nav button.active::after{content:'';position:absolute;left:14px;right:14px;bottom:-1px;height:3px;background:var(--red);border-radius:3px 3px 0 0}
+.sync-status{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--dim);white-space:nowrap}
+.sync-dot{width:8px;height:8px;border-radius:50%;background:var(--dimmer)}
+.sync-dot.ok{background:var(--ok)}
+.sync-dot.err{background:var(--red)}
+.sync-dot.loading{background:var(--bulb);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.3}}
+
+main{max-width:1120px;margin:0 auto;padding:28px 24px 80px}
+.section{display:none}.section.active{display:block}
+
+/* ── 類別切換：放在舞台正上方，像節目單分頁 ── */
+.cats{display:flex;gap:6px;margin-bottom:18px;overflow-x:auto;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.cat-btn{flex:0 0 auto;padding:9px 18px;border-radius:999px;font-size:14px;font-weight:500;cursor:pointer;border:1px solid var(--seam);background:transparent;color:var(--dim);transition:color .15s,border-color .15s,background .15s}
+.cat-btn:hover{color:var(--screen);border-color:var(--dimmer)}
+.cat-btn.active{background:var(--red);border-color:var(--red);color:#fff}
+
+/* ══ 舞台（Hero）：某一週的 Top 10 ══ */
+#hero{position:relative;border-radius:var(--r-lg);overflow:hidden;background:var(--velvet);margin-bottom:28px;isolation:isolate}
+.hero-bg{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.hero-bg img.poster{border-radius:0;box-shadow:none;width:100%;height:100%;object-fit:cover;filter:blur(48px) saturate(1.3);transform:scale(1.25);opacity:.38}
+.hero-bg img.poster.blank{opacity:0}
+.hero-bg::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.55) 45%,rgba(0,0,0,.88) 100%),linear-gradient(0deg,rgba(0,0,0,.9) 0%,transparent 40%)}
+
+.hero-bar{display:flex;align-items:center;gap:10px;padding:18px 24px 0;flex-wrap:wrap}
+.step{width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.35);font-size:20px;line-height:1;cursor:pointer;color:var(--screen);display:grid;place-items:center;padding-bottom:2px}
+.step:hover:not(:disabled){border-color:var(--screen)}
+.step:disabled{opacity:.25;cursor:default}
+.week-pick{position:relative;display:flex;align-items:baseline;gap:10px;padding:4px 6px;cursor:pointer}
+.week-pick select{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.wk-no{font-family:var(--display);font-weight:700;font-size:22px;letter-spacing:.02em}
+.wk-range{font-size:14px;color:var(--dim)}
+.week-pick:hover .wk-range{color:var(--screen)}
+.latest{font-size:12px;color:var(--bulb);border:1px solid var(--bulb-dim);border-radius:999px;padding:2px 10px}
+.to-latest{font-size:12px;color:var(--dim);background:none;border:1px solid var(--seam);border-radius:999px;padding:3px 10px;cursor:pointer}
+.to-latest:hover{color:var(--screen);border-color:var(--dim)}
+
+.hero-main{padding:18px 24px 28px}
+.champ{display:grid;grid-template-columns:auto 184px minmax(0,1fr);align-items:end;gap:0 26px;margin-bottom:30px}
+.champ-num{font-family:var(--display);font-weight:900;font-size:260px;line-height:.74;color:var(--bulb);margin-right:-22px;letter-spacing:-.04em;user-select:none;text-shadow:0 0 60px rgba(244,196,106,.25)}
+.poster.champ-poster{width:184px;height:276px;border-radius:var(--r-md);object-fit:cover;background:#0c0809;box-shadow:0 20px 50px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.06);position:relative;z-index:1}
+.champ-info{padding-bottom:4px;min-width:0}
+.champ-kicker{font-size:14px;color:var(--bulb);font-weight:700;margin-bottom:6px}
+.champ-title{font-size:clamp(28px,4.2vw,46px);font-weight:900;line-height:1.12;letter-spacing:-.01em;text-wrap:balance}
+.champ-en{font-size:16px;color:var(--dim);margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.champ-facts{display:flex;flex-wrap:wrap;gap:12px 32px;margin-top:20px}
+.champ-facts dt{font-size:12px;color:var(--dim)}
+.champ-facts dd{font-family:var(--display);font-weight:700;font-size:30px;line-height:1.1;letter-spacing:.01em}
+.champ-facts dd.cc,.champ-facts dd.gn{font-family:var(--body);font-size:16px;font-weight:500;line-height:1.9;display:flex;align-items:center}
+
+/* Netflix 首頁 Top 10 排的語彙：巨大描邊數字躲在海報左後方 */
+.rail{list-style:none;display:flex;gap:6px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:var(--seam) transparent}
+.rail::-webkit-scrollbar{height:6px}.rail::-webkit-scrollbar-thumb{background:var(--seam);border-radius:3px}
+.rail-item{flex:0 0 auto;display:grid;grid-template-columns:auto auto;scroll-snap-align:start}
+.rail-num{font-family:var(--display);font-weight:900;font-size:150px;line-height:.76;color:var(--stage);-webkit-text-stroke:2px #6f6168;margin-right:-26px;letter-spacing:-.06em;user-select:none;grid-row:1;grid-column:1;align-self:end}
+.rail-item:nth-child(-n+2) .rail-num{-webkit-text-stroke-color:var(--bulb-dim)}
+.rail-card{position:relative;z-index:1;width:108px;grid-row:1;grid-column:2}
+.poster.rail-poster{width:108px;height:162px;border-radius:var(--r-sm);object-fit:cover;background:#120c0f;box-shadow:0 8px 22px rgba(0,0,0,.6)}
+.rail-cap{display:flex;flex-direction:column;margin-top:8px;grid-row:2;grid-column:2;width:108px}
+.rc-t{font-size:13px;font-weight:500;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.7em}
+.rc-v{font-family:var(--display);font-weight:700;font-size:15px;color:var(--dim);letter-spacing:.02em}
+
+/* 換週時唯一的一段動畫：冠軍淡入、榜單由左到右依序亮起 */
+.swap .champ{animation:rise .45s cubic-bezier(.2,.7,.2,1) both}
+.swap .rail-item{animation:rise .4s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--d) * 35ms + 80ms)}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* ── 統計數字：一條橫向刻度，不做成卡片 ── */
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--seam);border-bottom:1px solid var(--seam);margin-bottom:36px}
+.fig{padding:16px 20px;display:flex;align-items:baseline;gap:10px;min-width:0}
+.fig+.fig{border-left:1px solid var(--seam)}
+.fig b{font-family:var(--display);font-weight:700;font-size:34px;line-height:1;letter-spacing:.01em}
+.fig span{font-size:13px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ── 區塊 ── */
+.block{margin-bottom:40px;min-width:0}
+.block-head{display:flex;align-items:center;gap:16px;margin-bottom:12px;flex-wrap:wrap}
+.block-head h3{font-size:20px;font-weight:900;letter-spacing:.01em;margin-right:auto}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 40px;margin-bottom:40px}
+.grid2 .block{margin-bottom:0}
+.panel{background:var(--velvet);border-radius:var(--r-lg);padding:6px 18px}
+.card-title{font-size:20px;font-weight:900}   /* 匯入頁沿用 */
+
+.year-tabs{display:flex;gap:2px;flex-wrap:wrap;background:var(--velvet);border-radius:999px;padding:3px}
+.year-btn{padding:4px 12px;border-radius:999px;font-family:var(--display);font-weight:700;font-size:15px;letter-spacing:.02em;cursor:pointer;border:0;background:transparent;color:var(--dim)}
+.year-btn:hover{color:var(--screen)}
+.year-btn.active{background:var(--screen);color:#000}
+
+/* 排行列 */
+.rank-row{display:flex;align-items:center;gap:14px;padding:10px 0;min-height:112px;border-bottom:1px solid var(--seam);cursor:pointer}
+.panel>div:last-child>.rank-row,.panel>.rank-row:last-child{border-bottom:0}
+.rank-num{font-family:var(--display);font-weight:900;font-size:58px;line-height:.8;width:48px;text-align:center;flex-shrink:0;color:transparent;-webkit-text-stroke:1.6px var(--dimmer);letter-spacing:-.04em;user-select:none}
+.rank-num.gold{color:var(--bulb);-webkit-text-stroke:0}
+.rank-num.silver{color:#D9D2CB;-webkit-text-stroke:0}
+.rank-num.bronze{color:#C98A5A;-webkit-text-stroke:0}
+.poster{width:64px;height:96px;flex-shrink:0;border-radius:var(--r-sm);object-fit:cover;background:#120c0f;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+.poster.blank{box-shadow:inset 0 0 0 1px var(--seam)}
+.rank-info{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center}
+.rank-title-text{font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center}
+.rank-row:hover .rank-title-text{color:var(--bulb)}
+.rank-row:not(:has(.poster)){min-height:0;padding:12px 0}
+.rank-row:not(:has(.poster)) .rank-num{font-size:40px;width:44px}
+.sub-title{font-size:13px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.rank-bar-wrap{width:100%;max-width:140px;height:3px;background:var(--velvet-2);border-radius:2px;overflow:hidden;margin-top:8px}
+.rank-bar{height:100%;background:var(--red);border-radius:2px}
+.rank-val{font-family:var(--display);font-weight:700;font-size:20px;letter-spacing:.01em;white-space:nowrap;text-align:right;min-width:64px;flex-shrink:0}
+.detail-panel{display:none;padding:4px 0 12px 76px;border-bottom:1px solid var(--seam)}
+.detail-panel.open{display:block}
+.detail-week{display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:13px;color:var(--dim);border-bottom:1px dashed rgba(255,255,255,.06)}
+.detail-week:last-child{border-bottom:0}
+.detail-week-label{color:var(--screen)}
+
+/* 各週冠軍：海報牆，依時間從新到舊 */
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:22px 14px}
+.tile{min-width:0}
+.tile-poster{position:relative}
+.tile .poster{width:100%;height:auto;aspect-ratio:2/3;border-radius:var(--r-md)}
+.tile-week{position:absolute;left:6px;bottom:6px;font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.02em;background:rgba(0,0,0,.78);padding:1px 7px;border-radius:var(--r-sm)}
+.tile.streak .poster{box-shadow:0 0 0 2px var(--bulb-dim),0 4px 14px rgba(0,0,0,.5)}
+.tile figcaption{margin-top:8px}
+.tile-title{font-size:14px;font-weight:700;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tile-title .flag{width:16px;height:12px;margin-right:4px}
+.tile-views{font-size:12px;color:var(--dim);margin-top:2px}
+
+/* ── 表單（匯入頁）── */
+.form-card{background:var(--velvet);border-radius:var(--r-lg);padding:26px 28px;margin-bottom:20px}
+.form-card.primary{box-shadow:inset 0 0 0 1px rgba(229,9,20,.45)}
+.form-card .card-title{margin-bottom:6px}
+.lede{font-size:14px;color:var(--dim);margin-bottom:20px;max-width:62ch}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.form-group{display:flex;flex-direction:column;gap:6px}
+.form-group label{font-size:13px;color:var(--dim)}
+.form-group input,.form-group select,.form-group textarea,.edit-field input,#nf-worker{background:var(--velvet-2);border:1px solid var(--seam);border-radius:var(--r-md);color:var(--screen);font-size:15px;padding:10px 12px;outline:none;width:100%}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus,.edit-field input:focus,#nf-worker:focus{border-color:var(--bulb-dim)}
+.form-group select option{background:var(--velvet-2)}
+.form-group textarea{resize:vertical;line-height:1.6}
+.check{display:flex;align-items:flex-start;gap:10px;font-size:14px;color:var(--dim);margin:4px 0 14px;cursor:pointer}
+.check input{width:16px;height:16px;margin-top:4px;accent-color:var(--red);flex-shrink:0}
+details.adv{margin-bottom:14px;font-size:14px;color:var(--dim)}
+details.adv summary{cursor:pointer}
+details.adv input{margin-top:8px;font-size:13px}
+.btn-red{background:var(--red);color:#fff;border:0;padding:11px 24px;border-radius:999px;font-size:15px;font-weight:700;cursor:pointer}
+.btn-red:hover{background:var(--red-deep)}
+.btn-red:disabled{background:var(--dimmer);cursor:not-allowed}
+.btn-ghost{background:transparent;color:var(--screen);border:1px solid var(--seam);padding:10px 20px;border-radius:999px;font-size:14px;cursor:pointer}
+.btn-ghost:hover{border-color:var(--dim)}
+.btn-row{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap;align-items:center}
+.btn-row .spacer{flex:1}
+.status-box{font-size:14px;padding:12px 14px;border-radius:var(--r-md);margin-top:14px;background:var(--velvet-2);color:var(--dim);border-left:3px solid var(--bulb-dim)}
+.status-box.ok{border-left-color:var(--ok);color:#A9D9AC}
+.status-box.err{border-left-color:var(--red);color:#FF8A8F}
+.hint{background:var(--velvet-2);border-radius:var(--r-md);padding:12px 14px;font-size:13px;color:var(--dim);line-height:1.8;margin-bottom:8px}
+.hint a{color:var(--bulb)}
+.hint code{color:var(--screen);font-size:12px;word-break:break-all}
+#upload-zone{border:1.5px dashed var(--seam);border-radius:var(--r-md);padding:22px;text-align:center;cursor:pointer;background:var(--velvet-2);color:var(--dim);font-size:14px}
+#upload-zone:hover{border-color:var(--dim)}
+.preview-item{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--seam);font-size:14px}
+.preview-item:last-child{border-bottom:0}
+.preview-num{font-family:var(--display);font-weight:900;font-size:22px;color:var(--bulb);width:28px;text-align:center}
+.preview-item input{background:var(--velvet-2)!important;border-color:var(--seam)!important}
+
+/* ── 歷史 ── */
+.week-block{background:var(--velvet);border-radius:var(--r-lg);margin-bottom:10px;overflow:hidden}
+.week-header{display:flex;align-items:center;gap:16px;padding:14px 20px;cursor:pointer;user-select:none}
+.week-header:hover{background:var(--velvet-2)}
+.week-no{font-family:var(--display);font-weight:900;font-size:34px;line-height:1;color:var(--bulb);min-width:56px}
+.week-head-text{flex:1;min-width:0}
+.week-title{font-size:16px;font-weight:700}
+.week-meta{font-size:13px;color:var(--dim)}
+.week-tools{display:flex;align-items:center;gap:12px}
+.week-toggle{width:10px;height:10px;border-right:2px solid var(--dim);border-bottom:2px solid var(--dim);transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s}
+.week-toggle.open{transform:rotate(225deg) translate(-2px,-2px)}
+.week-body{padding:4px 20px 18px;display:none}
+.week-body.open{display:block}
+.cat-section{margin-bottom:14px}
+.cat-label{font-size:14px;font-weight:700;color:var(--bulb);padding:10px 0 6px;border-bottom:1px solid var(--seam)}
+.del-btn{background:none;border:1px solid transparent;color:var(--dimmer);cursor:pointer;font-size:13px;padding:4px 10px;border-radius:999px}
+.del-btn:hover{color:#FF8A8F;border-color:rgba(229,9,20,.5)}
+.rec-row{display:grid;grid-template-columns:36px minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.rec-row:last-child{border-bottom:0}
+.rec-rank{font-family:var(--display);font-weight:900;font-size:24px;line-height:1;text-align:center;color:transparent;-webkit-text-stroke:1.2px var(--dim)}
+.rec-name{min-width:0}
+.rec-en{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center}
+.rec-zh{font-size:12px;color:var(--dim)}
+.rec-views{font-family:var(--display);font-weight:700;font-size:17px;color:var(--dim)}
+.rec-edit-btn{background:none;border:1px solid var(--seam);color:var(--dim);cursor:pointer;font-size:12px;padding:3px 10px;border-radius:999px}
+.rec-edit-btn:hover{color:var(--screen);border-color:var(--dim)}
+
+.empty{text-align:center;padding:48px 16px;color:var(--dim);font-size:14px}
+#err-banner{display:none;margin-bottom:24px;padding:16px 18px;border-radius:var(--r-md);background:rgba(229,9,20,.1);box-shadow:inset 0 0 0 1px rgba(229,9,20,.6);font-size:13px;line-height:1.7;white-space:pre-wrap;word-break:break-all}
+
+/* 載入遮罩與 modal */
+.loading-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:999}
+.loading-box{background:var(--velvet);border-radius:var(--r-lg);padding:28px 36px;text-align:center}
+.loading-box p{color:var(--dim);font-size:14px;margin-top:12px}
+.spinner{width:30px;height:30px;border:3px solid var(--seam);border-top-color:var(--bulb);border-radius:50%;animation:spin .7s linear infinite;margin:0 auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+.edit-modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:9999;display:none;align-items:center;justify-content:center;backdrop-filter:blur(6px)}
+.edit-modal-overlay.open{display:flex}
+.edit-modal{background:var(--velvet);border-radius:var(--r-lg);padding:26px;width:440px;max-width:92vw}
+.edit-modal h3{font-size:19px;font-weight:900;margin-bottom:16px}
+.edit-field{margin-bottom:14px}
+.edit-field label{font-size:13px;color:var(--dim);display:block;margin-bottom:5px}
+.edit-btn-row{display:flex;gap:10px;margin-top:18px}
+
+/* ── 窄螢幕 ── */
+@media (max-width:860px){
+  .champ{grid-template-columns:auto 132px minmax(0,1fr);gap:0 18px}
+  .champ-num{font-size:190px;margin-right:-18px}
+  .poster.champ-poster{width:132px;height:198px}
+  .grid2{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:640px){
+  .head-in{padding:0 16px;gap:12px}
+  .logo span{display:none}
+  nav button{padding:0 10px;font-size:14px}
+  nav button.active::after{left:10px;right:10px}
+  .sync-status span{display:none}
+  main{padding:20px 16px 64px}
+  .hero-bar{padding:14px 16px 0}
+  .hero-main{padding:14px 16px 20px}
+  .champ{grid-template-columns:max-content max-content;justify-content:start;gap:0 14px;margin-bottom:22px}
+  .champ-num{font-size:150px;margin-right:-14px}
+  .poster.champ-poster{width:104px;height:156px}
+  .champ-info{grid-column:1/-1;padding-top:16px}
+  .champ-facts{gap:10px 24px}
+  .champ-facts dd{font-size:24px}
+  .rail-num{font-size:116px;margin-right:-20px}
+  .rail-card,.rail-cap,.poster.rail-poster{width:88px}.poster.rail-poster{height:132px}
+  .figs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fig:nth-child(3){border-left:0}
+  .fig:nth-child(n+3){border-top:1px solid var(--seam)}
+  .fig{padding:12px 14px;flex-direction:column;gap:2px}
+  .fig b{font-size:28px}
+  .panel{padding:4px 12px}
+  .rank-row{min-height:92px;gap:10px}
+  .rank-num{font-size:42px;width:34px}
+  .poster{width:48px;height:72px}
+  .rank-title-text{font-size:15px}
+  .rank-val{font-size:17px;min-width:52px}
+  .detail-panel{padding-left:44px}
+  .wall{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:18px 10px}
+  .form-card{padding:20px 18px}
+  .form-row{grid-template-columns:1fr}
+  .rec-row{grid-template-columns:28px minmax(0,1fr) auto;gap:8px}
+  .rec-edit-btn{grid-column:2/-1;justify-self:start;margin-top:-2px}
+  .menubar{font-size:10px;padding:0 8px}.mb-menu{display:none}
+  button{min-height:36px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<div class="menubar">
+  <div class="gm-left">
+    <span style="font-size:16px">🗿</span>
+    <a href="index.html" style="font-weight:700;color:rgba(255,255,255,.92);text-decoration:none;">Sumoai's Reel</a>
+    <span class="mb-menu">檔案</span><span class="mb-menu">編輯</span>
+    <span class="mb-menu">顯示方式</span><span class="mb-menu">前往</span>
+    <span class="mb-menu">視窗</span><span class="mb-menu">輔助說明</span>
+  </div>
+  <div class="gm-right">
+    <img src="https://flagcdn.com/16x12/tw.png" width="16" height="12" style="border-radius:1px" alt="">
+    <span id="mbTime"></span>
+  </div>
+</div>
+
+<div class="loading-overlay" id="loading-overlay">
+  <div class="loading-box"><div class="spinner"></div><p id="loading-msg">載入中...</p></div>
+</div>
+
+<header>
+  <div class="head-in">
+    <div class="logo"><b>NETFLIX</b><span>Top 10 追蹤器</span></div>
+    <nav>
+      <button class="active" onclick="showTab('dashboard',this)">統計</button>
+      <button onclick="showTab('add',this)">匯入</button>
+      <button onclick="showTab('records',this)">歷史</button>
+    </nav>
+    <div class="sync-status" title="與 GitHub 的同步狀態">
+      <div class="sync-dot loading" id="sync-dot"></div>
+      <span id="sync-text">連線中...</span>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<!-- 統計 -->
+<div id="tab-dashboard" class="section active">
+  <div id="err-banner"></div>
+
+  <div class="cats" role="tablist" aria-label="榜單類別">
+    <button class="cat-btn active" role="tab" aria-selected="true" data-cat="Movies|English" onclick="switchCat(this)">電影</button>
+    <button class="cat-btn" role="tab" aria-selected="false" data-cat="Movies|Non-English" onclick="switchCat(this)">非英語電影</button>
+    <button class="cat-btn" role="tab" aria-selected="false" data-cat="Shows|English" onclick="switchCat(this)">影集</button>
+    <button class="cat-btn" role="tab" aria-selected="false" data-cat="Shows|Non-English" onclick="switchCat(this)">非英語影集</button>
+  </div>
+
+  <section id="hero" aria-label="單週榜單"><div class="empty">載入中...</div></section>
+
+  <div class="figs" id="metrics-row"></div>
+
+  <div class="grid2">
+    <section class="block">
+      <div class="block-head"><h3>上榜週數最多</h3><div class="year-tabs" id="weeks-years"></div></div>
+      <div class="panel" id="rank-weeks"><div class="empty">載入中...</div></div>
+    </section>
+    <section class="block">
+      <div class="block-head"><h3>累計觀看最高</h3><div class="year-tabs" id="views-years"></div></div>
+      <div class="panel" id="rank-views"><div class="empty">載入中...</div></div>
+    </section>
+  </div>
+
+  <section class="block">
+    <div class="block-head"><h3>每週冠軍</h3><div class="year-tabs" id="ones-years"></div></div>
+    <div id="ones-list"><div class="empty">載入中...</div></div>
+  </section>
+
+  <div class="grid2">
+    <section class="block">
+      <div class="block-head"><h3 id="stat1-title">各國家上榜部數（不重複）</h3></div>
+      <div class="panel" id="country-titles"></div>
+    </section>
+    <section class="block">
+      <div class="block-head"><h3 id="stat2-title">各國家上榜次數（含重複週次）</h3></div>
+      <div class="panel" id="country-weeks"></div>
+    </section>
+  </div>
+</div>
+
+<!-- 匯入 -->
+<div id="tab-add" class="section">
+  <div class="form-card primary">
+    <h3 class="card-title">從 Netflix 官方資料匯入</h3>
+    <p class="lede">直接讀 Netflix 每週二發布的官方統計檔，四個榜單一次匯入。</p>
+    <div class="form-row">
+      <div class="form-group">
+        <label for="nf-week">週次</label>
+        <select id="nf-week"><option value="">先按「載入週次」</option></select>
+      </div>
+      <div class="form-group">
+        <label for="nf-count">一次匯入幾週（往前算）</label>
+        <input type="number" id="nf-count" value="1" min="1" max="20" step="1">
+      </div>
+    </div>
+    <label class="check">
+      <input type="checkbox" id="nf-fresh">
+      <span>強制重查 TMDB：忽略檔案裡既有的中文片名、國家、類型，用來修正抓錯的片子</span>
+    </label>
+    <details class="adv">
+      <summary>Worker 網址設定</summary>
+      <input type="text" id="nf-worker" placeholder="https://netflix-top10-sync.你的帳號.workers.dev">
+    </details>
+    <div id="nf-status" class="status-box" style="display:none"></div>
+    <div class="btn-row">
+      <button class="btn-ghost" id="nf-btn-load" onclick="nfLoadWeeks()">載入週次</button>
+      <button class="btn-red" id="nf-btn-import" onclick="nfImport()">匯入並儲存</button>
+      <span class="spacer"></span>
+      <button class="btn-ghost" onclick="clearPosterCache()">清除封面快取</button>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <h3 class="card-title">手動新增</h3>
+    <p class="lede">官方檔還沒更新時的備援：截圖交給 Claude 轉成 JSON，再貼進來。</p>
+    <div class="form-row">
+      <div class="form-group">
+        <label for="in-week">週次</label>
+        <input type="text" id="in-week" placeholder="例：4/13/26 - 4/19/26">
+      </div>
+      <div class="form-group">
+        <label for="in-cat">類別</label>
+        <select id="in-cat">
+          <option value="Movies|English">電影（英語）</option>
+          <option value="Movies|Non-English">電影（非英語）</option>
+          <option value="Shows|English">影集（英語）</option>
+          <option value="Shows|Non-English">影集（非英語）</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>截圖（選填，方便對照）</label>
+      <div id="upload-zone" onclick="document.getElementById('img-input').click()"><div>點一下或把截圖拖到這裡</div></div>
+      <input type="file" id="img-input" accept="image/*" style="display:none" onchange="onImageSelected(this)">
+      <img id="img-preview" style="display:none;max-width:100%;border-radius:8px;margin-top:8px;max-height:260px;object-fit:contain;" alt="">
+    </div>
+    <div class="form-group" style="margin-top:16px">
+      <label for="in-paste">Claude 回傳的 JSON</label>
+      <div class="hint">
+        把截圖上傳到 <a href="https://claude.ai" target="_blank" rel="noopener">claude.ai</a>，提示詞：<br>
+        <code>「從這張 Netflix Top10 截圖提取資料，回傳純 JSON 陣列：[{"rank":1,"title":"片名","views":觀看數純數字},...]」</code>
+      </div>
+      <textarea id="in-paste" rows="6" placeholder='[{"rank":1,"title":"Swapped","views":38700000}]' style="font-size:13px"></textarea>
+    </div>
+    <div id="ai-status" class="status-box" style="display:none"></div>
+    <div class="btn-row"><button class="btn-red" id="btn-ai" onclick="parseJSON()">解析 JSON</button></div>
+  </div>
+
+  <div id="preview-card" class="form-card" style="display:none">
+    <h3 class="card-title">確認這 10 筆</h3>
+    <div id="preview-list"></div>
+    <div id="save-status" class="status-box" style="display:none"></div>
+    <div class="btn-row">
+      <button class="btn-red" id="btn-confirm" onclick="confirmSave()">儲存到 GitHub</button>
+      <button class="btn-ghost" onclick="cancelPreview()">取消</button>
+    </div>
+  </div>
+</div>
+
+<!-- 歷史 -->
+<div id="tab-records" class="section">
+  <div class="cats">
+    <button class="cat-btn active" data-cat="all" onclick="switchRecordCat(this)">全部</button>
+    <button class="cat-btn" data-cat="Movies|English" onclick="switchRecordCat(this)">電影</button>
+    <button class="cat-btn" data-cat="Movies|Non-English" onclick="switchRecordCat(this)">非英語電影</button>
+    <button class="cat-btn" data-cat="Shows|English" onclick="switchRecordCat(this)">影集</button>
+    <button class="cat-btn" data-cat="Shows|Non-English" onclick="switchRecordCat(this)">非英語影集</button>
+  </div>
+  <div id="records-list"></div>
+</div>
+
+</main>
+
+<div class="edit-modal-overlay" id="editModalOverlay">
+  <div class="edit-modal" role="dialog" aria-labelledby="edit-h">
+    <h3 id="edit-h">編輯這筆記錄</h3>
+    <div class="edit-field"><label for="edit-title">片名（英文）</label><input type="text" id="edit-title" readonly style="color:var(--dim)"></div>
+    <div class="edit-field"><label for="edit-titleZh">中文片名</label><input type="text" id="edit-titleZh" placeholder="留空就顯示英文片名"></div>
+    <div class="edit-field"><label for="edit-country">國家代碼（例：KR 或 KR,US）</label><input type="text" id="edit-country" placeholder="KR / TH / IN,US"></div>
+    <div class="edit-field"><label for="edit-views">觀看數</label><input type="number" id="edit-views" placeholder="38700000"></div>
+    <div class="edit-btn-row">
+      <button class="btn-red" onclick="saveEditRecord()">儲存</button>
+      <button class="btn-ghost" onclick="closeEditModal()">取消</button>
+    </div>
+    <div id="edit-status" class="status-box" style="display:none"></div>
+  </div>
+</div>
+
+<script>
+
+const SUMOAI_TOKEN_KEY = 'sumoai_gh_token';
+function getGHToken(){ return localStorage.getItem(SUMOAI_TOKEN_KEY)||null; }
+function saveGHToken(t){ localStorage.setItem(SUMOAI_TOKEN_KEY, t.trim()); }
+window.clearGHToken = function(){ localStorage.removeItem(SUMOAI_TOKEN_KEY); alert('Token 已清除，重新整理後重新輸入'); };
+function showTokenModal(onSuccess){
+  if(document.getElementById('_tokenModal')) return;
+  var el=document.createElement('div');
+  el.id='_tokenModal';
+  el.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:999999;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(8px);font-family:sans-serif;';
+  el.innerHTML='<div style="background:#1a1a1a;border:1px solid rgba(255,255,255,0.15);border-radius:16px;padding:32px;width:420px;max-width:92vw;"><div style="font-size:28px;margin-bottom:10px;">&#128273;</div><div style="color:#f0f0f0;font-size:17px;font-weight:500;margin-bottom:6px;">輸入 GitHub Token</div><div style="color:#888;font-size:13px;margin-bottom:20px;line-height:1.6;">輸入一次後本站所有分頁都能使用。<br>Token 只存在你的瀏覽器，不會上傳。</div><input id=\"_tokenInput\" type=\"password\" placeholder=\"ghp_xxxxxxxxxxxxxxxx\" style=\"width:100%;padding:10px 14px;background:#242424;border:1px solid rgba(255,255,255,0.2);border-radius:8px;color:#f0f0f0;font-size:13px;font-family:monospace;outline:none;box-sizing:border-box;margin-bottom:8px;\"><div id=\"_tokenErr\" style=\"color:#ff6b6b;font-size:12px;margin-bottom:12px;min-height:16px;\"></div><div style=\"display:flex;gap:10px;\"><button id=\"_tokenOk\" style=\"flex:1;padding:10px;background:#E50914;color:#fff;border:none;border-radius:8px;font-size:14px;cursor:pointer;font-weight:500;\">確認</button><a href=\"https://github.com/settings/tokens\" target=\"_blank\" style=\"padding:10px 14px;background:transparent;color:#888;border:1px solid rgba(255,255,255,0.2);border-radius:8px;font-size:12px;text-decoration:none;display:flex;align-items:center;white-space:nowrap;\">產生 Token &#8599;</a></div></div>';
+  document.body.appendChild(el);
+  setTimeout(function(){ var i=document.getElementById('_tokenInput'); if(i) i.focus(); },100);
+  function trySubmit(){
+    var val=(document.getElementById('_tokenInput').value||'').trim();
+    if(!val){ document.getElementById('_tokenErr').textContent='請輸入 Token'; return; }
+    document.getElementById('_tokenOk').textContent='驗證中...';
+    document.getElementById('_tokenOk').disabled=true;
+    fetch('https://api.github.com/user',{headers:{'Authorization':'token '+val,'Accept':'application/vnd.github.v3+json'}})
+      .then(function(r){
+        if(r.ok){ saveGHToken(val); el.remove(); if(onSuccess) onSuccess(val); }
+        else{ document.getElementById('_tokenErr').textContent='Token 無效，請確認並重試'; document.getElementById('_tokenOk').textContent='確認'; document.getElementById('_tokenOk').disabled=false; }
+      }).catch(function(){ document.getElementById('_tokenErr').textContent='網路錯誤，請再試一次'; document.getElementById('_tokenOk').textContent='確認'; document.getElementById('_tokenOk').disabled=false; });
+  }
+  document.getElementById('_tokenOk').onclick=trySubmit;
+  document.getElementById('_tokenInput').onkeydown=function(e){ if(e.key==='Enter') trySubmit(); };
+}
+function requireToken(cb){ var t=getGHToken(); if(t){ cb(t); return; } showTokenModal(cb); }
+
+const GITHUB_OWNER = 'sumoai-boop';
+const GITHUB_REPO  = 'sumoai-boop.github.io';
+const DATA_FILE    = 'top10-data.json';
+const API_BASE     = 'https://api.github.com/repos/' + GITHUB_OWNER + '/' + GITHUB_REPO + '/contents/' + DATA_FILE;
+const DIR_BASE     = 'https://api.github.com/repos/' + GITHUB_OWNER + '/' + GITHUB_REPO + '/contents';
+// Contents API 只在檔案 ≤1MB 時回傳內容；Git Blobs API 支援到 100MB，是官方指定的大檔讀法
+const BLOB_BASE    = 'https://api.github.com/repos/' + GITHUB_OWNER + '/' + GITHUB_REPO + '/git/blobs/';
+// 讀取走 raw（免驗證、無大小限制、CORS 友善，跟站上其他頁一致）；
+// api.github.com 只在「寫入前取 SHA」時才用到，所以就算它被擋，頁面照樣看得到資料。
+const RAW_URL      = 'https://raw.githubusercontent.com/' + GITHUB_OWNER + '/' + GITHUB_REPO + '/main/' + DATA_FILE;
+
+let db = [];
+let fileSha = null;
+let pendingEntries = null;
+
+
+const catMap = {
+  'Movies|English':'電影 · 英語',
+  'Movies|Non-English':'電影 · 非英語',
+  'Shows|English':'影集 · 英語',
+  'Shows|Non-English':'影集 · 非英語'
+};
+
+// 寫入時只保留這些欄位，其餘（titleEn 與 title 完全重複、hours/runtime/src 沒在用）丟掉，
+// 檔案才不會一直長大。GitHub Contents API 讀「內容」的上限是 1MB。
+const KEEP_FIELDS = ['rank','title','views','est','week','cat','titleZh','country','genres','weeksIn','poster'];
+function slimEntry(e) {
+  const o = {};
+  KEEP_FIELDS.forEach(k => { if (e[k] !== undefined && e[k] !== '' && !(Array.isArray(e[k]) && !e[k].length)) o[k] = e[k]; });
+  return o;
+}
+function b64encode(bytes) {
+  let bin = '';
+  const CH = 0x8000;
+  for (let i = 0; i < bytes.length; i += CH) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
+  return btoa(bin);
+}
+
+// 把 GitHub 回的錯誤內容挖出來，方便看到真正原因而不是只有一個狀態碼
+async function ghErr(res, where) {
+  let detail = '';
+  try {
+    const t = await res.text();
+    try { detail = JSON.parse(t).message || t.slice(0, 300); }
+    catch (e) { detail = t.slice(0, 300); }
+  } catch (e) {}
+  return new Error(where + ' HTTP ' + res.status + (detail ? '\n' + detail : ''));
+}
+
+// fetch 失敗（連線瞬斷、DNS、被擴充功能擋掉）時重試一次，並把網址寫進錯誤訊息
+async function ghFetch(url, opt, label) {
+  let last;
+  for (let i = 0; i < 2; i++) {
+    try {
+      return await fetch(url, opt);
+    } catch (e) {
+      last = e;
+      if (i === 0) await new Promise(r => setTimeout(r, 700));
+    }
+  }
+  let host = url; try { host = new URL(url).host; } catch (e) {}
+  throw new Error(label + '：連不上 ' + host + '\n（' + (last && last.message || last) + '）');
+}
+
+// 從「列目錄」取檔案的 blob SHA：目錄清單不含檔案內容，所以不受 1MB 限制
+async function ghFileInfo(auth) {
+  // 加時間戳 + no-store：api.github.com 會讓瀏覽器快取 60 秒，剛寫完又寫就會拿到舊 SHA → 409
+  const r = await ghFetch(DIR_BASE + '?t=' + Date.now(), { cache: 'no-store', headers: { Authorization: auth, Accept: 'application/vnd.github+json' } }, '列出檔案');
+  if (!r.ok) throw await ghErr(r, '列出檔案失敗');
+  const arr = await r.json();
+  if (!Array.isArray(arr)) throw new Error('列目錄回傳格式異常');
+  return arr.find(x => x.name === DATA_FILE) || null;
+}
+
+function parseDb(text) {
+  let data;
+  try { data = JSON.parse(text); }
+  catch (e) { throw new Error('資料不是合法 JSON（長度 ' + text.length + '）\n開頭：' + text.slice(0, 120)); }
+  if (!Array.isArray(data)) {
+    throw new Error('資料格式異常：預期陣列，實際拿到 ' + (data === null ? 'null' : typeof data));
+  }
+  return data;
+}
+
+// 備援讀法：走 GitHub API 的 Git Blobs（檔案再大也行，但需要 token）
+async function ghReadViaApi() {
+  const auth = 'token ' + (getGHToken()||'');
+  const info = await ghFileInfo(auth);
+  if (!info) { fileSha = null; return null; }
+  fileSha = info.sha;
+  const b = await ghFetch(BLOB_BASE + info.sha,
+    { headers: { Authorization: auth, Accept: 'application/vnd.github+json' } }, '讀取資料');
+  if (!b.ok) throw await ghErr(b, '讀取資料失敗');
+  const j = await b.json();
+  if (!j.content || j.encoding !== 'base64') throw new Error('無法取得檔案內容（encoding=' + j.encoding + '）');
+  const bytes = Uint8Array.from(atob(j.content.replace(/\s/g, '')), c => c.charCodeAt(0));
+  return parseDb(new TextDecoder().decode(bytes));
+}
+
+async function ghRead() {
+  // 主要走 raw（免驗證、無大小限制）；連不上就換 GitHub API，兩條都掛才放棄
+  try {
+    const r = await ghFetch(RAW_URL + '?t=' + Date.now(), { cache: 'no-store' }, '讀取資料');
+    if (r.status === 404) { fileSha = null; return null; }
+    if (!r.ok) throw await ghErr(r, '讀取資料失敗');
+    fileSha = null;
+    return parseDb(await r.text());
+  } catch (e1) {
+    try {
+      return await ghReadViaApi();
+    } catch (e2) {
+      // 最後一條：透過自己的 Cloudflare Worker 代讀。
+      // Worker 跑在 Cloudflare 上，不受這台電腦連不到 GitHub 的影響。
+      const base = (localStorage.getItem(NF_URL_KEY) || '').trim().replace(/\/+$/, '');
+      if (base) {
+        try {
+          const r = await ghFetch(base + '/data?t=' + Date.now(), { cache: 'no-store' }, '透過 Worker 讀取');
+          if (r.ok) { fileSha = null; return parseDb(await r.text()); }
+        } catch (e3) { /* 三條都不通，往下報錯 */ }
+      }
+      throw new Error('讀取路徑全部失敗。\n\n1) ' + e1.message + '\n\n2) ' + e2.message +
+        (base ? '\n\n3) Worker 代讀也失敗' : '\n\n3) 尚未設定 Worker 網址（在「新增」分頁填入後可當備援）') +
+        '\n\nraw.githubusercontent.com 與 api.github.com 同時連不上，通常是這台電腦的問題：' +
+        'DNS 過濾（AdGuard／Pi-hole／路由器）、VPN、或瀏覽器擴充功能。' +
+        '先用無痕視窗開一次排除擴充功能。');
+    }
+  }
+}
+
+async function ghWrite(data) {
+  if (!Array.isArray(data)) throw new Error('要寫入的資料不是陣列，已中止');
+  // 讀取走 raw 不會帶回 SHA，寫入前補抓一次（這裡才需要 api.github.com）
+  const slim = data.map(slimEntry);
+  const content = b64encode(new TextEncoder().encode(JSON.stringify(slim)));
+  // 每次寫入前都現抓 SHA，不信任先前記下的值；遇到 409（SHA 不符）再抓一次重試
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const info = await ghFileInfo('token ' + (getGHToken()||''));
+    fileSha = info ? info.sha : null;
+    const body = { message: 'update top10-data.json (' + slim.length + ' 筆)', content };
+    if (fileSha) body.sha = fileSha;
+    const r = await fetch(API_BASE, {
+      method: 'PUT',
+      headers: {
+        Authorization: 'token ' + (getGHToken()||''),
+        Accept: 'application/vnd.github.v3+json',
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(body)
+    });
+    if (r.status === 409 && attempt === 0) { await new Promise(res => setTimeout(res, 800)); continue; }
+    if (!r.ok) {
+      let msg = '寫入失敗';
+      try { msg = (await r.json()).message || msg; } catch (e) {}
+      throw new Error(msg + '（HTTP ' + r.status + '）');
+    }
+    const j = await r.json();
+    fileSha = j.content.sha;
+    return;
+  }
+}
+
+function showErr(e) {
+  const msg = (e && e.message) || String(e);
+  console.error('[top10]', e);
+  const box = document.getElementById('err-banner');
+  if (box) {
+    box.style.display = 'block';
+    box.textContent = '資料沒有載入\n\n' + msg +
+      '\n\n若是 401/403，多半是 GitHub token 過期或權限不足，可在右上角重新輸入。';
+    const btn = document.createElement('button');
+    btn.className = 'btn-red';
+    btn.style.cssText = 'margin-top:12px;font-family:inherit;';
+    btn.textContent = '重新載入';
+    btn.onclick = init;
+    box.appendChild(btn);
+  }
+}
+
+function setSyncStatus(state, text) {
+  document.getElementById('sync-dot').className = 'sync-dot ' + state;
+  document.getElementById('sync-text').textContent = text;
+}
+
+function showLoading(msg) {
+  document.getElementById('loading-msg').textContent = msg || '處理中...';
+  document.getElementById('loading-overlay').style.display = 'flex';
+}
+function hideLoading() {
+  document.getElementById('loading-overlay').style.display = 'none';
+}
+
+async function init() {
+  const nfw = document.getElementById('nf-worker');
+  if (nfw) nfw.value = localStorage.getItem(NF_URL_KEY) || '';
+  setSyncStatus('loading', '連線中...');
+  showLoading('從 GitHub 載入資料...');
+  try {
+    const data = await ghRead();
+    db = Array.isArray(data) ? data : [];
+    setSyncStatus('ok', '已同步');
+    document.getElementById('err-banner').style.display = 'none';
+    renderDashboard();
+  } catch(e) {
+    setSyncStatus('err', '連線失敗');
+    showErr(e);
+  }
+  hideLoading();
+}
+
+function showTab(t, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + t).classList.add('active');
+  if (btn) btn.classList.add('active');
+  if (t === 'dashboard') renderDashboard();
+  if (t === 'records') renderRecords();
+}
+
+function parseWeekDate(w) {
+  if (!w) return 0;
+  const part = w.split(' - ')[0].trim();
+  const [m, d, y] = part.split('/').map(Number);
+  return new Date(2000 + (y||0), (m||1) - 1, d||1).getTime();
+}
+
+function getWeekNum(w) {
+  if (!w) return '';
+  const allW = [...new Set(db.map(e => e.week))].sort((a,b) => parseWeekDate(a) - parseWeekDate(b));
+  const idx = allW.indexOf(w);
+  return idx >= 0 ? idx + 1 : '';
+}
+
+function toggleDetail(el) {
+  const panel = el.nextElementSibling;
+  if (!panel || !panel.classList.contains('detail-panel')) return;
+  const isOpen = panel.classList.contains('open');
+  // 關閉所有其他展開的
+  document.querySelectorAll('.detail-panel.open').forEach(p => p.classList.remove('open'));
+  if (!isOpen) panel.classList.add('open');
+}
+
+function fmtViews(n) {
+  if (!n && n !== 0) return '—';
+  if (n >= 1e9) return (n / 1e9).toFixed(2) + 'B';
+  if (n >= 1000000) return (n / 1000000).toFixed(1) + 'M';
+  if (n >= 1000) return (n / 1000).toFixed(0) + 'K';
+  return n + '';
+}
+function parseViews(s) {
+  if (!s) return 0;
+  s = s.replace(/,/g, '').trim();
+  if (s.endsWith('M')) return Math.round(parseFloat(s) * 1000000);
+  if (s.endsWith('K')) return Math.round(parseFloat(s) * 1000);
+  return parseInt(s) || 0;
+}
+
+/* ══════════ Netflix 官方資料匯入 ══════════ */
+const NF_URL_KEY = 'nf_worker_url';
+let nfWeeks = [];
+
+function nfWorker() {
+  const el = document.getElementById('nf-worker');
+  let u = (el.value || localStorage.getItem(NF_URL_KEY) || '').trim().replace(/\/+$/, '');
+  if (u) { localStorage.setItem(NF_URL_KEY, u); el.value = u; }
+  return u;
+}
+
+function nfStatus(kind, text) {
+  const el = document.getElementById('nf-status');
+  el.style.display = 'block';
+  el.className = 'status-box' + (kind ? ' ' + kind : '');
+  el.textContent = text;
+}
+
+async function nfLoadWeeks() {
+  const base = nfWorker();
+  if (!base) { nfStatus('err', '請先在「Worker 網址設定」填入你的 Worker 網址'); return; }
+  const btn = document.getElementById('nf-btn-load');
+  btn.disabled = true;
+  nfStatus('', '讀取 Netflix 週次中...');
+  try {
+    const r = await fetch(base + '/weeks');
+    const d = await r.json();
+    if (d.error) throw new Error(d.error);
+    nfWeeks = d;
+    const have = new Set(db.map(e => e.week));
+    document.getElementById('nf-week').innerHTML = d.map(w =>
+      `<option value="${w.iso}">${w.label}${have.has(w.label) ? '（已有）' : ''}</option>`
+    ).join('');
+    const firstNew = d.findIndex(w => !have.has(w.label));
+    if (firstNew >= 0) document.getElementById('nf-week').selectedIndex = firstNew;
+    nfStatus('ok', '共 ' + d.length + ' 週可匯入，最新為 ' + d[0].label);
+  } catch (e) {
+    nfStatus('err', '載入失敗：' + e.message);
+  }
+  btn.disabled = false;
+}
+
+function nfImport() {
+  const base = nfWorker();
+  if (!base) { nfStatus('err', '請先填入 Worker 網址'); return; }
+  const start = document.getElementById('nf-week');
+  if (!start.value) { nfStatus('err', '請先按「載入週次」'); return; }
+  const n = Math.max(1, Math.min(20, parseInt(document.getElementById('nf-count').value, 10) || 1));
+  const targets = nfWeeks.slice(start.selectedIndex, start.selectedIndex + n);
+
+  requireToken(async () => {
+    const btn = document.getElementById('nf-btn-import');
+    btn.disabled = true;
+    showLoading('抓取 Netflix 官方資料...');
+    try {
+      // 一個榜單一次請求：Cloudflare 免費方案每個請求上限 50 個子請求，
+      // 四個榜一起抓會超額，TMDB 補到一半就會斷。
+      const cats = ['Movies|English', 'Movies|Non-English', 'Shows|English', 'Shows|Non-English'];
+      const fresh = document.getElementById('nf-fresh').checked ? '&fresh=1' : '';
+      let all = [];
+      for (let i = 0; i < targets.length; i++) {
+        for (let c = 0; c < cats.length; c++) {
+          nfStatus('', `抓取 ${targets[i].label} · ${catMap[cats[c]]}（${i * 4 + c + 1}/${targets.length * 4}）...`);
+          const r = await fetch(base + '/week?date=' + targets[i].iso + '&cat=' + encodeURIComponent(cats[c]) + fresh);
+          const d = await r.json();
+          if (d.error) throw new Error(d.error);
+          all = all.concat(d);
+        }
+      }
+      if (!all.length) throw new Error('沒有取得任何資料');
+      const blank = all.filter(e => !e.country && !(e.genres || []).length).length;
+
+      nfStatus('', '寫入 GitHub...');
+      showLoading('寫入 GitHub...');
+      const latest = await ghRead();
+      if (latest && !Array.isArray(latest)) throw new Error('讀取到的資料不是陣列，已中止以免覆蓋');
+      db = latest || [];
+      const before = db.length;
+      const keys = new Set(all.map(e => e.week + '||' + e.cat));
+      db = db.filter(e => !keys.has(e.week + '||' + e.cat));
+      db.push(...all);
+      if (db.length < before) throw new Error('筆數異常下降，已中止');
+      await ghWrite(db);
+
+      nfStatus('ok', `已匯入 ${targets.length} 週共 ${all.length} 筆（資料庫 ${db.length} 筆）`
+        + (blank ? ` — 其中 ${blank} 筆 TMDB 查無資料，可在「記錄」分頁手動補` : ''));
+      setSyncStatus('ok', '已同步');
+      renderDashboard();
+      renderRecords();
+      const have = new Set(db.map(e => e.week));
+      start.innerHTML = nfWeeks.map(w =>
+        `<option value="${w.iso}">${w.label}${have.has(w.label) ? '（已有）' : ''}</option>`
+      ).join('');
+    } catch (e) {
+      nfStatus('err', '匯入失敗：' + e.message);
+      setSyncStatus('err', '同步失敗');
+    }
+    hideLoading();
+    btn.disabled = false;
+  });
+}
+
+function manualAdd() {
+  const week = document.getElementById('in-week').value.trim();
+  const cat  = document.getElementById('in-cat').value;
+  const raw  = document.getElementById('in-paste').value.trim();
+  if (!week || !raw) { alert('請填入週次與內容'); return; }
+  const lines = raw.split('\n').filter(l => l.trim());
+  const entries = lines.slice(0, 10).map((l, i) => {
+    const parts = l.trim().split(/\s+/);
+    const last  = parts[parts.length - 1];
+    const views = parseViews(last);
+    const title = views > 0 ? parts.slice(0, -1).join(' ') : l.trim();
+    return { rank: i + 1, title: title || l.trim(), views, week, cat };
+  });
+  pendingEntries = entries;
+  showPreview(entries);
+}
+
+function onImageSelected(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const preview = document.getElementById('img-preview');
+    preview.src = e.target.result;
+    preview.style.display = 'block';
+    document.getElementById('upload-zone').style.borderColor = 'rgba(229,9,20,0.8)';
+    document.querySelector('#upload-zone div').textContent = '✓ ' + file.name;
+  };
+  reader.readAsDataURL(file);
+}
+
+// 拖曳上傳
+document.addEventListener('DOMContentLoaded', function() {
+  const zone = document.getElementById('upload-zone');
+  if (!zone) return;
+  zone.addEventListener('dragover', function(e) { e.preventDefault(); zone.style.borderColor = '#E50914'; });
+  zone.addEventListener('dragleave', function() { zone.style.borderColor = 'rgba(229,9,20,0.3)'; });
+  zone.addEventListener('drop', function(e) {
+    e.preventDefault();
+    zone.style.borderColor = 'rgba(229,9,20,0.3)';
+    const file = e.dataTransfer.files[0];
+    if (!file || !file.type.startsWith('image/')) return;
+    const input = document.getElementById('img-input');
+    const dt = new DataTransfer();
+    dt.items.add(file);
+    input.files = dt.files;
+    onImageSelected(input);
+  });
+});
+
+const TMDB_API_KEY = 'e174d0983218845b167176a27b04b83f';
+
+// 國家代碼對照表（code → 中文名）
+const COUNTRY_MAP = {
+  'US':'美國','GB':'英國','KR':'韓國','JP':'日本',
+  'IN':'印度','FR':'法國','DE':'德國','ES':'西班牙',
+  'IT':'義大利','MX':'墨西哥','BR':'巴西','TH':'泰國',
+  'TR':'土耳其','CN':'中國','TW':'台灣','HK':'香港',
+  'AU':'澳洲','CA':'加拿大','AR':'阿根廷','PL':'波蘭',
+  'SE':'瑞典','NO':'挪威','DK':'丹麥','FI':'芬蘭',
+  'NL':'荷蘭','BE':'比利時','PT':'葡萄牙','CO':'哥倫比亞',
+  'ZA':'南非','NG':'奈及利亞','ID':'印尼','PH':'菲律賓',
+  'SA':'沙烏地阿拉伯','VE':'委內瑞拉','MY':'馬來西亞',
+  'EG':'埃及','PK':'巴基斯坦','BD':'孟加拉','VN':'越南',
+  'UA':'烏克蘭','RO':'羅馬尼亞','HU':'匈牙利','CZ':'捷克',
+  'GR':'希臘','IL':'以色列','IR':'伊朗','LB':'黎巴嫩',
+  'KE':'肯亞','GH':'迦納','ET':'衣索比亞','TZ':'坦尚尼亞',
+  'CL':'智利','PE':'秘魯','VE':'委內瑞拉','EC':'厄瓜多',
+  'RS':'塞爾維亞','HR':'克羅埃西亞','SK':'斯洛伐克','BG':'保加利亞',
+  'LK':'斯里蘭卡','NP':'尼泊爾','MM':'緬甸','KH':'柬埔寨'
+};
+
+// 用 flagcdn 產生國旗圖片
+function countryFlag(countryStr) {
+  if (!countryStr) return '';
+  // countryStr 格式：'美國' 或 '泰國、印度'
+  // 我們存的是 codes，需要反查
+  return '';
+}
+
+// 直接從 code 產生旗子 HTML
+function flagImg(code) {
+  if (!code) return '';
+  return '<img class="flag" src="https://flagcdn.com/20x15/' + code.trim().toLowerCase() + '.png" width="20" height="15" alt="' + code.trim() + '">';
+}
+
+/* ══════════ TMDB 海報 ══════════
+   poster 會跟著匯入寫進資料檔；舊資料沒有的，開頁時再補查一次並存進
+   localStorage，之後就不用再打 TMDB。 */
+const PCACHE_KEY = 'sumoai_top10_posters';
+let posterCache = {};
+try { posterCache = JSON.parse(localStorage.getItem(PCACHE_KEY) || '{}'); } catch (e) {}
+let posterCacheDirty = false;
+function savePosterCache() {
+  if (!posterCacheDirty) return;
+  posterCacheDirty = false;
+  try { localStorage.setItem(PCACHE_KEY, JSON.stringify(posterCache)); } catch (e) {}
+}
+function posterUrl(path) { return path ? 'https://image.tmdb.org/t/p/w342' + path : ''; }
+
+// 已知的海報：優先用資料檔裡的，其次用本機快取
+const _posterInDb = {};
+function indexPosters() {
+  for (const k in _posterInDb) delete _posterInDb[k];
+  db.forEach(e => { if (e.poster) _posterInDb[e.title + '||' + e.cat] = e.poster; });
+}
+function knownPoster(title, cat) {
+  const k = title + '||' + cat;
+  if (_posterInDb[k]) return _posterInDb[k];
+  return posterCache[k];            // undefined = 還沒查過，'' = 查過但沒有
+}
+
+// 海報用的比對：片名吻合 + 首播年份接近，跟 Worker 同一套想法的精簡版
+function pickPoster(results, isMovie, wantYear, want, wantZh, wantCC) {
+  const n = x => (x || '').toLowerCase().replace(/[^a-z0-9\u4e00-\u9fff]+/g, ' ').trim();
+  const zhWant = n(wantZh);
+  const ccWant = (wantCC || '').split(',').filter(Boolean);
+  let best = null, bestSc = -1e9;
+  for (const r of results) {
+    const nm = (isMovie ? r.title : r.name) || '';
+    const og = (isMovie ? r.original_title : r.original_name) || '';
+    const dt = (isMovie ? r.release_date : r.first_air_date) || '';
+    let sc = 0;
+
+    // 資料裡已經有正確的中文片名時，這是最強的線索 —— 它本來就是 TMDB 給的
+    if (zhWant && n(nm) === zhWant) sc += 150;
+
+    // 國家也要對得上（影集的搜尋結果會帶 origin_country）
+    if (ccWant.length && Array.isArray(r.origin_country) && r.origin_country.length) {
+      sc += r.origin_country.some(c => ccWant.indexOf(String(c).toUpperCase()) >= 0) ? 60 : -60;
+    }
+
+    if (n(nm) === want || n(og) === want) sc += 100;
+    else if (n(nm).indexOf(want) >= 0 || n(og).indexOf(want) >= 0) sc += 35;
+    else sc -= 15;
+
+    const y = parseInt(dt.slice(0, 4), 10);
+    if (y) { const g = wantYear - y; sc += g <= 1 ? 70 : g <= 3 ? 40 : g <= 6 ? 8 : -30; }
+    sc += Math.min(20, Math.log10((r.popularity || 0) + 1) * 10);
+    if (!r.poster_path) sc -= 200;   // 沒有海報就沒有意義
+    if (sc > bestSc) { bestSc = sc; best = r; }
+  }
+  lastPickScore = bestSc;
+  return best && best.poster_path ? best.poster_path : '';
+}
+let lastPickScore = -1e9;
+
+async function tmdbSearch(type, q) {
+  try {
+    const r = await fetch(`https://api.themoviedb.org/3/search/${type}?api_key=${TMDB_API_KEY}&query=${encodeURIComponent(q)}&language=zh-TW&page=1`);
+    const d = await r.json();
+    return (d && d.results) || [];
+  } catch (e) { return []; }
+}
+
+async function lookupPoster(title, cat, year, zh, cc) {
+  const isMovie = cat.indexOf('Movies') >= 0;
+  const type = isMovie ? 'movie' : 'tv';
+  let q = title;
+  if (!isMovie) q = title.replace(/:\s*(Season\s*\d+|Limited Series|Part\s*\d+|Volume\s*\d+|Chapter\s*\d+|Series\s*\d+)\s*$/i, '').trim();
+  const want = q.toLowerCase().replace(/[^a-z0-9\u4e00-\u9fff]+/g, ' ').trim();
+
+  let results = await tmdbSearch(type, q);
+  let best = pickPoster(results, isMovie, year, want, zh, cc);
+
+  // 英文片名沒找到夠有把握的結果時，改用中文片名再搜一次。
+  // 手動補的中文名雖然不一定跟 TMDB 一字不差，但搜尋是模糊比對，通常找得到。
+  if (zh && (!best || lastPickScore < 140)) {
+    const alt = await tmdbSearch(type, zh);
+    if (alt.length) {
+      const seen = new Set(results.map(x => x.id));
+      alt.forEach(x => { if (!seen.has(x.id)) results.push(x); });
+      const again = pickPoster(results, isMovie, year, want, zh, cc);
+      if (again) best = again;
+    }
+  }
+  return best || '';
+}
+
+// 畫完清單後，把還沒有海報的補上（同時最多 4 個，避免打太兇）
+let _posterRun = 0;
+async function fillPosters() {
+  const run = ++_posterRun;
+  const els = [].slice.call(document.querySelectorAll('img.poster[data-need="1"]'));
+  const jobs = new Map();
+  els.forEach(el => {
+    const k = el.dataset.t + '||' + el.dataset.c;
+    const hit = knownPoster(el.dataset.t, el.dataset.c);
+    if (hit !== undefined) { paintPoster(el, hit); return; }
+    if (!jobs.has(k)) jobs.set(k, { title: el.dataset.t, cat: el.dataset.c, year: +el.dataset.y || 2026,
+                                    zh: el.dataset.zh || '', cc: el.dataset.cc || '', els: [] });
+    jobs.get(k).els.push(el);
+  });
+  const list = Array.from(jobs.values());
+  for (let i = 0; i < list.length; i += 4) {
+    if (run !== _posterRun) return;                 // 使用者已經切走，放棄這批
+    await Promise.all(list.slice(i, i + 4).map(async j => {
+      const path = await lookupPoster(j.title, j.cat, j.year, j.zh, j.cc);
+      posterCache[j.title + '||' + j.cat] = path;
+      posterCacheDirty = true;
+      j.els.forEach(el => paintPoster(el, path));
+    }));
+  }
+  savePosterCache();
+}
+// 封面抓錯時：清掉本機快取，回統計頁就會重查一次
+function clearPosterCache() {
+  posterCache = {};
+  posterCacheDirty = false;
+  try { localStorage.removeItem(PCACHE_KEY); } catch (e) {}
+  nfStatus('ok', '封面快取已清除，回「統計」分頁會重新查一次');
+  renderDashboard();
+}
+
+function paintPoster(el, path) {
+  el.removeAttribute('data-need');
+  if (path) { el.src = posterUrl(path); el.classList.remove('blank'); }
+  else el.classList.add('blank');
+}
+// 產生一個 <img>：有海報直接給，沒有就標記待補
+function posterTag(title, cat, week, titleZh, country, extra) {
+  const cls = 'poster' + (extra ? ' ' + extra : '');
+  const hit = knownPoster(title, cat);
+  const y = onesYearOf(week) || new Date().getFullYear();
+  const esc = x => String(x == null ? '' : x).replace(/"/g, '&quot;');
+  if (hit) return '<img class="' + cls + '" loading="lazy" alt="" src="' + posterUrl(hit) + '">';
+  if (hit === '') return '<img class="' + cls + ' blank" alt="">';
+  return '<img class="' + cls + ' blank" alt="" data-need="1" data-t="' + esc(title) + '" data-c="' + esc(cat) +
+         '" data-y="' + y + '" data-zh="' + esc(titleZh) + '" data-cc="' + esc(country) + '">';
+}
+
+async function fetchTMDBInfo(title, cat) {
+  const isMovie = cat && cat.includes('Movies');
+  const isNonEn = cat && cat.includes('Non-English');
+  const type = isMovie ? 'movie' : 'tv';
+  // 影集：去除 ': Season X'、': Limited Series'、': Part X' 等後綴再搜尋
+  let searchTitle = title;
+  if (!isMovie) {
+    searchTitle = title.replace(/:\s*(Season\s*\d+|Limited Series|Part\s*\d+|Volume\s*\d+|Chapter\s*\d+|Series\s*\d+)\s*$/i, '').trim();
+  }
+  const lang = 'zh-TW';
+  const searchUrl = `https://api.themoviedb.org/3/search/${type}?api_key=${TMDB_API_KEY}&query=${encodeURIComponent(searchTitle)}&language=${lang}&page=1`;
+  try {
+    // Step 1: 搜尋取得 id 和中文片名
+    const r = await fetch(searchUrl);
+    const d = await r.json();
+    if (!d.results || d.results.length === 0) return { titleZh: '', country: '' };
+
+    // 非英語：只選 original_language !== 'en' 的結果，找不到就回傳空
+    let result;
+    if (isNonEn) {
+      result = d.results.find(x => x.original_language && x.original_language !== 'en');
+      if (!result) return { titleZh: '', country: '' }; // 找不到非英語就跳過
+    } else {
+      result = d.results[0];
+    }
+
+    const zhTitle  = isMovie ? result.title : result.name;
+    const origTitle = isMovie ? result.original_title : result.original_name;
+    const finalZh  = (zhTitle && zhTitle !== origTitle && zhTitle !== title) ? zhTitle : '';
+
+    // Step 2: 用 id 取詳細資料（含製作國家）
+    const detailUrl = `https://api.themoviedb.org/3/${type}/${result.id}?api_key=${TMDB_API_KEY}&language=zh-TW`;
+    const dr = await fetch(detailUrl);
+    const dd = await dr.json();
+
+    // 電影用 production_countries，影集用 origin_country
+    const rawCodes = isMovie
+      ? (dd.production_countries || []).map(x => x.iso_3166_1.toUpperCase())
+      : (dd.origin_country || []).map(x => x.toUpperCase());
+
+    // 存 code，顯示時再轉旗子圖片
+    const country = rawCodes.slice(0, 2).join(',');
+    // 取 genres
+    const genres = (dd.genres || []).map(g => g.name);
+
+    return { titleZh: finalZh, country, genres };
+  } catch(e) { return { titleZh: '', country: '', genres: [] }; }
+}
+
+async function parseJSON() {
+  const week = document.getElementById('in-week').value.trim();
+  const cat  = document.getElementById('in-cat').value;
+  const raw  = document.getElementById('in-paste').value.trim();
+  if (!week) { alert('請填入週次'); return; }
+  if (!raw)  { alert('請貼入 Claude 回傳的 JSON'); return; }
+  const st  = document.getElementById('ai-status');
+  const btn = document.getElementById('btn-ai');
+  st.style.display = 'block';
+  st.className = 'status-box';
+  btn.disabled = true;
+  try {
+    const clean = raw.replace(/```json|```/g, '').trim();
+    const parsed = JSON.parse(clean);
+    if (!Array.isArray(parsed) || parsed.length === 0) throw new Error('格式錯誤');
+    st.textContent = '查詢 TMDB 中文片名...';
+    // 並行查詢所有片名
+    const entries = await Promise.all(parsed.map(async (e) => {
+      const info = await fetchTMDBInfo(e.title, cat);
+      return { ...e, week, cat, titleZh: info.titleZh, country: info.country, genres: info.genres||[] };
+    }));
+    pendingEntries = entries;
+    st.className = 'status-box ok';
+    st.textContent = '✓ 成功解析 ' + entries.length + ' 筆資料';
+    showPreview(entries);
+  } catch(e) {
+    st.className = 'status-box err';
+    st.textContent = '解析失敗，請確認 JSON 格式正確。';
+  }
+  btn.disabled = false;
+}
+
+function showPreview(entries) {
+  document.getElementById('preview-list').innerHTML = entries.map((e, i) => {
+    const flag = e.country ? e.country.split(',').map(flagImg).join('') : '';
+    return `<div class="preview-item" style="flex-direction:column;align-items:stretch;gap:6px;padding:10px 0;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span class="preview-num">${e.rank}</span>
+        <div style="flex:1;font-size:13px;">${flag}<strong>${e.titleZh||e.title}</strong></div>
+        <span style="color:var(--muted);font-size:12px;white-space:nowrap;">${fmtViews(e.views)}</span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-left:34px;">
+        <div>
+          <div style="font-size:10px;color:var(--muted);margin-bottom:3px;text-transform:uppercase;letter-spacing:0.5px;">中文片名</div>
+          <input type="text" value="${e.titleZh||''}" placeholder="中文片名（留空用原文）"
+            oninput="pendingEntries[${i}].titleZh=this.value"
+            style="width:100%;padding:5px 8px;background:var(--surface2);border:1px solid var(--border2);border-radius:5px;color:var(--text);font-size:12px;font-family:inherit;outline:none;">
+        </div>
+        <div>
+          <div style="font-size:10px;color:var(--muted);margin-bottom:3px;text-transform:uppercase;letter-spacing:0.5px;">國家代碼（如 TH,KR）</div>
+          <input type="text" value="${e.country||''}" placeholder="TH / KR / US"
+            oninput="pendingEntries[${i}].country=this.value.toUpperCase()"
+            style="width:100%;padding:5px 8px;background:var(--surface2);border:1px solid var(--border2);border-radius:5px;color:var(--text);font-size:12px;font-family:inherit;font-family:monospace;outline:none;">
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  document.getElementById('save-status').style.display = 'none';
+  document.getElementById('preview-card').style.display = 'block';
+}
+
+async function confirmSave() {
+  if (!pendingEntries) return;
+  const ss  = document.getElementById('save-status');
+  const btn = document.getElementById('btn-confirm');
+  ss.style.display = 'block';
+  ss.className = 'status-box';
+  ss.textContent = '儲存中，請勿關閉頁面...';
+  btn.disabled = true;
+  showLoading('寫入 GitHub...');
+  try {
+    const latest = await ghRead();
+    if (latest && !Array.isArray(latest)) throw new Error('讀取到的資料不是陣列，已中止以免覆蓋');
+    db = latest || [];
+    // 1. 清除同週次同類別的舊資料
+    db = db.filter(e => !(e.week === pendingEntries[0].week && e.cat === pendingEntries[0].cat));
+    // 2. 額外清除：同片名但 country/titleZh 被手動修改過的舊資料（避免重複）
+    const newTitles = new Set(pendingEntries.map(e => e.title));
+    const newWeek   = pendingEntries[0].week;
+    const newCat    = pendingEntries[0].cat;
+    db = db.filter(e => {
+      // 如果是同片名、同類別、不同週次的舊資料 → 更新 country/titleZh
+      if (newTitles.has(e.title) && e.cat === newCat && e.week !== newWeek) {
+        const newEntry = pendingEntries.find(p => p.title === e.title);
+        if (newEntry) {
+          if (newEntry.country) e.country = newEntry.country;
+          if (newEntry.titleZh) e.titleZh = newEntry.titleZh;
+        }
+      }
+      return true;
+    });
+    db.push(...pendingEntries);
+    await ghWrite(db);
+    ss.className = 'status-box ok';
+    ss.textContent = '✓ 已成功儲存到 GitHub！所有裝置都能看到了。';
+    document.getElementById('in-paste').value = '';
+    document.getElementById('img-input').value = '';
+    document.getElementById('img-preview').style.display = 'none';
+    document.getElementById('upload-zone').style.borderColor = 'rgba(229,9,20,0.3)';
+    document.getElementById('ai-status').style.display = 'none';
+    pendingEntries = null;
+    setSyncStatus('ok', '已同步');
+  } catch(e) {
+    ss.className = 'status-box err';
+    ss.textContent = '儲存失敗：' + e.message;
+    setSyncStatus('err', '同步失敗');
+  }
+  btn.disabled = false;
+  hideLoading();
+}
+
+function cancelPreview() {
+  document.getElementById('preview-card').style.display = 'none';
+  pendingEntries = null;
+}
+
+let currentCat = 'Movies|English';
+
+function switchCat(btn) {
+  document.querySelectorAll('#tab-dashboard .cat-btn').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected','false'); });
+  btn.classList.add('active');
+  btn.setAttribute('aria-selected','true');
+  currentCat = btn.dataset.cat;
+  renderDashboard();
+}
+
+/* ── 上榜週數最多 / 累計觀看最高：年份切換 ──
+   兩張卡邏輯相同，只差排序欄位與右側數值，所以共用一支函式。
+   選了年份就只用那一年的紀錄重新統計（週數、累計觀看、展開的明細都跟著變）。
+   累計榜，所以保留「全部」並以它為預設；各週 #1 則是一次只看一年。 */
+let dashFiltered = [];
+const rankYear = { weeks: 'all', views: 'all' };
+
+function switchRankYear(kind, y) {
+  rankYear[kind] = y;
+  renderRankCard(kind);
+}
+function switchWeeksYear(y) { switchRankYear('weeks', y); }
+function switchViewsYear(y) { switchRankYear('views', y); }
+
+function renderRankCard(kind) {
+  const isW = kind === 'weeks';
+  const cat = currentCat;
+  const years = yearsOf(dashFiltered);
+  if (rankYear[kind] !== 'all' && years.indexOf(rankYear[kind]) < 0) rankYear[kind] = 'all';
+  paintYearTabs(isW ? 'weeks-years' : 'views-years', years, rankYear[kind],
+                isW ? 'switchWeeksYear' : 'switchViewsYear', true);
+
+  const list = byYear(dashFiltered, rankYear[kind]);
+  const map = {};
+  list.forEach(e => {
+    if (!map[e.title]) map[e.title] = { weeks: 0, views: 0, titleZh: e.titleZh||'', country: e.country||'' };
+    map[e.title].weeks++;
+    map[e.title].views += e.views || 0;
+    if (e.est) map[e.title].est = 1;   // 累計值裡混有推算數字
+    if (!map[e.title].titleZh && e.titleZh) map[e.title].titleZh = e.titleZh;
+    if (!map[e.title].country && e.country) map[e.title].country = e.country;
+  });
+
+  const key  = isW ? 'weeks' : 'views';
+  const sort = Object.entries(map).sort((a,b) => b[1][key] - a[1][key]).slice(0,10);
+  const max  = sort[0] && sort[0][1][key] || 1;
+  const numClass = i => i===0?'gold':i===1?'silver':i===2?'bronze':'';
+
+  document.getElementById(isW ? 'rank-weeks' : 'rank-views').innerHTML = sort.length ? sort.map(([t,v],i) => {
+    const disp = v.titleZh || t;
+    const sub  = v.titleZh ? '<div class="sub-title">' + t + '</div>' : '';
+    const flag = v.country ? v.country.split(',').map(flagImg).join('') : '';
+    // 這部片在目前年份範圍內的所有上榜週次（新→舊）
+    const weekEntries = list.filter(e => e.title === t)
+      .sort((a,b) => parseWeekDate(b.week) - parseWeekDate(a.week));
+    const detailHtml = '<div class="detail-panel">' +
+      weekEntries.map(e => '<div class="detail-week"><span class="detail-week-label">第' + (getWeekNum(e.week)||'?') + '週</span><span>第 ' + e.rank + ' 名 · ' + (e.views ? (e.est ? '≈' : '') + fmtViews(e.views) : '—') + '</span></div>').join('') +
+      '</div>';
+    const val = isW ? (v.weeks + ' 週')
+                    : (v.views ? (v.est ? '≈' : '') + fmtViews(v.views) : '—');
+    return '<div><div class="rank-row" onclick="toggleDetail(this)"><span class="rank-num ' + numClass(i) + '">' + (i+1) +
+      '</span>' + posterTag(t, cat, weekEntries[0] && weekEntries[0].week, v.titleZh, v.country) +
+      '<div class="rank-info"><div class="rank-title-text">' + flag + disp + '</div>' + sub +
+      '<div class="rank-bar-wrap"><div class="rank-bar" style="width:' + Math.round(v[key]/max*100) + '%"></div></div></div>' +
+      '<span class="rank-val">' + val + '</span></div>' + detailHtml + '</div>';
+  }).join('') : '<div class="empty">這一年尚無資料</div>';
+  fillPosters();
+}
+
+/* ── 各週 #1 作品：年份切換 ──
+   跨年的週次（例 12/29/25 - 1/4/26）以「開始日」為準，算前一年。
+   parseWeekDate 取的就是 ' - ' 前面那段，所以直接用它的年份即可。 */
+let onesAll = [];
+let onesYear = null;   // 年份數字，或 'all'
+
+function onesYearOf(week) {
+  const t = parseWeekDate(week);
+  return t ? new Date(t).getFullYear() : 0;
+}
+
+// 這批資料裡有哪些年份（新→舊）
+function yearsOf(list) {
+  return [...new Set(list.map(e => onesYearOf(e.week)))].filter(Boolean).sort((a,b) => b - a);
+}
+// 畫一排年份鈕；cur 是目前選的年份或 'all'，handler 是點擊要呼叫的函式名
+function paintYearTabs(boxId, years, cur, handler, withAll) {
+  const box = document.getElementById(boxId);
+  if (!box) return;
+  if (!years.length) { box.innerHTML = ''; return; }
+  box.innerHTML = years.map(y =>
+      '<button class="year-btn' + (cur === y ? ' active' : '') + '" onclick="' + handler + '(' + y + ')">' + y + '</button>'
+    ).join('') +
+    (withAll ? '<button class="year-btn' + (cur === 'all' ? ' active' : '') + '" onclick="' + handler + '(\'all\')">全部</button>' : '');
+}
+function byYear(list, y) {
+  return y === 'all' ? list : list.filter(e => onesYearOf(e.week) === y);
+}
+
+function renderOnesYears() {
+  const years = yearsOf(onesAll);
+  // 一次只看一年；切換類別後若原本選的年份沒資料，退回最新那一年
+  if (years.indexOf(onesYear) < 0) onesYear = years[0];
+  paintYearTabs('ones-years', years, onesYear, 'switchOnesYear', false);
+}
+
+function switchOnesYear(y) {
+  onesYear = y;
+  renderOnesYears();
+  renderOnesList();
+}
+
+function renderOnesList() {
+  const list = onesYear === 'all' ? onesAll : onesAll.filter(e => onesYearOf(e.week) === onesYear);
+  // 同一部片連霸時，只有第一週（最早那週）標出「連霸 N 週」
+  document.getElementById('ones-list').innerHTML = list.length ? '<div class="wall">' + list.map((e, i) => {
+    const disp = e.titleZh || e.title;
+    const flag = e.country ? e.country.split(',').map(flagImg).join('') : '';
+    const viewTxt = e.views ? (e.est ? '≈' : '') + fmtViews(e.views) : '—';
+    const same = list[i + 1] && list[i + 1].title === e.title;
+    return '<figure class="tile' + (same ? ' streak' : '') + '" title="' + (e.titleZh ? e.title.replace(/"/g,'&quot;') : '') + '">' +
+      '<div class="tile-poster">' + posterTag(e.title, e.cat, e.week, e.titleZh, e.country) +
+        '<span class="tile-week">' + shortWeek(e.week) + '</span></div>' +
+      '<figcaption><div class="tile-title">' + flag + disp + '</div>' +
+      '<div class="tile-views"' + (e.est ? ' title="官方未提供，由總時數÷片長推算"' : '') + '>' + viewTxt + ' 次觀看</div></figcaption>' +
+    '</figure>';
+  }).join('') + '</div>' : '<div class="empty">這一年還沒有資料</div>';
+  fillPosters();
+}
+
+function renderDashboard() {
+  indexPosters();
+  const filtered = currentCat === 'all' ? db : db.filter(e => e.cat === currentCat);
+  const catLabel = {
+    'all':'全部','Movies|English':'電影','Movies|Non-English':'非英語電影',
+    'Shows|English':'影集','Shows|Non-English':'非英語影集'
+  }[currentCat] || currentCat;
+  const weeks = [...new Set(filtered.map(e => e.week))];
+  const titleMap = {};
+  filtered.forEach(e => {
+    if (!titleMap[e.title]) titleMap[e.title] = { weeks: 0, views: 0, ones: 0, titleZh: e.titleZh||'', country: e.country||'' };
+    titleMap[e.title].weeks++;
+    titleMap[e.title].views += e.views || 0;
+    if (e.rank === 1) titleMap[e.title].ones++;
+    if (!titleMap[e.title].titleZh && e.titleZh) titleMap[e.title].titleZh = e.titleZh;
+    if (!titleMap[e.title].country && e.country) titleMap[e.title].country = e.country;
+  });
+  const totalViews = filtered.reduce((s, e) => s + (e.views || 0), 0);
+  const fig = (v, l) => '<div class="fig"><b>' + v + '</b><span>' + l + '</span></div>';
+  document.getElementById('metrics-row').innerHTML =
+    fig(weeks.length, '週已記錄') +
+    fig(Object.keys(titleMap).length.toLocaleString(), '部不重複作品') +
+    fig(fmtViews(totalViews), '次累計觀看') +
+    fig(filtered.filter(e => e.rank === 1).length, '次登上冠軍');
+
+  renderHero(filtered);
+
+  dashFiltered = filtered;
+  renderRankCard('weeks');
+  renderRankCard('views');
+
+  const ones = filtered.filter(e => e.rank === 1).sort((a,b) => (b.week||'').localeCompare(a.week||''));
+  // 每個週次每個類別取最高觀看的 #1，依週次新→舊排列
+  const onesMap = {};
+  ones.forEach(e => {
+    const key = e.week + '|' + e.cat;
+    if (!onesMap[key] || (e.views||0) > (onesMap[key].views||0)) onesMap[key] = e;
+  });
+  onesAll = Object.values(onesMap).sort((a,b) => parseWeekDate(b.week) - parseWeekDate(a.week));
+  renderOnesYears();
+  renderOnesList();
+
+  // ── 根據類別決定顯示國家統計或類型統計 ──
+  const isEnglish = currentCat === 'Movies|English' || currentCat === 'Shows|English';
+
+  if (isEnglish) {
+    // 英語類別：顯示類型統計
+    document.getElementById('stat1-title').textContent = '類型上榜部數（不重複）';
+    document.getElementById('stat2-title').textContent = '類型上榜次數（含重複週次）';
+
+    // 類型部數（不重複）
+    const genreTitles = {};
+    filtered.forEach(e => {
+      const genres = e.genres || [];
+      genres.forEach(g => {
+        if (!genreTitles[g]) genreTitles[g] = new Set();
+        genreTitles[g].add(e.title);
+      });
+    });
+    const sortedGT = Object.entries(genreTitles)
+      .map(([g, s]) => ({ genre: g, count: s.size }))
+      .sort((a,b) => b.count - a.count);
+    const maxGT = sortedGT[0]?.count || 1;
+    document.getElementById('country-titles').innerHTML = sortedGT.length ? sortedGT.map((x,i) => {
+      const numCls = i===0?'gold':i===1?'silver':i===2?'bronze':'';
+      const titles = [...genreTitles[x.genre]];
+      const detailHtml = '<div class="detail-panel">' +
+        titles.sort().map(t => {
+          const e0 = filtered.find(e => e.title===t) || {};
+          return '<div class="detail-week"><span class="detail-week-label">' + (e0.titleZh||t) + (e0.titleZh?'<span style="color:var(--muted2);font-size:11px;margin-left:4px;">'+t+'</span>':'') + '</span></div>';
+        }).join('') +
+      '</div>';
+      return '<div><div class="rank-row" onclick="toggleDetail(this)">' +
+        '<span class="rank-num ' + numCls + '">' + (i+1) + '</span>' +
+        '<div class="rank-info"><div class="rank-title-text">' + x.genre + '</div>' +
+        '<div class="rank-bar-wrap"><div class="rank-bar" style="width:' + Math.round(x.count/maxGT*100) + '%"></div></div></div>' +
+        '<span class="rank-val">' + x.count + ' 部</span>' +
+      '</div>' + detailHtml + '</div>';
+    }).join('') : '<div class="empty">尚無資料</div>';
+
+    // 類型次數（含重複週次）
+    const genreWeeks = {};
+    filtered.forEach(e => {
+      const genres = e.genres || [];
+      genres.forEach(g => { genreWeeks[g] = (genreWeeks[g]||0) + 1; });
+    });
+    const sortedGW = Object.entries(genreWeeks)
+      .map(([g, count]) => ({ genre: g, count }))
+      .sort((a,b) => b.count - a.count);
+    const maxGW = sortedGW[0]?.count || 1;
+    document.getElementById('country-weeks').innerHTML = sortedGW.length ? sortedGW.map((x,i) => {
+      const numCls = i===0?'gold':i===1?'silver':i===2?'bronze':'';
+      return '<div class="rank-row">' +
+        '<span class="rank-num ' + numCls + '">' + (i+1) + '</span>' +
+        '<div class="rank-info"><div class="rank-title-text">' + x.genre + '</div>' +
+        '<div class="rank-bar-wrap"><div class="rank-bar" style="width:' + Math.round(x.count/maxGW*100) + '%"></div></div></div>' +
+        '<span class="rank-val">' + x.count + ' 次</span>' +
+      '</div>';
+    }).join('') : '<div class="empty">尚無資料</div>';
+
+  } else {
+
+  // ── 各國家上榜部數（不重複：同國家同片名只算1部）──
+  const countryTitles = {}; // { 'TH': Set of titles }
+  filtered.forEach(e => {
+    if (!e.country) return;
+    e.country.split(',').forEach(code => {
+      code = code.trim();
+      if (!code) return;
+      if (!countryTitles[code]) countryTitles[code] = new Set();
+      countryTitles[code].add(e.title);
+    });
+  });
+  const sortedTitles = Object.entries(countryTitles)
+    .map(([code, titles]) => ({ code, count: titles.size }))
+    .sort((a, b) => b.count - a.count);
+  const maxT = sortedTitles[0]?.count || 1;
+  document.getElementById('country-titles').innerHTML = sortedTitles.length ? sortedTitles.map((x, i) => {
+    const name = COUNTRY_MAP[x.code] || x.code;
+    const numCls = i===0?'gold':i===1?'silver':i===2?'bronze':'';
+    // 找出該國所有不重複的片，依觀看數排序
+    const titleList = [...countryTitles[x.code]];
+    const titlesWithInfo = titleList.map(t => {
+      const entries = filtered.filter(e => e.title === t);
+      const totalViews = entries.reduce((s,e) => s+(e.views||0), 0);
+      const info = entries[0] || {};
+      return { title: t, titleZh: info.titleZh||'', totalViews, weeks: entries.length };
+    }).sort((a,b) => b.totalViews - a.totalViews);
+    const detailHtml = '<div class="detail-panel">' +
+      titlesWithInfo.map(t =>
+        '<div class="detail-week">' +
+          '<span class="detail-week-label">' + (t.titleZh || t.title) + (t.titleZh ? ' <span style="color:var(--muted2);font-size:11px;">'+t.title+'</span>' : '') + '</span>' +
+          '<span>' + t.weeks + ' 週 · ' + fmtViews(t.totalViews) + '</span>' +
+        '</div>'
+      ).join('') +
+    '</div>';
+    return '<div>' +
+      '<div class="rank-row" onclick="toggleDetail(this)">' +
+        '<span class="rank-num ' + numCls + '">' + (i+1) + '</span>' +
+        '<div class="rank-info">' +
+          '<div class="rank-title-text">' + flagImg(x.code) + name + '</div>' +
+          '<div class="rank-bar-wrap"><div class="rank-bar" style="width:' + Math.round(x.count/maxT*100) + '%"></div></div>' +
+        '</div>' +
+        '<span class="rank-val">' + x.count + ' 部</span>' +
+      '</div>' + detailHtml +
+    '</div>';
+  }).join('') : '<div class="empty">尚無資料</div>';
+
+  // ── 各國家上榜次數（含重複週次：同片上榜3週算3次）──
+  const countryWeeks = {}; // { 'TH': count }
+  filtered.forEach(e => {
+    if (!e.country) return;
+    e.country.split(',').forEach(code => {
+      code = code.trim();
+      if (!code) return;
+      countryWeeks[code] = (countryWeeks[code] || 0) + 1;
+    });
+  });
+  const sortedWeeks = Object.entries(countryWeeks)
+    .map(([code, count]) => ({ code, count }))
+    .sort((a, b) => b.count - a.count);
+  const maxW2 = sortedWeeks[0]?.count || 1;
+  document.getElementById('country-weeks').innerHTML = sortedWeeks.length ? sortedWeeks.map((x, i) => {
+    const name = COUNTRY_MAP[x.code] || x.code;
+    const numCls = i===0?'gold':i===1?'silver':i===2?'bronze':'';
+    // 找出該國所有上榜記錄（含重複週次），依日期新→舊
+    const entries = filtered.filter(e => e.country && e.country.split(',').map(s=>s.trim()).includes(x.code))
+      .sort((a,b) => parseWeekDate(b.week) - parseWeekDate(a.week));
+    const detailHtml = '<div class="detail-panel">' +
+      entries.map(e =>
+        '<div class="detail-week">' +
+          '<span class="detail-week-label">第' + (getWeekNum(e.week)||'?') + '週</span>' +
+          '<span>' + (e.titleZh || e.title) + ' · 第' + e.rank + '名 · ' + fmtViews(e.views) + '</span>' +
+        '</div>'
+      ).join('') +
+    '</div>';
+    return '<div>' +
+      '<div class="rank-row" onclick="toggleDetail(this)">' +
+        '<span class="rank-num ' + numCls + '">' + (i+1) + '</span>' +
+        '<div class="rank-info">' +
+          '<div class="rank-title-text">' + flagImg(x.code) + name + '</div>' +
+          '<div class="rank-bar-wrap"><div class="rank-bar" style="width:' + Math.round(x.count/maxW2*100) + '%"></div></div>' +
+        '</div>' +
+        '<span class="rank-val">' + x.count + ' 次</span>' +
+      '</div>' + detailHtml +
+    '</div>';
+  }).join('') : '<div class="empty">尚無資料</div>';
+
+  } // end if-else isEnglish
+}
+
+let currentRecordCat = 'all';
+
+function switchRecordCat(btn) {
+  document.querySelectorAll('#tab-records .cat-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentRecordCat = btn.dataset.cat;
+  renderRecords();
+}
+
+function renderRecords() {
+  const filteredDb = currentRecordCat === 'all' ? db : db.filter(e => e.cat === currentRecordCat);
+  const weeks = [...new Set(filteredDb.map(e => e.week))].sort((a,b) => parseWeekDate(b) - parseWeekDate(a));
+  // 計算週次編號：全部週次排序（舊→新），找出每週的序號
+  const allWeeks = [...new Set(db.map(e => e.week))].sort((a,b) => parseWeekDate(a) - parseWeekDate(b));
+  const weekNumMap = {};
+  allWeeks.forEach((w, i) => { weekNumMap[w] = i + 1; });
+  const list  = document.getElementById('records-list');
+  if (!weeks.length) { list.innerHTML = '<div class="empty">尚無記錄</div>'; return; }
+  list.innerHTML = weeks.map(w => {
+    const cats  = currentRecordCat === 'all'
+      ? [...new Set(db.filter(e => e.week === w).map(e => e.cat))]
+      : [currentRecordCat];
+    const total = filteredDb.filter(e => e.week === w).length;
+    const weekNum = weekNumMap[w] || '';
+    return '<div class="week-block">' +
+      '<div class="week-header" onclick="toggleWeek(this)">' +
+        '<span class="week-no">' + weekNum + '</span>' +
+        '<div class="week-head-text"><div class="week-title">' + w + '</div><div class="week-meta">第 ' + weekNum + ' 週，' + total + ' 筆</div></div>' +
+        '<div class="week-tools">' +
+          '<button class="del-btn" title="刪除這一週" onclick="event.stopPropagation();deleteWeek(\'' + w.replace(/'/g,"\\'") + '\')">刪除</button>' +
+          '<span class="week-toggle" aria-hidden="true"></span>' +
+        '</div>' +
+      '</div>' +
+      '<div class="week-body">' +
+        cats.map(cat => {
+          const items = db.filter(e => e.week===w && e.cat===cat).sort((a,b) => a.rank - b.rank);
+          if (!items.length) return '';
+          const catHeader = currentRecordCat === 'all' ? '<div class="cat-label">' + (catMap[cat]||cat) + '</div>' : '';
+          return '<div class="cat-section">' + catHeader +
+            items.map(e => {
+              const flag = e.country ? e.country.split(',').map(flagImg).join('') : '';
+              const zh   = e.titleZh ? '<div class="rec-zh">' + e.titleZh + '</div>' : '';
+              const eKey = JSON.stringify({week:e.week,cat:e.cat,title:e.title}).replace(/"/g,'&quot;');
+              return '<div class="rec-row"><span class="rec-rank">' + e.rank + '</span>' +
+                '<div class="rec-name"><div class="rec-en">' + flag + e.title + '</div>' + zh + '</div>' +
+                '<span class="rec-views">' + (e.views ? (e.est ? '≈' : '') + fmtViews(e.views) : '—') + '</span>' +
+                '<button class="rec-edit-btn" title="編輯這筆" aria-label="編輯 ' + e.title.replace(/"/g,'&quot;') + '" onclick="openEditModal(' + eKey + ')">編輯</button>' +
+                '</div>';
+            }).join('') +
+            '</div>';
+        }).join('') +
+      '</div></div>';
+  }).join('');
+}
+
+let _editTarget = null;
+
+function openEditModal(key) {
+  const e = db.find(x => x.week===key.week && x.cat===key.cat && x.title===key.title);
+  if (!e) return;
+  _editTarget = e;
+  document.getElementById('edit-title').value   = e.title || '';
+  document.getElementById('edit-titleZh').value  = e.titleZh || '';
+  document.getElementById('edit-country').value  = e.country || '';
+  document.getElementById('edit-views').value    = e.views || '';
+  document.getElementById('edit-status').style.display = 'none';
+  document.getElementById('editModalOverlay').classList.add('open');
+}
+
+function closeEditModal() {
+  document.getElementById('editModalOverlay').classList.remove('open');
+  _editTarget = null;
+}
+
+async function saveEditRecord() {
+  if (!_editTarget) return;
+  const st = document.getElementById('edit-status');
+  st.style.display = 'block';
+  st.className = 'status-box';
+  st.textContent = '儲存中...';
+
+  const zhBefore = _editTarget.titleZh || '';
+  const ccBefore = _editTarget.country || '';
+  const newTitleZh = document.getElementById('edit-titleZh').value.trim();
+  const newCountry = document.getElementById('edit-country').value.trim().toUpperCase();
+  const newViews   = parseInt(document.getElementById('edit-views').value) || _editTarget.views;
+
+  // 更新這筆記錄
+  _editTarget.titleZh = newTitleZh;
+  _editTarget.country = newCountry;
+  _editTarget.views   = newViews;
+
+  // 同步同片名所有週次的 titleZh 和 country
+  db.forEach(e => {
+    if (e.title === _editTarget.title) {
+      if (newTitleZh) e.titleZh = newTitleZh;
+      if (newCountry) e.country = newCountry;
+    }
+  });
+
+  // 中文名或國家是封面比對的線索，改過就把這部片的封面丟掉重查一次
+  if (newTitleZh !== zhBefore || newCountry !== ccBefore) {
+    db.forEach(e => { if (e.title === _editTarget.title) delete e.poster; });
+    Object.keys(posterCache).forEach(k => {
+      if (k.indexOf(_editTarget.title + '||') === 0) delete posterCache[k];
+    });
+    posterCacheDirty = true;
+    savePosterCache();
+  }
+
+  try {
+    await ghWrite(db);
+    st.className = 'status-box ok';
+    st.textContent = '✓ 已儲存並同步';
+    setTimeout(() => {
+      closeEditModal();
+      renderRecords();
+      renderDashboard();
+    }, 800);
+  } catch(err) {
+    st.className = 'status-box err';
+    st.textContent = '儲存失敗：' + err.message;
+  }
+}
+
+// 點擊遮罩關閉
+document.addEventListener('DOMContentLoaded', function() {
+  document.getElementById('editModalOverlay').addEventListener('click', function(e) {
+    if (e.target === this) closeEditModal();
+  });
+});
+
+function toggleWeek(header) {
+  header.nextElementSibling.classList.toggle('open');
+  header.querySelector('.week-toggle').classList.toggle('open');
+}
+
+async function deleteWeek(w) {
+  if (!confirm('確定刪除「' + w + '」的所有記錄？此操作會同步到 GitHub。')) return;
+  showLoading('刪除中...');
+  try {
+    const latest = await ghRead();
+    db = (latest || []).filter(e => e.week !== w);
+    await ghWrite(db);
+    setSyncStatus('ok', '已同步');
+    renderRecords();
+  } catch(e) {
+    setSyncStatus('err', '刪除失敗');
+    alert('刪除失敗：' + e.message);
+  }
+  hideLoading();
+}
+
+/* ══════════ 本週舞台：選定類別的某一週 Top 10 ══════════ */
+let heroWeek = null;
+let heroWeeks = [];
+let heroRows = [];
+
+function shortWeek(w) {
+  if (!w) return '';
+  const p = w.split(' - ').map(x => x.trim().split('/').slice(0, 2).join('/'));
+  return p.length === 2 ? p[0] + '–' + p[1] : w;
+}
+function weekYear(w) { const y = onesYearOf(w); return y ? y : ''; }
+
+function heroStep(d) {
+  const i = heroWeeks.indexOf(heroWeek);
+  const j = i + d;
+  if (j < 0 || j >= heroWeeks.length) return;
+  heroWeek = heroWeeks[j];
+  paintHero(true);
+}
+function heroPick(sel) { heroWeek = sel.value; paintHero(true); }
+
+function renderHero(filtered) {
+  heroWeeks = [...new Set(filtered.map(e => e.week))].sort((a,b) => parseWeekDate(b) - parseWeekDate(a));
+  heroRows = filtered;
+  if (heroWeeks.indexOf(heroWeek) < 0) heroWeek = heroWeeks[0] || null;
+  paintHero(false);
+}
+
+function paintHero(animate) {
+  const box = document.getElementById('hero');
+  if (!heroWeek) { box.innerHTML = '<div class="empty">這個類別還沒有資料。到「匯入」把 Netflix 官方週榜抓進來。</div>'; return; }
+  const rows = heroRows.filter(e => e.week === heroWeek).sort((a,b) => a.rank - b.rank);
+  const top = rows[0];
+  const i = heroWeeks.indexOf(heroWeek);
+  const flag = top.country ? top.country.split(',').map(flagImg).join('') : '';
+  const ctry = top.country ? top.country.split(',').map(c => COUNTRY_MAP[c.trim()] || c.trim()).join('、') : '';
+  const genres = (top.genres || []).slice(0, 3).join('、');
+  const views = top.views ? (top.est ? '≈' : '') + fmtViews(top.views) : '—';
+  const opts = heroWeeks.map(w => '<option value="' + w + '"' + (w === heroWeek ? ' selected' : '') + '>第 ' + getWeekNum(w) + ' 週　' + w + '</option>').join('');
+
+  box.innerHTML =
+    '<div class="hero-bg" aria-hidden="true">' + posterTag(top.title, top.cat, top.week, top.titleZh, top.country, 'hero-bg-img') + '</div>' +
+    '<div class="hero-bar">' +
+      '<button class="step" onclick="heroStep(1)" ' + (i >= heroWeeks.length - 1 ? 'disabled' : '') + ' aria-label="上一週">‹</button>' +
+      '<label class="week-pick"><span class="wk-no">第 ' + getWeekNum(heroWeek) + ' 週</span><span class="wk-range">' + heroWeek + '</span>' +
+        '<select onchange="heroPick(this)" aria-label="選擇週次">' + opts + '</select></label>' +
+      '<button class="step" onclick="heroStep(-1)" ' + (i <= 0 ? 'disabled' : '') + ' aria-label="下一週">›</button>' +
+      (i === 0 ? '<span class="latest">最新一週</span>' : '<button class="to-latest" onclick="heroStep(-' + i + ')">回到最新一週</button>') +
+    '</div>' +
+    '<div class="hero-main' + (animate ? ' swap' : '') + '">' +
+      '<div class="champ">' +
+        '<span class="champ-num" aria-hidden="true">1</span>' +
+        posterTag(top.title, top.cat, top.week, top.titleZh, top.country, 'champ-poster') +
+        '<div class="champ-info">' +
+          '<div class="champ-kicker">本週冠軍</div>' +
+          '<h2 class="champ-title">' + (top.titleZh || top.title) + '</h2>' +
+          (top.titleZh ? '<div class="champ-en">' + top.title + '</div>' : '') +
+          '<dl class="champ-facts">' +
+            '<div><dt>本週觀看</dt><dd>' + views + '</dd></div>' +
+            (top.weeksIn ? '<div><dt>上榜</dt><dd>' + top.weeksIn + ' 週</dd></div>' : '') +
+            (ctry ? '<div><dt>產地</dt><dd class="cc">' + flag + ctry + '</dd></div>' : '') +
+            (genres ? '<div><dt>類型</dt><dd class="gn">' + genres + '</dd></div>' : '') +
+          '</dl>' +
+        '</div>' +
+      '</div>' +
+      '<ol class="rail" aria-label="第 2 到第 10 名">' + rows.slice(1).map(e =>
+        '<li class="rail-item" style="--d:' + (e.rank - 2) + '">' +
+          '<span class="rail-num" aria-hidden="true">' + e.rank + '</span>' +
+          '<div class="rail-card">' + posterTag(e.title, e.cat, e.week, e.titleZh, e.country, 'rail-poster') + '</div>' +
+            '<div class="rail-cap"><span class="rc-t">' + (e.titleZh || e.title) + '</span>' +
+            '<span class="rc-v">' + (e.views ? (e.est ? '≈' : '') + fmtViews(e.views) : '—') + '</span></div>' +
+        '</li>').join('') +
+      '</ol>' +
+    '</div>';
+  fillPosters();
+}
+
+init();
+</script>
+
+<script>
+
+function updateMbTime(){
+  var now=new Date();
+  var d=['日','一','二','三','四','五','六'][now.getDay()];
+  var h=String(now.getHours()).padStart(2,'0');
+  var m=String(now.getMinutes()).padStart(2,'0');
+  var el=document.getElementById('mbTime');
+  if(el) el.textContent='週'+d+' '+( now.getMonth()+1)+'/'+now.getDate()+' '+h+':'+m;
+}
+updateMbTime();
+setInterval(updateMbTime,10000);
+</script>
+</body>
+</html>
