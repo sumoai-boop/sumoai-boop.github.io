@@ -151,7 +151,7 @@ button{background:none;border:0;cursor:pointer;touch-action:manipulation}
 #cupX{position:absolute;z-index:2;right:10px;top:calc(10px + env(safe-area-inset-top,0px));width:44px;height:44px;font-size:20px;border-radius:50%;background:rgba(0,0,0,.35)}
 #cupI{padding:14px 20px calc(24px + env(safe-area-inset-bottom,0px));max-width:760px;width:100%;margin:0 auto;max-height:44dvh;overflow:auto}
 #cupI h3{font-size:21px;line-height:1.35;margin:0}#cupI p{font-size:15px;line-height:1.6;color:#E3CDAE;margin-top:2px;overflow-wrap:anywhere;white-space:pre-wrap}
-#cupI .acts{justify-content:flex-start;margin-top:12px}#cupI .b{border-color:#A97C52;color:#FBF3E4;background:#5E3C24}#cupI .b[aria-pressed=true]{background:#D2AE68;color:#33220F;border-color:#E8CC92}
+#cupI .acts{justify-content:flex-start;margin-top:12px}#cupI #cupT{min-height:1.6em;margin-top:8px}#cupI .acts{flex-wrap:wrap}#cupI .b{border-color:#A97C52;color:#FBF3E4;background:#5E3C24}#cupI .b[aria-pressed=true]{background:#D2AE68;color:#33220F;border-color:#E8CC92}
 /* 匯出列與訊息 */
 .bar{position:fixed;left:0;right:0;bottom:0;background:var(--chalk);color:var(--ink);padding:10px 20px calc(26px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;align-items:center;justify-content:center;z-index:5;box-shadow:0 -8px 24px rgba(0,0,0,.35)}
 .bar span{font-size:14px;line-height:1.4;flex:1;max-width:560px}
@@ -466,11 +466,17 @@ function renderCups(){main.className='cupcase';
  var s=q.trim().toLowerCase(),L=cups.filter(function(x){return (!cat||x.brand===cat)&&(!s||[x.name,x.brand,x.by,x.from,x.note].join(' ').toLowerCase().indexOf(s)>=0)});
  main.innerHTML=L.length?'<section class="shelf"><h2>我的杯子<i>'+L.length+'</i></h2>'+rows('cup',L,cupBox,function(){return false},null,28)+'</section>':'<p class="msg">'+(cups.length?'找不到符合的杯子，換個關鍵字或品牌。':'杯櫃是空的，按右上角「加一個杯子」開始。')+'</p>'}
 function openCup(id){var x=cCur=cups.find(function(c){return c.id===id});if(!x)return;function l(k,v){return v?k+v:''}
- $('cupI').innerHTML='<h3>'+esc(x.name)+'</h3><p>'+esc([x.brand,l('',x.by&&x.by+' 設計'),l('',x.from),l('',x.date&&x.date.replace(/-/g,'.')),+x.price?'NT$'+(+x.price).toLocaleString():''].filter(Boolean).join('，'))+'</p>'+(x.note?'<p>'+esc(x.note)+'</p>':'')+'<div class="acts">'+(x.tex?'<button class="b" id="cupTop">看杯口</button><button class="b" id="cupAuto" aria-pressed="true">自動轉</button>':'')+'<button class="b" id="cupEd">編輯</button></div>';
+ $('cupI').innerHTML='<h3>'+esc(x.name)+'</h3><p>'+esc([x.brand,l('',x.by&&x.by+' 設計'),l('',x.from),l('',x.date&&x.date.replace(/-/g,'.')),+x.price?'NT$'+(+x.price).toLocaleString():''].filter(Boolean).join('，'))+'</p>'+(x.note?'<p>'+esc(x.note)+'</p>':'')+'<div class="acts">'+(x.tex?'<button class="b" id="cupTop">看杯口</button><button class="b" id="cupAuto" aria-pressed="true">自動轉</button><button class="b" id="cupFr">擺這一面</button>':'')+'<button class="b" id="cupEd">編輯</button></div><p id="cupT" role="status"></p>';if(x.tex)$('cupFr').onclick=function(){setFront(x)};
  $('cupEd').onclick=function(){$('cupD').close();editCup(x)};$('cupD').showModal();
  if(x.tex)show3D(x);else $('cupS').innerHTML=cImg(x)}
 $('cupX').onclick=function(){$('cupD').close()};
 $('cupD').addEventListener('close',function(){if(V)V.stop();$('cupS').innerHTML=''});
+/* 把現在轉到的這一面拍成去背圖，存成層板上的樣子 */
+function setFront(x){var b=$('cupFr'),t=$('cupT'),s=V&&V.shot();if(!s){t.textContent='等杯子載入完再按。';return}
+ needKey(function(){var path='cups/'+uid()+'.'+s.ext;b.disabled=true;t.textContent='儲存中…';
+  gh(path,{method:'PUT',body:JSON.stringify({message:'杯櫃換正面圖片：'+x.name,branch:'main',content:s.url.split(',')[1]})})
+  .then(function(){return saveCups('杯櫃換正面：'+x.name,function(l){var o=l.find(function(y){return y.id===x.id});if(!o)throw new Error('找不到這個杯子，可能在別台裝置刪除了');o.img=path;o.ar=s.ar;o.front=s.front;return l})})
+  .then(function(){cFresh[path]=s.url;x.img=path;x.ar=s.ar;x.front=s.front;t.textContent='好了，層板上會擺這一面。';render()},function(e){t.textContent=e.message}).then(function(){b.disabled=false})})}
 /* 3D：點開才下載 three.js */
 var V=null,three=null;
 function getThree(){return three||(three=['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js','https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js'].reduce(function(p,u){return p.catch(function(){return new Promise(function(ok,no){var t=document.createElement('script');t.src=u;t.onload=ok;t.onerror=no;document.head.appendChild(t)})})},Promise.reject()).catch(function(e){three=null;throw e}))}
@@ -494,7 +500,7 @@ function viewer(){
   var rim=new THREE.Mesh(new THREE.TorusGeometry(pp?1.03:1.012,pp?.042:.05,20,160),pp?pRim:metal);rim.rotation.x=Math.PI/2;rim.position.y=h+.022;g.add(rim);
   if(pp)g.add(lathe([[w(h),h+.03],[w(h*.6),h*.6],[w(.17),.17],[w(.15)-.004,.15],[w(.15)-.02,.158],[0,.158]],pIn));else g.add(lathe([[w(h),h+.03],[w(h*.66),h*.66],[w(h*.33),h*.33],[w(f+.12),f+.12],[w(f)-.035,f+.03],[w(f)-.09,f],[w(f)-.13,f+.025],[w(f)-.17,f+.03],[w(f)-.21,f],[0,f-.01]],inner));
   g.add(lathe([[b,0],[b-.012,-.012],[b-.05,-.01],[b-.075,.05],[0,.06]],pp?pRim:metal));
-  var pl=new THREE.Mesh(new THREE.CylinderGeometry(b*2.03,b*2.08,.2,128),[ws,wp,ws]);pl.position.y=-.115;g.add(pl);return g}
+  var pl=new THREE.Mesh(new THREE.CylinderGeometry(b*2.03,b*2.08,.2,128),[ws,wp,ws]);pl.position.y=-.115;g.add(pl);g.userData.pl=pl;return g}
  function drop(){if(G){S.remove(G);G.traverse(function(o){if(o.geometry)o.geometry.dispose()});G=null}if(tex){tex.dispose();tex=null}}
  function setAuto(v){auto=v;var b=$('cupAuto');if(b)b.setAttribute('aria-pressed',v)}
  function fit(){if(!st)return;var w=st.clientWidth,h=st.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
@@ -512,6 +518,13 @@ function viewer(){
   G.rotation.y=yaw;var half=Math.tan(cam.fov*Math.PI/360),d=Math.max((hh*.5+.75)/half,1.85/half/cam.aspect)/zoom,cy=hh*.47;cam.position.set(0,cy+Math.sin(pit)*d,Math.cos(pit)*d);cam.lookAt(0,cy,0);R.render(S,cam)}
  return {start:function(el,t,x){this.stop();st=el;tex=t;t.encoding=THREE.sRGBEncoding;t.wrapS=THREE.RepeatWrapping;t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());G=build(x);S.add(G);el.appendChild(c);F=yaw=-(+x.front||0)*Math.PI*2;pit=.14;zoom=1;vy=0;ty=tp=null;P={};n=0;fit();
    setAuto(!matchMedia('(prefers-reduced-motion:reduce)').matches);$('cupAuto').onclick=function(){setAuto(!auto);ty=null};$('cupTop').onclick=function(){tp=pit>.8?.14:1.2;this.textContent=tp>1?'看杯身':'看杯口'};last=performance.now();run=requestAnimationFrame(loop)},
+  shot:function(){if(!G)return null;setAuto(false);vy=0;ty=null;var pr=R.getPixelRatio(),w=760,h=1100,half=Math.tan(cam.fov*Math.PI/360),cy=hh*.47,d=Math.max((hh*.5+.75)/half,1.35/half/(w/h));
+   G.userData.pl.visible=false;G.rotation.y=yaw;R.setPixelRatio(1);R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();cam.position.set(0,cy+Math.sin(.14)*d,Math.cos(.14)*d);cam.lookAt(0,cy,0);R.render(S,cam);
+   var a=document.createElement('canvas'),g=a.getContext('2d');a.width=w;a.height=h;g.drawImage(c,0,0);G.userData.pl.visible=true;R.setPixelRatio(pr);fit();
+   var p=g.getImageData(0,0,w,h).data,x0=w,y0=h,x1=0,y1=0;for(var y=0;y<h;y++)for(var x=0;x<w;x++)if(p[(y*w+x)*4+3]>20){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}if(x1<=x0)return null;
+   var iw=x1-x0+1,ih=y1-y0+1;function out(H,m){var o=document.createElement('canvas');o.height=H;o.width=Math.round(iw*H/ih);var q=o.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(a,x0,y0,iw,ih,0,0,o.width,H);return o.toDataURL(m,.86)}
+   var u=out(700,'image/webp'),webp=u.indexOf('data:image/webp')===0;if(!webp)u=out(540,'image/png'); /* iPhone 不能存 webp，改用小一點的 png */
+   return {url:u,ext:webp?'webp':'png',ar:+(iw/ih).toFixed(3),front:+(((-yaw/6.28318531)%1+1)%1).toFixed(3)}},
   stop:function(){if(run)cancelAnimationFrame(run);run=0;drop();st=null}}}
 function editCup(x){cEdit=x||null;cPic=null;var f=$('cf');f.reset();$('ceT').textContent=x?'編輯杯子':'加一個杯子';['name','brand','by','from','date','price','cm','note'].forEach(function(k){f.elements[k].value=x&&x[k]!=null?x[k]:''});
  $('cI').hidden=!x;if(x){$('cI').src=cFresh[x.img]||x.img}$('cPr').hidden=!!(x&&x.tex);$('cB').textContent=x?'換照片':'選杯子照片';$('cDel').hidden=!x;$('cE').textContent='';$('ce').showModal()}
