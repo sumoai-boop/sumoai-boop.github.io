@@ -26,12 +26,12 @@
   "price": null,
   "cm": 16,
   "note": "",
-  "img": "cup-002-front.webp",
-  "ar": 0.566,
+  "img": "cups/mxzfu3pmswta.webp",
+  "ar": 0.562,
   "tex": "cup-002.jpg",
   "mat": "paper",
   "rb": 0.745,
   "h": 3.61,
-  "front": 0.6
+  "front": 0.987
  }
 ]
