@@ -6,7 +6,7 @@
     "name2": "台北大巨蛋店",
     "type": "buffet",
     "meal": "",
-    "price": 3748,
+    "price": 3738,
     "visits": 1,
     "gscore": 0,
     "addr": "11072臺北市信義區忠孝東路四段517號遠東Garden City C區B2",
@@ -18,7 +18,7 @@
       {
         "date": "2026-12-22",
         "meal": "晚餐",
-        "price": 3748,
+        "price": 3738,
         "menu": "",
         "score": 4.6,
         "imgs": [
@@ -34,7 +34,7 @@
     "imgs": [],
     "img": "",
     "createdAt": 1797949184521,
-    "updatedAt": 1797949198094
+    "updatedAt": 1797991321603
   },
   {
     "id": "1797253892177",
