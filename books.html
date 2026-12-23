@@ -166,7 +166,8 @@ dialog label>*{margin-top:4px}
 dialog input[type=color]{height:44px;padding:4px}
 dialog input[type=date]{min-width:0;-webkit-appearance:none;height:44px}
 .acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:8px}
-.cvrow{display:flex;gap:12px;align-items:center;margin-bottom:14px}.cvrow img{width:56px;height:80px;object-fit:cover;border-radius:2px}
+.cvm{font-size:14px;line-height:1.5;margin:-4px 0 12px}.cvm:empty{display:none}.cvp{display:flex;gap:10px;overflow-x:auto;padding:4px 4px 14px}.cvp[hidden]{display:none}.cvp button{flex:0 0 auto;width:62px;height:90px;padding:0;border:0;border-radius:3px;background:none;outline-offset:2px}.cvp button[aria-pressed=true]{outline:3px solid #C99A1E}.cvp img{width:100%;height:100%;object-fit:cover;border-radius:3px;display:block}
+.cvrow{flex-wrap:wrap;display:flex;gap:12px;align-items:center;margin-bottom:14px}.cvrow img{width:56px;height:80px;object-fit:cover;border-radius:2px}
 dialog ol{padding-left:1.4em;line-height:1.8;font-size:15px;margin-bottom:14px}dialog a{color:#7A4A00;font-weight:700}
 @media(min-width:760px){.wrap{padding:0 32px 150px}.row,.ledge,.chips{margin-left:0;margin-right:0}.row{padding-left:14px;padding-right:14px}.chips{padding:0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -195,7 +196,8 @@ dialog ol{padding-left:1.4em;line-height:1.8;font-size:15px;margin-bottom:14px}d
  <label>出版年<input name="year" type="number" min="1" max="2100" inputmode="numeric"></label><label>書背顏色<input name="color" type="color"></label>
  <label>書名字型<select name="font"></select></label><label>書名顏色<input name="ink" type="color"></label>
  <label>開始日期<input name="start" type="date"></label><label>讀完日期<input name="end" type="date"></label></div>
- <div class="cvrow"><img id="cvI" alt="目前封面" hidden><button type="button" class="b" id="cvB">選封面照片</button><button type="button" class="b d" id="cvX" hidden>移除</button><input type="file" id="cvF" accept="image/*" hidden></div>
+ <div class="cvrow"><img id="cvI" alt="目前封面" hidden><button type="button" class="b" id="cvA">自動抓</button><button type="button" class="b" id="cvB">選照片</button><button type="button" class="b d" id="cvX" hidden>移除</button><input type="file" id="cvF" accept="image/*" hidden></div>
+ <p class="cvm" id="cvM" role="status"></p><div class="cvp" id="cvP" hidden></div>
  <datalist id="cats"></datalist>
  <div class="acts"><button type="button" class="b d" id="del" style="margin-right:auto">刪除</button><button type="button" class="b" data-close>取消</button><button class="b p">儲存</button></div>
 </form></dialog>
@@ -578,20 +580,46 @@ document.querySelector('.head').onclick=$('seg').onclick=function(e){var d=e.tar
 $('q').oninput=function(){q=this.value;open=fOpen=sOpen=null;render()};
 
 /* ── 編輯 ── */
-function pic(){$('cvI').hidden=$('cvX').hidden=!cover;if(cover)$('cvI').src=cover;$('cvB').textContent=cover?'換封面照片':'選封面照片'}
+function pic(){$('cvI').hidden=$('cvX').hidden=!cover;if(cover)$('cvI').src=cover;$('cvB').textContent=cover?'換照片':'選照片'}
 function edit(b){if(!ready)return;editing=b||null;var f=$('form');f.reset();$('edT').textContent=b?'編輯':'加一本書';$('del').hidden=!b;
  b=b||{color:PAL[data.books.length%PAL.length],status:'todo',category:cat};
- ['title','orig','author','publisher','year','pages','category','status','start','end','color'].forEach(function(k){f[k].value=b[k]==null?'':b[k]});pick(f.font,b.font,true);f.ink.value=b.ink||plain(b.color);f.ink.dataset.was=f.ink.value;cover=b.cover||'';pic();$('ed').showModal()}
+ ['title','orig','author','publisher','year','pages','category','status','start','end','color'].forEach(function(k){f[k].value=b[k]==null?'':b[k]});pick(f.font,b.font,true);f.ink.value=b.ink||plain(b.color);f.ink.dataset.was=f.ink.value;cover=b.cover||'';f.color.dataset.was=f.color.value;cvN++;cvJob=null;cvOff=false;cvKey='';$('cvM').textContent='';$('cvP').hidden=true;$('cvA').disabled=false;pic();$('ed').showModal();if(editing&&!cover)autoCover()}
 $('add').onclick=function(){if(tab==='cup'){if(cups)editCup()}else if(tab==='series')location.href='dramas.html';else if(tab!=='film')edit();else if(films)editFilm()};
-$('cvB').onclick=function(){$('cvF').click()};$('cvX').onclick=function(){cover='';pic()};
+$('cvB').onclick=function(){$('cvF').click()};$('cvX').onclick=function(){cover='';cvOff=true;$('cvM').textContent='';$('cvP').hidden=true;pic()};
+/* ── 自動抓封面：網頁不能直接讀博客來，所以請 r.jina.ai 代讀搜尋結果，再挑書名、作者都對得上的 ── */
+var cvN=0,cvOff=false,cvJob=null,cvKey='';
+function nz(s){return (s||'').normalize('NFKC').toLowerCase().replace(/[\s_·・．.\-–—!！?？,，、。'"「」『』《》〈〉~～]/g,'').replace(/臺/g,'台')}
+function covers(md,t,a){var T=nz(t),A=nz((a||'').split(/[、,，\/&]/)[0]),o=[];
+ md.split(/\[!\[Image \d+: /).slice(1).forEach(function(c,i){var m=c.match(/www\.books\.com\.tw\/img\/((\w{3})\/\w{3}\/\w{2}\/(\w{10}))\.jpg/);if(!m||c.indexOf('/item/'+m[3])<0)return;
+  var full=c.slice(0,c.indexOf('](')),h=nz(full.split(/[:：(（【\[]/)[0]),n=h===T?6:nz(full).indexOf(T)===0?4:h.indexOf(T)>=0?1:0;if(!n)return;
+  if(A){var k=c.indexOf('####');n+=nz(k<0?'':c.slice(k)).indexOf(A)>=0?3:-4}if(m[2]==='001')n++;if(/套書|書衣|獨家/.test(full))n-=2;
+  if(n>3)o.push({n:n-i*.01,t:full,u:'https://www.books.com.tw/img/'+m[1]+'.jpg'})});
+ return o.sort(function(x,y){return y.n-x.n}).slice(0,6)}
+function findCover(t,a,again){var c=new AbortController(),k=setTimeout(function(){c.abort()},20000);
+ return fetch('https://r.jina.ai/https://search.books.com.tw/search/query/key/'+encodeURIComponent((t+' '+(a||'').split(/[、,，\/&]/)[0]).trim())+'/cat/BKA',{signal:c.signal}).then(function(r){if(!r.ok)throw new Error(r.status);return r.text()}).then(function(md){clearTimeout(k);if(md.slice(0,600).indexOf('搜尋的關鍵字')<0)throw new Error('page');return covers(md,t,a)},function(e){clearTimeout(k);throw e})
+ .catch(function(e){if(again)throw e;return new Promise(function(ok){setTimeout(ok,2500)}).then(function(){return findCover(t,a,true)})})}
+/* 書背顏色取封面最左邊那一條；取不到就維持原本的顏色 */
+function edge(u){return new Promise(function(ok){var i=new Image();i.crossOrigin='anonymous';i.onerror=function(){ok('')};i.onload=function(){try{var c=document.createElement('canvas');c.width=16;c.height=24;var x=c.getContext('2d');x.drawImage(i,0,0,16,24);var p=x.getImageData(0,0,1,24).data,s=[0,0,0];for(var k=0;k<p.length;k+=4){s[0]+=p[k];s[1]+=p[k+1];s[2]+=p[k+2]}ok('#'+s.map(function(v){return Math.round(v/24).toString(16).padStart(2,'0')}).join(''))}catch(e){ok('')}};i.src='https://wsrv.nl/?w=160&url='+encodeURIComponent(u.replace('https://',''))})}
+function take(u){var n=cvN,f=$('form');cover=u;pic();$('cvP').querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.u===u)});if(f.color.value===f.color.dataset.was)edge(u).then(function(c){if(c&&n===cvN&&cover===u&&f.color.value===f.color.dataset.was){f.color.value=f.color.dataset.was=c;if(f.ink.value===f.ink.dataset.was)f.ink.value=f.ink.dataset.was=plain(c)}})}
+function autoCover(force){var f=$('form'),t=f.title.value.trim(),a=f.author.value.trim(),k=t+'|'+a;if(!t){if(force){$('cvM').textContent='先填書名，再抓封面。';f.title.focus()}return}
+ if(!force&&(cvOff||cover&&!cvJob||k===cvKey))return;cvKey=k;var n=++cvN;$('cvM').textContent='找封面中…';$('cvP').hidden=true;$('cvA').disabled=true;
+ var j=cvJob={p:findCover(t,a)};j.p.then(function(L){if(n!==cvN)return;$('cvA').disabled=false;if(!L.length){$('cvM').textContent='博客來找不到這本。確認書名和作者，或自己選照片。';return}
+  $('cvP').innerHTML=L.map(function(x){return '<button type="button" data-u="'+esc(x.u)+'" title="'+esc(x.t)+'" aria-label="'+esc(x.t)+'"><img alt="" src="'+esc(x.u)+'"></button>'}).join('');$('cvP').hidden=L.length<2;$('cvM').textContent=L.length>1?'找到 '+L.length+' 個版本，點一下可以換。':'已帶入博客來的封面。';take(L[0].u)},
+ function(){if(n!==cvN)return;$('cvA').disabled=false;cvKey='';$('cvM').textContent='現在連不上，等一下再按「自動抓」。'})}
+$('cvA').onclick=function(){cvOff=false;autoCover(true)};
+$('cvP').onclick=function(e){var b=e.target.closest('button');if(b)take(b.dataset.u)};
+$('form').title.onchange=$('form').author.onchange=function(){autoCover()};
+$('ed').addEventListener('close',function(){cvN++});
 $('cvF').onchange=function(){var fl=this.files[0];this.value='';if(!fl)return;var u=URL.createObjectURL(fl),im=new Image();
- im.onload=function(){var k=Math.min(1,360/im.width,540/im.height),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);var x=c.getContext('2d');x.drawImage(im,0,0,c.width,c.height);cover=c.toDataURL('image/jpeg',.78);
+ im.onload=function(){var k=Math.min(1,360/im.width,540/im.height),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);var x=c.getContext('2d');x.drawImage(im,0,0,c.width,c.height);cvN++;cvOff=true;$('cvM').textContent='';$('cvP').hidden=true;$('cvA').disabled=false;cover=c.toDataURL('image/jpeg',.78);
   var p=x.getImageData(0,0,Math.max(1,c.width>>4),c.height).data,s=[0,0,0],n=p.length/4;for(var i=0;i<p.length;i+=4){s[0]+=p[i];s[1]+=p[i+1];s[2]+=p[i+2]}
   $('form').color.value='#'+s.map(function(v){return Math.round(v/n).toString(16).padStart(2,'0')}).join('');URL.revokeObjectURL(u);pic()};
  im.onerror=function(){URL.revokeObjectURL(u);$('cvB').textContent='這張讀不到，換一張'};im.src=u};
 $('form').onsubmit=function(e){e.preventDefault();var f=this,b=editing;if(!f.title.value.trim()){f.title.focus();return}
  if(!b){b={id:uid(),rating:0,notes:[]};data.books.unshift(b)}
  ['title','orig','author','publisher','category','status','start','end','color'].forEach(function(k){b[k]=f[k].value.trim()});b.year=+f.year.value||null;b.font=f.font.value;if(f.ink.value!==f.ink.dataset.was)b.ink=f.ink.value;b.pages=+f.pages.value||null;b.cover=cover;
+ /* 還沒找到就先按儲存：找到後再補上 */
+ if(!cover&&!cvOff){var w0=b.color,same=f.color.value===f.color.dataset.was;(cvJob&&cvKey===b.title+'|'+b.author?cvJob.p:findCover(b.title,b.author)).then(function(L){if(!L.length||b.cover||data.books.indexOf(b)<0)return;b.cover=L[0].u;return (same?edge(b.cover):Promise.resolve('')).then(function(c){if(c&&b.color===w0)b.color=c;change()})}).catch(function(){})}
  $('ed').close();tab='shelf';if(!hit(b)){cat='';q='';$('q').value=''}open=b.id;change()};
 $('del').onclick=function(){var b=editing;ask('刪除《'+b.title+'》和它的筆記？','刪除',function(){data.books=data.books.filter(function(x){return x!==b});open=null;$('ed').close();change()})};
 function ask(t,y,fn){$('askT').textContent=t;$('askY').textContent=y;$('askY').onclick=function(){$('ask').close();fn()};$('ask').showModal()}
