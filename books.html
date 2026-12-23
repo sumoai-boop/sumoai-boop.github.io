@@ -605,6 +605,7 @@ function nz(s){return (s||'').normalize('NFKC').toLowerCase().replace(/[\s_·・
 function covers(md,t,a){var T=nz(t),A=nz((a||'').split(/[、,，\/&]/)[0]),o=[];
  md.split(/\[!\[Image \d+: /).slice(1).forEach(function(c,i){var m=c.match(/www\.books\.com\.tw\/img\/((\w{3})\/\w{3}\/\w{2}\/(\w{10}))\.jpg/);if(!m||c.indexOf('/item/'+m[3])<0)return;
   var full=c.slice(0,c.indexOf('](')),h=nz(full.split(/[:：(（【\[]/)[0]),n=h===T?6:nz(full).indexOf(T)===0?4:h.indexOf(T)>=0?1:0;if(!n)return;
+  if(h!==T&&h.indexOf(T)===0){var z=h.slice(T.length);if(/^\d|^(i{1,3}|iv|v)$/.test(z)||/[a-z]$/.test(T)&&/^[a-z]/.test(z))return} /* 續集：Another 不要配到 Another 2001 */
   if(A){var k=c.indexOf('####');n+=nz(k<0?'':c.slice(k)).indexOf(A)>=0?3:-4}if(m[2]==='001')n++;if(/套書|書衣|獨家/.test(full))n-=2;
   if(n>3)o.push({n:n-i*.01,t:full,u:'https://www.books.com.tw/img/'+m[1]+'.jpg'})});
  return o.sort(function(x,y){return y.n-x.n}).slice(0,6)}
@@ -614,11 +615,12 @@ function findCover(t,a,again){var c=new AbortController(),k=setTimeout(function(
 /* 書背顏色取封面最左邊那一條；取不到就維持原本的顏色 */
 function edge(u){return new Promise(function(ok){var i=new Image();i.crossOrigin='anonymous';i.onerror=function(){ok('')};i.onload=function(){try{var c=document.createElement('canvas');c.width=16;c.height=24;var x=c.getContext('2d');x.drawImage(i,0,0,16,24);var p=x.getImageData(0,0,1,24).data,s=[0,0,0];for(var k=0;k<p.length;k+=4){s[0]+=p[k];s[1]+=p[k+1];s[2]+=p[k+2]}ok('#'+s.map(function(v){return Math.round(v/24).toString(16).padStart(2,'0')}).join(''))}catch(e){ok('')}};i.src='https://wsrv.nl/?w=160&url='+encodeURIComponent(u.replace('https://',''))})}
 function take(u){var n=cvN,f=$('form');cover=u;pic();$('cvP').querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.u===u)});if(f.color.value===f.color.dataset.was)edge(u).then(function(c){if(c&&n===cvN&&cover===u&&f.color.value===f.color.dataset.was){f.color.value=f.color.dataset.was=c;if(f.ink.value===f.ink.dataset.was)f.ink.value=f.ink.dataset.was=plain(c)}})}
+function shop(t){return '<a href="https://search.books.com.tw/search/query/key/'+encodeURIComponent(t)+'/cat/BKA" target="_blank" rel="noopener">到博客來</a>'}
 function autoCover(force){var f=$('form'),t=f.title.value.trim(),a=f.author.value.trim(),k=t+'|'+a;if(!t){if(force){$('cvM').textContent='先填書名，再抓封面。';f.title.focus()}return}
  if(!force&&(cvOff||cover&&!cvJob||k===cvKey))return;cvKey=k;var n=++cvN;$('cvM').textContent='找封面中…';$('cvP').hidden=true;$('cvA').disabled=true;
- var j=cvJob={p:findCover(t,a)};j.p.then(function(L){if(n!==cvN)return;$('cvA').disabled=false;if(!L.length){$('cvM').textContent='博客來找不到這本。確認書名和作者，或自己選照片。';return}
+ var j=cvJob={p:findCover(t,a)};j.p.then(function(L){if(n!==cvN)return;$('cvA').disabled=false;if(!L.length){$('cvM').innerHTML='沒找到這本。確認書名和作者，或'+shop(t)+'存下封面，再按「選照片」。';return}
   $('cvP').innerHTML=L.map(function(x){return '<button type="button" data-u="'+esc(x.u)+'" title="'+esc(x.t)+'" aria-label="'+esc(x.t)+'"><img alt="" src="'+esc(x.u)+'"></button>'}).join('');$('cvP').hidden=L.length<2;$('cvM').textContent=L.length>1?'找到 '+L.length+' 個版本，點一下可以換。':'已帶入博客來的封面。';take(L[0].u)},
- function(){if(n!==cvN)return;$('cvA').disabled=false;cvKey='';$('cvM').textContent='現在連不上，等一下再按「自動抓」。'})}
+ function(){if(n!==cvN)return;$('cvA').disabled=false;cvKey='';$('cvM').innerHTML='博客來暫時擋住自動查詢。等一下再按「自動抓」，或'+shop(t)+'存下封面，再按「選照片」。'})}
 $('cvA').onclick=function(){cvOff=false;autoCover(true)};
 $('cvP').onclick=function(e){var b=e.target.closest('button');if(b)take(b.dataset.u)};
 $('form').title.onchange=$('form').author.onchange=function(){autoCover()};
