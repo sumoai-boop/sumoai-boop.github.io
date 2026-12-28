@@ -655,13 +655,16 @@
         "meal": "晚餐",
         "price": 865,
         "menu": "海鮮起司嫩豆腐煲、海陸嫩豆腐煲",
-        "score": 3.3
+        "score": 3.3,
+        "imgs": [
+          "https://i.ibb.co/wrbqZpMg/69d140f086fe.jpg"
+        ]
       }
     ],
     "imgs": [],
     "img": "",
     "createdAt": 1794756211279,
-    "updatedAt": 1798431549107
+    "updatedAt": 1798431611575
   },
   {
     "id": "1794673937252",
