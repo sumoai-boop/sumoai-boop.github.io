@@ -147,6 +147,7 @@ main{padding:18px 0 60px}
   <button class="btn" id="back" aria-label="返回">‹ 返回</button>
   <h2 id="vName"></h2>
   <button class="btn" id="vFav" aria-label="最愛">☆</button>
+  <button class="btn" id="vSS">▶ 幻燈片</button>
   <button class="btn" id="vDl">⬇ 全部下載</button>
   <button class="btn" id="vEdit">編輯</button>
  </div></div>
@@ -246,6 +247,28 @@ main{padding:18px 0 60px}
  <div class="dlg"><h3 id="dlT">檔案已準備好</h3><p id="dlM" style="margin:0;color:var(--muted);word-break:break-all"></p>
   <div class="row"><button class="btn" id="dlX">取消</button><button class="btn pri" id="dlGo">儲存檔案</button></div></div>
 </div>
+<style>
+#ss{position:fixed;inset:0;z-index:35;background:#000;color:#fff;overflow:hidden;touch-action:pan-y}
+#ss img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .8s ease}
+#ss img.on{opacity:1}
+.ssbar{position:absolute;top:0;left:0;right:0;height:3px;background:rgba(255,255,255,.15);z-index:2}
+#ssProg{height:100%;width:0;background:var(--accent)}
+.ssui{position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;padding:28px 12px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.75));transition:opacity .25s}
+.ssui .btn{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.2);color:#fff}
+.ssui span{min-width:64px;text-align:center;font-size:14px;opacity:.8}
+#ss.bare .ssui{opacity:0;pointer-events:none}
+</style>
+<div id="ss" class="hidden" aria-label="幻燈片">
+ <img id="ssA" alt=""><img id="ssB" alt="">
+ <div class="ssbar"><div id="ssProg"></div></div>
+ <div class="ssui">
+  <button class="btn" id="ssClose">✕ 關閉</button>
+  <button class="btn" id="ssPrev" aria-label="上一張">‹</button>
+  <button class="btn" id="ssPlay">❚❚ 暫停</button>
+  <button class="btn" id="ssNext" aria-label="下一張">›</button>
+  <span id="ssIdx"></span>
+ </div>
+</div>
 <div class="toast hidden" id="toast"></div>
 
 <script>
@@ -313,7 +336,7 @@ function openView(id){cur=people.find(p=>p.id===id);if(!cur)return;{const l=phOf
 let sel=null;
 function setSel(on){sel=on?new Set():null;renderView()}
 function updAct(){if(!sel){$('act').classList.add('hidden');return}const n=sel.size,all=tabList().length;$('act').classList.remove('hidden');$('actN').textContent=`已選 ${n} 個`;$('actAll').textContent=n&&n===all?'全不選':'全選';['actFav','actUnfav','actDel'].forEach(k=>$(k).disabled=!n)}
-function closeView(){sel=null;updAct();cur=null;$('view').classList.add('hidden');document.body.style.overflow='';render()}
+function closeView(){if(!$('ss').classList.contains('hidden'))closeSS();sel=null;updAct();cur=null;$('view').classList.add('hidden');document.body.style.overflow='';render()}
 function renderView(){
  const p=cur;$('vName').textContent=p.name;$('vFav').textContent=p.fav?'★':'☆';
  $('vInfo').innerHTML=(p.handle?`<a href="https://www.instagram.com/${esc(p.handle)}/" target="_blank" rel="noopener">開啟 IG @${esc(p.handle)} ↗</a>`:'')+p.tags.map(t=>`<span class="tg">#${esc(t)}</span>`).join('');
@@ -470,6 +493,33 @@ $('actDel').onclick=async()=>{const l=photos.filter(x=>sel.has(x.id));if(!l.leng
  if(!await ask(`刪除 ${l.length} 個？`,'刪了就救不回來（除非你有備份）。'))return;
  for(const x of l){await del('photos',x.id)}const ids=new Set(l.map(x=>x.id));photos=photos.filter(x=>!ids.has(x.id));
  if(ids.has(cur.coverId))cur.coverId=null;await touch(cur);setSel(false);toast(`已刪除 ${l.length} 個`)};
+// ---- slideshow: photos only, 3 s each, loops ----
+const SS_MS=3000;let ssList=[],ssI=0,ssT=null,ssOn=true,ssFront='ssA',ssWake=null,ssX=null,ssSeq=0;
+function ssTick(){clearTimeout(ssT);const p=$('ssProg');p.style.transition='none';p.style.width='0';
+ if(!ssOn||ssList.length<2)return;void p.offsetWidth;p.style.transition=`width ${SS_MS}ms linear`;p.style.width='100%';
+ ssT=setTimeout(()=>ssShow(ssI+1),SS_MS)}
+function ssShow(i){if(!ssList.length)return;ssI=(i+ssList.length)%ssList.length;const seq=++ssSeq;
+ const back=ssFront==='ssA'?'ssB':'ssA',im=$(back),x=ssList[ssI];
+ $('ssIdx').textContent=`${ssI+1} / ${ssList.length}`;clearTimeout(ssT);
+ let done=false;const swap=()=>{if(seq!==ssSeq||done)return;done=true;im.classList.add('on');$(ssFront).classList.remove('on');ssFront=back;ssTick();
+  const n=ssList[(ssI+1)%ssList.length];if(n){const pre=new Image();pre.src=url(n)}};
+ im.onload=swap;im.onerror=swap;im.src=url(x);if(im.complete&&im.naturalWidth)swap()}
+function ssPlayLbl(){$('ssPlay').textContent=ssOn?'❚❚ 暫停':'▶ 播放'}
+async function openSS(){ssList=phOf(cur.id).filter(x=>!isV(x));if(!ssList.length){toast('這裡還沒有照片');return}
+ ssOn=true;ssPlayLbl();$('ss').classList.remove('hidden','bare');$('ssA').className='';$('ssB').className='';ssShow(0);
+ try{await document.documentElement.requestFullscreen?.()}catch(e){}
+ try{ssWake=await navigator.wakeLock?.request('screen')}catch(e){ssWake=null}}
+function closeSS(){clearTimeout(ssT);ssSeq++;$('ss').classList.add('hidden');try{ssWake?.release()}catch(e){}ssWake=null;
+ try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}}
+$('vSS').onclick=openSS;
+$('ssClose').onclick=e=>{e.stopPropagation();closeSS()};
+$('ssPrev').onclick=e=>{e.stopPropagation();ssShow(ssI-1)};
+$('ssNext').onclick=e=>{e.stopPropagation();ssShow(ssI+1)};
+$('ssPlay').onclick=e=>{e.stopPropagation();ssOn=!ssOn;ssPlayLbl();ssTick()};
+$('ss').addEventListener('click',e=>{if(!e.target.closest('.ssui'))$('ss').classList.toggle('bare')});
+$('ss').addEventListener('touchstart',e=>{ssX=e.touches[0].clientX},{passive:true});
+$('ss').addEventListener('touchend',e=>{if(ssX==null)return;const dx=e.changedTouches[0].clientX-ssX;ssX=null;if(Math.abs(dx)>50)ssShow(ssI+(dx<0?1:-1))});
+document.addEventListener('visibilitychange',async()=>{if(!document.hidden&&!$('ss').classList.contains('hidden')&&!ssWake){try{ssWake=await navigator.wakeLock?.request('screen')}catch(e){}}});
 $('vDl').onclick=()=>downloadAll().catch(()=>toast('下載失敗，請再試一次'));
 $('vFav').onclick=async()=>{cur.fav=!cur.fav;await put('people',cur);renderView()};
 $('file').onchange=e=>{addFiles(e.target.files);e.target.value=''};
@@ -503,6 +553,7 @@ $('lbDel').onclick=async()=>{if(!await ask('刪除這張照片？','刪了就救
  if(cur.coverId===x.id)cur.coverId=null;await touch(cur);
  if(lbList.length<=1){closeLb();return}openLb(Math.min(lbI,lbList.length-2))};
 document.addEventListener('keydown',e=>{
+ if(!$('ss').classList.contains('hidden')){if(e.key==='Escape')closeSS();else if(e.key==='ArrowLeft')ssShow(ssI-1);else if(e.key==='ArrowRight')ssShow(ssI+1);else if(e.key===' '){e.preventDefault();$('ssPlay').click()}return}
  if(!$('lock').classList.contains('hidden'))return;
  if(!$('lb').classList.contains('hidden')){if(e.key==='ArrowLeft')go(lbI-1);if(e.key==='ArrowRight')go(lbI+1);if(e.key==='Escape')closeLb();return}
  if(e.key==='Escape'){if(!$('cfMask').classList.contains('hidden'))return;if(!$('edMask').classList.contains('hidden'))closeEd();else if(sel)setSel(false);else if(!$('mnMask').classList.contains('hidden'))$('mnMask').classList.add('hidden');else if(cur)closeView()}});
@@ -540,7 +591,7 @@ function showLock(mode){lkMode=mode||(stored()?'enter':'set');
  if(!chg){pauseAll();$('lb').classList.add('hidden')}
  $('lock').classList.remove('hidden');setTimeout(()=>$(chg?'lkOld':'lkPw').focus(),50)}
 function unlock(){ss.set(UNK,'1');$('lock').classList.add('hidden');start()}
-function lockNow(){ss.del(UNK);showLock('enter')}
+function lockNow(){ss.del(UNK);if(!$('ss').classList.contains('hidden'))closeSS();showLock('enter')}
 $('lkForm').onsubmit=async e=>{e.preventDefault();const pw=$('lkPw').value,err=t=>{$('lkErr').textContent=t};
  if(!crypto?.subtle){err('這個瀏覽器不支援加密功能，請用 Chrome 或 Safari 開啟');return}
  $('lkGo').disabled=true;
