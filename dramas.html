@@ -275,6 +275,8 @@
   #arExportLabel{font-size:12px;font-weight:700;color:var(--mute);}
   #arJsonOutput{background:var(--ink);border-radius:8px;color:#D8F3DC;font-size:12px;font-family:ui-monospace,Menlo,monospace;padding:10px 12px;line-height:1.7;white-space:pre-wrap;word-break:break-all;max-height:140px;overflow-y:auto;}
   .ar-copy-btn{align-self:flex-end;background:#fff;border:1px solid var(--line);border-radius:8px;color:var(--ink);font-size:13px;padding:6px 14px;cursor:pointer;}
+  .avg-b{display:inline-block;min-width:42px;padding:3px 7px;border-radius:6px;background:var(--ink);color:#fff;font-family:var(--f-num);font-weight:700;font-size:18px;text-align:center;}
+  .avg-b.hi{background:var(--velvet);}
   .imdb-b{display:inline-block;min-width:38px;padding:2px 6px;border-radius:5px;background:#F5C518;color:#000;font-family:var(--f-num);font-weight:700;font-size:16px;text-align:center;}
   .db-b{display:inline-block;min-width:38px;padding:1px 5px;border-radius:5px;background:#fff;border:1.5px solid #007722;color:#007722;font-family:var(--f-num);font-weight:700;font-size:16px;text-align:center;}
   .tmdb-b{display:inline-block;min-width:38px;padding:2px 6px;border-radius:5px;background:#0D253F;color:#01B4E4;font-family:var(--f-num);font-weight:700;font-size:16px;text-align:center;}
@@ -659,7 +661,7 @@ body::before { background: transparent !important; }
   <div class="filters">
     <input class="filter-input" id="searchInput" placeholder="搜尋片名／演員／導演...">
     <button class="filter-reset" id="resetBtn" title="重置所有篩選">↺ 重置</button>
-    <button class="filter-reset" id="imdbFillBtn" title="自動抓 IMDb、TMDB 分數，填進空白的記錄">補齊評分</button>
+    <button class="filter-reset" id="imdbFillBtn" title="自動抓 IMDb 分數，填進空白的記錄">補齊評分</button>
     <select class="filter-select" id="langSelect">
       <option value="">全部國家</option>
     </select>
@@ -692,8 +694,8 @@ body::before { background: transparent !important; }
         <th id="thYear" class="th-sortable">年份<span class="sort-arrow"></span></th>
         <th id="thImdb" class="th-sortable">IMDB<span class="sort-arrow"></span></th>
         <th id="thDouban" class="th-sortable">豆瓣<span class="sort-arrow"></span></th>
-        <th id="thTmdb" class="th-sortable" title="TMDB 使用者評分">TMDB<span class="sort-arrow"></span></th>
         <th id="thScore" class="th-sortable">評分<span class="sort-arrow"></span></th>
+        <th id="thAvg" class="th-sortable" title="IMDb、豆瓣、個人評分的平均（有分數的才算）">綜合<span class="sort-arrow"></span></th>
         <th id="thRev" class="th-sortable">票房<span class="sort-arrow"></span></th>
         <th>發行</th><th>觀看地點</th><th></th>
       </tr></thead>
@@ -737,7 +739,7 @@ body::before { background: transparent !important; }
         <div class="pm-score-item"><div class="pm-score-lbl">個人</div><div class="pm-score-val" id="pmPersonal">—</div></div>
         <div class="pm-score-item"><div class="pm-score-lbl">IMDB</div><div class="pm-score-val" id="pmIMDB">—</div></div>
         <div class="pm-score-item"><div class="pm-score-lbl">豆瓣</div><div class="pm-score-val" id="pmDouban">—</div></div>
-        <div class="pm-score-item"><div class="pm-score-lbl">TMDB</div><div class="pm-score-val" id="pmTmdb">—</div></div>
+        <div class="pm-score-item"><div class="pm-score-lbl">綜合</div><div class="pm-score-val" id="pmAvg">—</div></div>
       </div>
       <div class="pm-overview" id="pmOverview"></div>
       <div class="pm-eps-wrap" id="pmEpsWrap">
@@ -784,6 +786,12 @@ function requireToken(cb){ var t=getGHToken(); if(t){ cb(t); return; } showToken
 
 const DATA=(function(){try{return JSON.parse(localStorage.getItem('_dramasData')||'[]')}catch{return[]}})();
 // ── 本機改動保護：任何新增/編輯/刪除先存本機並標記「未上傳」，上傳成功才清除 ──
+// 綜合分數：IMDb、豆瓣、個人評分三個裡面有分數的取平均
+function avgScore(m){
+  var a=[parseFloat(m.imdb),parseFloat(m.douban),parseFloat(m.personal)].filter(function(x){ return x>0; });
+  return a.length ? Math.round(a.reduce(function(s,x){return s+x;},0)/a.length*10)/10 : 0;
+}
+function avgBadge(m){ var v=avgScore(m); if(!v) return ''; return '<span class="avg-b'+(v>=8?' hi':'')+'">'+v.toFixed(1)+'</span>'; }
 function imdbBadge(v){ v=parseFloat(v); if(!(v>0)) return ''; return '<span class="imdb-b">'+v.toFixed(1)+'</span>'; }
 function doubanBadge(v){ v=parseFloat(v); if(!(v>0)) return ''; return '<span class="db-b">'+v.toFixed(1)+'</span>'; }
 function tmdbBadge(v){ v=parseFloat(v); if(!(v>0)) return ''; return '<span class="tmdb-b">'+v.toFixed(1)+'</span>'; }
@@ -1280,8 +1288,8 @@ function render(){
       case 'imdb-asc': return a.imdb-b.imdb;
       case 'douban-desc': return b.douban-a.douban;
       case 'douban-asc': return a.douban-b.douban;
-      case 'tmdb-desc': return (b.tmdb||-1)-(a.tmdb||-1);
-      case 'tmdb-asc': return (a.tmdb||99)-(b.tmdb||99);
+      case 'avg-desc': return (avgScore(b)||-1)-(avgScore(a)||-1);
+      case 'avg-asc': return (avgScore(a)||99)-(avgScore(b)||99);
       case 'rt-desc': return (b.rt||-1)-(a.rt||-1);
       case 'rt-asc': return (a.rt||999)-(b.rt||999);
       case 'mc-desc': return (b.mc||-1)-(a.mc||-1);
@@ -1322,8 +1330,8 @@ function render(){
       <td class="num-cell">${m.year>0?m.year:''}</td>
       <td class="num-cell">${imdbBadge(m.imdb)}</td>
       <td class="num-cell">${doubanBadge(m.douban)}</td>
-      <td class="num-cell">${tmdbBadge(m.tmdb)}</td>
       <td><span class="score-badge ${sc(m.personal)}">${st(m.personal)}</span></td>
+      <td class="num-cell">${avgBadge(m)}</td>
       <td class="rev-cell" title="點一下重新抓取票房" data-rev-title="${(m.title||'').replace(/"/g,'&quot;')}" style="text-align:center;white-space:nowrap">${revBadge(m)}</td>
       <td style="text-align:center;min-width:64px;line-height:1">${toDistLogo(m.dist)}</td>
       <td class="venue-cell ${ic?'venue-cinema':'venue-home'}">${m.venue}</td>
@@ -1504,7 +1512,7 @@ async function openPoster(m){
   document.getElementById('pmPersonal').textContent=m.personal>0?m.personal.toFixed(1):'—';
   document.getElementById('pmIMDB').textContent=m.imdb>0?m.imdb:'—';
   document.getElementById('pmDouban').textContent=m.douban>0?m.douban:'—';
-  document.getElementById('pmTmdb').textContent=(m.tmdb>0)?m.tmdb.toFixed(1):'—';
+  document.getElementById('pmAvg').textContent=avgScore(m)?avgScore(m).toFixed(1):'—';
   // 影評
   // 分集評分
   var epsWrap = document.getElementById('pmEpsWrap');
@@ -1657,7 +1665,7 @@ const SORT_COLS = {
   thYear:  {asc:'year-asc',  desc:'year-desc'},
   thImdb:  {asc:'imdb-asc',  desc:'imdb-desc'},
   thDouban:{asc:'douban-asc',desc:'douban-desc'},
-  thTmdb:  {asc:'tmdb-asc',  desc:'tmdb-desc'},
+  thAvg:   {asc:'avg-asc',   desc:'avg-desc'},
   thScore: {asc:'personal-asc',desc:'personal-desc'},
   thRev:   {asc:'rev-asc',   desc:'rev-desc'}
 };
@@ -2005,10 +2013,6 @@ render();
         <div class="ar-field">
           <label class="ar-label">個人評分<span>*</span></label>
           <input class="ar-input" id="ar_personal" type="number" step="0.5" min="0" max="10" placeholder="8.0">
-        </div>
-        <div class="ar-field">
-          <label class="ar-label">TMDB</label>
-          <input class="ar-input" id="ar_tmdb" type="number" step="0.1" min="0" max="10" placeholder="自動">
         </div>
       </div>
 
@@ -2442,8 +2446,7 @@ render();
       var fx=window._arFetched||{};
       if('rt' in et) r.rt=et.rt;   // 爛番茄、MC 已不顯示，舊資料保留
       if('mc' in et) r.mc=et.mc;
-      var tmV=document.getElementById('ar_tmdb').value;
-      if(tmV!=='') r.tmdb=parseFloat(tmV); else if(fx.checked) r.tmdb=null; else if('tmdb' in et) r.tmdb=et.tmdb;
+      if('tmdb' in et) r.tmdb=et.tmdb;   // TMDB 已不顯示，舊資料保留
       if(fx.imdbId) r.imdbId=fx.imdbId; else if(et.imdbId) r.imdbId=et.imdbId;
       window._arFetched=null;
     })();
@@ -2490,7 +2493,6 @@ render();
     document.getElementById('ar_orig').value    = '';
     document.getElementById('ar_imdb').value    = '';
     document.getElementById('ar_douban').value  = '';
-    document.getElementById('ar_tmdb').value    = '';
     document.getElementById('ar_personal').value = '';
     document.getElementById('ar_dist').value    = '';
     document.getElementById('ar_date').value    = new Date().toISOString().split('T')[0];
@@ -2528,7 +2530,6 @@ render();
     document.getElementById('ar_year').value    = m.year || '';
     document.getElementById('ar_imdb').value    = m.imdb || '';
     document.getElementById('ar_douban').value  = m.douban || '';
-    document.getElementById('ar_tmdb').value    = (m.tmdb>0)?m.tmdb:'';
     document.getElementById('ar_personal').value= m.personal || '';
     document.getElementById('ar_dist').value    = m.dist || '';
     document.getElementById('ar_venue').value   = m.venue || '🏠 家庭劇院';
@@ -2941,11 +2942,8 @@ render();
       if(r.ok){
         window._arFetched={checked:true, imdbId:r.id};
         if(r.rating) $('ar_imdb').value=r.rating.toFixed(1);
-        if(r.tmdb) $('ar_tmdb').value=r.tmdb;
-        var got=[]; if(r.rating) got.push('IMDb '+r.rating.toFixed(1)); if(r.tmdb) got.push('TMDB '+r.tmdb.toFixed(1));
+        var got=[]; if(r.rating) got.push('IMDb '+r.rating.toFixed(1));
         hint.className='ar-hint'; hint.textContent=got.length?'已抓到 '+got.join('、'):'IMDb 上還沒有分數';
-      } else if(r.tmdbOk && r.tmdb){
-        $('ar_tmdb').value=r.tmdb; hint.className='ar-hint'; hint.textContent='IMDb 查不到，已抓到 TMDB '+r.tmdb.toFixed(1);
       } else if(r.err==='nokey'){
         hint.className='ar-hint'; hint.textContent='按「自動抓」設定一次金鑰後，之後會自動填';
       } else { hint.className='ar-hint err'; hint.textContent=r.err; }
@@ -2979,14 +2977,14 @@ render();
   var btn=document.getElementById('imdbFillBtn'); if(!btn) return;
   // 要查的：IMDb 空白，或還沒查過爛番茄／Metacritic 的（查過但沒有分數會記成 null，不再重查）
   function needOmdb(m){ return !(parseFloat(m.imdb)>0); }
-  function empties(){ return DATA.filter(function(m){ return m && m.title && (needOmdb(m) || m.tmdb===undefined); }); }
+  function empties(){ return DATA.filter(function(m){ return m && m.title && needOmdb(m); }); }
   function setLabel(){ var n=empties().length; btn.textContent=n?('補齊評分（'+n+'）'):'評分已補齊'; btn.disabled=!n; }
   setTimeout(setLabel,1500);
   btn.addEventListener('click',function(){
     var list=empties(); if(!list.length) return;
     var el=document.createElement('div'); el.className='cb-modal open'; el.style.zIndex='20000';
     el.innerHTML='<div class="cb-box"><h2>補齊評分</h2>'+
-      '<p style="font-size:14px;line-height:1.8;color:var(--ink-2)">有 <b>'+list.length+'</b> 筆記錄缺 IMDb 或 TMDB 分數，會一筆一筆去查，查得到就填進去，最後一次存到 GitHub。已經有的 IMDb 分數不會被改掉。<br>OMDb 每天最多查 1000 次，筆數多的話可以分兩天跑；中途停止，已查到的也會保存。</p>'+
+      '<p style="font-size:14px;line-height:1.8;color:var(--ink-2)">有 <b>'+list.length+'</b> 筆記錄缺 IMDb 分數，會一筆一筆去查，查得到就填進去，最後一次存到 GitHub。已經有的 IMDb 分數不會被改掉。<br>OMDb 每天最多查 1000 次，筆數多的話可以分兩天跑；中途停止，已查到的也會保存。</p>'+
       '<div id="_ifProg" style="font-size:13px;color:var(--mute);margin:10px 0 4px;min-height:18px"></div>'+
       '<div style="height:6px;background:var(--soft);border-radius:3px;overflow:hidden"><div id="_ifBar" style="height:100%;width:0;background:var(--velvet);transition:width .2s"></div></div>'+
       '<div id="_ifLog" style="font-size:12px;color:var(--mute);max-height:180px;overflow-y:auto;margin-top:10px;line-height:1.7"></div>'+
