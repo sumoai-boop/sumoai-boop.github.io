@@ -2943,7 +2943,7 @@ render();
         window._arFetched={checked:true, imdbId:r.id};
         if(r.rating) $('ar_imdb').value=r.rating.toFixed(1);
         var got=[]; if(r.rating) got.push('IMDb '+r.rating.toFixed(1));
-        hint.className='ar-hint'; hint.textContent=got.length?'已抓到 '+got.join('、'):'IMDb 上還沒有分數';
+        hint.className='ar-hint'; hint.textContent=got.length?'已抓到 '+got.join('、'):('找到了這部（'+r.id+'），但 OMDb 還沒更新它的 IMDb 分數'+($('ar_imdb').value?'，先保留原本的分數':'，可以先手動填'));
       } else if(r.err==='nokey'){
         hint.className='ar-hint'; hint.textContent='按「自動抓」設定一次金鑰後，之後會自動填';
       } else { hint.className='ar-hint err'; hint.textContent=r.err; }
