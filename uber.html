@@ -480,6 +480,22 @@ input[type="date"],input[type="time"],input[type="number"]{color-scheme:dark;}
 
 /* ═══════════════ 手機 ═══════════════ */
 @media(max-width:768px){
+  /* 每日支出表：手機改成一筆一張卡。第一排日期、類型、金額，備註另起一行，再長也只會往下換行 */
+  .mx-table,.mx-table tbody,.mx-table tfoot{display:block;width:100%;}
+  .mx-table thead,.mx-table colgroup{display:none;}
+  .mx-table tbody tr{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;
+    grid-template-areas:"date type amt act" "note note note note";column-gap:10px;row-gap:6px;
+    align-items:center;padding:12px 14px;border-bottom:1px solid var(--line);}
+  .mx-table tbody td{padding:0!important;border:0!important;}
+  .mx-table .mx-date{grid-area:date;font-size:15px!important;text-align:left!important;white-space:nowrap;}
+  .mx-table .mx-type{grid-area:type;text-align:left!important;white-space:nowrap;}
+  .mx-table .mx-type span{font-size:13px!important;padding:3px 10px!important;}
+  .mx-table .mx-amt{grid-area:amt;text-align:right!important;font-size:17px!important;}
+  .mx-table .mx-act{grid-area:act;}
+  .mx-table .mx-note{grid-area:note;text-align:left!important;font-size:14px!important;}
+  .mx-table tfoot tr{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;}
+  .mx-table tfoot td{padding:0!important;}
+  .mx-table tfoot td:empty{display:none;}
   :root{--navh:64px;}
   .page-content{padding:calc(28px + var(--s4)) var(--s4) calc(var(--s6) + var(--navh));max-width:none;}
   .app-head{margin-bottom:var(--s4);}
@@ -2566,17 +2582,20 @@ function renderMonthly(){
   })();
 
   el.innerHTML='<div style="background:rgba(255,255,255,0.02);border:1px solid rgba(0,200,83,0.2);border-radius:14px;overflow:hidden;">'
-    +'<table style="width:100%;border-collapse:collapse;"><thead><tr>'
+    +'<table class="mx-table" style="width:100%;border-collapse:collapse;table-layout:fixed;">'
+    // 欄寬固定：備註再長也只會往下換行，不會把欄位撐寬
+    +'<colgroup><col style="width:15%"><col style="width:15%"><col style="width:13%"><col><col style="width:96px"></colgroup>'
+    +'<thead><tr>'
     +['日期','支出類型','金額','備註',''].map(h=>`<th style="padding:13px 16px;font-size:14px;letter-spacing:0.08em;text-transform:uppercase;color:rgba(0,200,83,0.7);text-align:center;border-bottom:1px solid rgba(0,200,83,0.15);background:rgba(0,200,83,0.05);">${h}</th>`).join('')
     +'</tr></thead><tbody>'
     +(function(){ var _tcMap=getTypeColorMap(); return monthly.map(m=>{
       var col=_tcMap[m.type]||'#f0dca8';
       return `<tr>
-        <td style="padding:14px 16px;border-bottom:1px solid rgba(255,255,255,0.04);color:#E8EAF0;font-size:17px;text-align:center;">${m.date}</td>
-        <td style="padding:11px 16px;border-bottom:1px solid rgba(255,255,255,0.04);text-align:center;"><span style="background:${col}22;color:${col};padding:4px 14px;border-radius:99px;font-size:15px;letter-spacing:0.05em;">${m.type}</span></td>
-        <td class="num" style="padding:14px 16px;border-bottom:1px solid var(--line);color:var(--out);font-size:18px;font-weight:700;text-align:center;">$${fmt(m.amount)}</td>
-        <td style="padding:14px 16px;border-bottom:1px solid rgba(255,255,255,0.04);color:rgba(240,220,160,0.6);font-size:16px;text-align:center;">${m.note||'—'}</td>
-        <td style="padding:11px 16px;border-bottom:1px solid rgba(255,255,255,0.04);text-align:center;white-space:nowrap;"><span onclick="editMonthly(${m.id})" style="cursor:pointer;color:rgba(100,160,255,0.7);font-size:15px;padding:2px 5px;margin-right:4px;" title="編輯">✎</span><span onclick="deleteMonthly(${m.id})" style="cursor:pointer;color:rgba(255,100,100,0.5);font-size:15px;padding:2px 5px;" onmouseover="this.style.color='#ff6b6b'" onmouseout="this.style.color='rgba(255,100,100,0.5)'">✕</span></td>
+        <td class="mx-date" style="padding:14px 16px;border-bottom:1px solid rgba(255,255,255,0.04);color:#E8EAF0;font-size:17px;text-align:center;">${m.date}</td>
+        <td class="mx-type" style="padding:11px 16px;border-bottom:1px solid rgba(255,255,255,0.04);text-align:center;"><span style="background:${col}22;color:${col};padding:4px 14px;border-radius:99px;font-size:15px;letter-spacing:0.05em;">${m.type}</span></td>
+        <td class="num mx-amt" style="padding:14px 16px;border-bottom:1px solid var(--line);color:var(--out);font-size:18px;font-weight:700;text-align:center;">$${fmt(m.amount)}</td>
+        <td class="mx-note" style="padding:12px 16px;border-bottom:1px solid rgba(255,255,255,0.04);color:rgba(240,220,160,0.6);font-size:16px;text-align:center;white-space:normal;overflow-wrap:anywhere;line-height:1.45;">${m.note||'—'}</td>
+        <td class="mx-act" style="padding:11px 16px;border-bottom:1px solid rgba(255,255,255,0.04);text-align:center;white-space:nowrap;"><span onclick="editMonthly(${m.id})" style="cursor:pointer;color:rgba(100,160,255,0.7);font-size:15px;padding:2px 5px;margin-right:4px;" title="編輯">✎</span><span onclick="deleteMonthly(${m.id})" style="cursor:pointer;color:rgba(255,100,100,0.5);font-size:15px;padding:2px 5px;" onmouseover="this.style.color='#ff6b6b'" onmouseout="this.style.color='rgba(255,100,100,0.5)'">✕</span></td>
       </tr>`;
     }).join(''); })()
     +`</tbody><tfoot><tr><td colspan="2" style="padding:14px 16px;font-size:14px;color:var(--ink-3);text-align:center;">合計 ${monthly.length} 筆</td><td class="num" style="padding:14px 16px;color:var(--out);font-size:18px;font-weight:700;text-align:center;">$${fmt(total)}</td><td colspan="2"></td></tr></tfoot>`
